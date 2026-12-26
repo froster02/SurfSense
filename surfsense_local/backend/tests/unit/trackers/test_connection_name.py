@@ -17,6 +17,8 @@ from modules.egress.models import EgressDestination
 from modules.trackers import routes
 from modules.trackers.sync import IST
 
+pytestmark = pytest.mark.unit
+
 PROJECT = "a" * 20
 HEALTH = {"project": PROJECT, "key": "synthetic", "refresh": "synthetic"}
 LEETCODE = {"key": "lcg_" + "a" * 64}

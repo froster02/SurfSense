@@ -23,6 +23,8 @@ from modules.trackers import reading, routes
 from modules.trackers.sync import IST, origin
 from tests.unit.trackers.synthetic_sources import ACCOUNTS, client
 
+pytestmark = pytest.mark.unit
+
 CONTRACT = Path(__file__).with_name("detail_contract.json")
 NOW = datetime(2026, 12, 26, 14, 30, tzinfo=IST)
 

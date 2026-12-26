@@ -9,6 +9,8 @@ import pytest
 from modules.trackers import accounts
 from tests.unit.trackers.synthetic_sources import ACCOUNTS
 
+pytestmark = pytest.mark.unit
+
 BACKEND = Path(__file__).parents[3]
 FEATURE = BACKEND / "modules" / "personal_intelligence"
 MARK = "NOT_FOR_FACTS_7719"

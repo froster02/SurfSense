@@ -15,6 +15,8 @@ from modules.trackers.study import TOPICS
 from modules.trackers.sync import IST
 from tests.unit.trackers.synthetic_sources import ACCOUNTS
 
+pytestmark = pytest.mark.unit
+
 CONTRACT = Path(__file__).with_name("facts_contract.json")
 WEEK = ("2026-12-21", "2026-12-26")
 MONTH = ("2026-12-01", "2026-12-26")

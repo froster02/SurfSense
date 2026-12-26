@@ -12,6 +12,8 @@ from modules.trackers.routes import network, save
 from modules.trackers.study import TOPICS, dossier
 from tests.unit.trackers.test_routes import app as app_fixture
 
+pytestmark = pytest.mark.unit
+
 app = app_fixture
 
 

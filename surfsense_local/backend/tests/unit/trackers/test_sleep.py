@@ -6,6 +6,8 @@ import pytest
 
 from modules.trackers.sync import read
 
+pytestmark = pytest.mark.unit
+
 
 def health(points, answers=None):
     """Read the seven-day view through the same authenticated RPC as the summary."""

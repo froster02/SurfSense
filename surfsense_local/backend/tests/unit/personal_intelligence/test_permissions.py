@@ -7,6 +7,8 @@ import pytest
 from modules.personal_intelligence.policy import Grant, Policy, Purpose, refusal
 from tests.unit.trackers.synthetic_sources import ACCOUNTS
 
+pytestmark = pytest.mark.unit
+
 SOURCES = list(ACCOUNTS)
 
 

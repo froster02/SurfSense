@@ -10,6 +10,8 @@ from modules.trackers import accounts
 from modules.trackers.sync import IST
 from tests.unit.trackers.synthetic_sources import ACCOUNTS
 
+pytestmark = pytest.mark.unit
+
 SOURCES = list(ACCOUNTS)
 HEALTH_READ = "/rest/v1/rpc/health_load"
 
