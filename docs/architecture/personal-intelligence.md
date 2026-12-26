@@ -1,0 +1,79 @@
+# Personal intelligence
+
+Typed facts from the [trackers](trackers.md), worked out in SurfSense's own backend when the owner asks. Off by default. Why it is built this way, and what it may not do: [ADR 0096](../adr/0096-tracker-facts-are-worked-out-locally-under-a-permission-per-account.md). There is no briefing, planner, calendar or model yet.
+
+## Permission
+
+The owner needs two switches in Settings > Personal intelligence: the feature, and the tracker. Sentry Health's covers Health and Gym, which are one account and one read. Permission to contact a tracker's host stays in [Settings > Network](egress.md) and is needed as well.
+
+Switches are stored as `trackers/intelligence.enc` in the data directory, encrypted like the accounts and without a migration: whether the feature is on, and for each allowed tracker a grant of `{connection, revision}`. A grant holds for that connection only, so disconnecting, reconnecting or replacing an account ends it. Every grant gets a new revision when it is given, and all of them do when the feature is turned on or off. A file that is missing, damaged or from another installation secret counts as off.
+
+[`policy.py`](../../surfsense_local/backend/modules/personal_intelligence/policy.py) answers one question, `refusal(policy, source, connection, purpose)`. The purposes are local facts, cloud summary, background and write. Only the first can be allowed.
+
+## Routes
+
+Private like the other tracker routes: launch key on the desktop, sign-in in Docker, same-origin, `private, no-store`. Docker prefixes them with `/api`.
+
+| Route | Does |
+|---|---|
+| `GET /trackers/intelligence/settings` | `{enabled, sources}`; each of the four sources has `connection`, `allowed`, `revision` and `network`. Contacts no tracker |
+| `PUT /trackers/intelligence/settings` | `{"enabled": bool}` |
+| `PUT /trackers/intelligence/settings/{source}` | `{"allowed": true, "connection": id}` or `{"allowed": false}`. Allowing names the account the owner was shown; another one answers 409 |
+| `GET /trackers/intelligence/facts/{source}` | One source's facts, by one read of that source |
+
+Each facts request is for one source, so a slow or failing tracker holds up no other, and spending is read only when spending is asked for.
+
+A facts reply has `status`, `provenance` and `facts`. The last two are null and empty unless the status is `live`.
+
+| Status | Means | Source contacted |
+|---|---|---|
+| `live` | Facts under a permission that still stands | yes |
+| `off`, `not_allowed` | The feature or this tracker is off, or another account is connected | no, unless it was turned off during the read |
+| `disconnected` | No account | no |
+| `expired`, `unavailable` | As on the tracker's page | yes |
+| `stale` | The permission or the India day changed during the read. Ask again | yes |
+
+Refused network access is a 403 with `egress_disabled`, as for the trackers.
+
+## A read
+
+[`current_facts.py`](../../surfsense_local/backend/modules/personal_intelligence/current_facts.py) checks the policy, reads through the trackers' own `read_tracker` pinned to the granted connection, and then checks again: the account is still connected, its host still allowed, the grant is the very same one, and the India day is the one the read was asked on. Allowed before and allowed after is not enough, because an account can be replaced, or a permission withdrawn and given again, in between. Settings never wait for a read, so permission can be withdrawn while a source hangs.
+
+## Facts
+
+[`facts.py`](../../surfsense_local/backend/modules/personal_intelligence/facts.py) holds the closed list; [`sources/`](../../surfsense_local/backend/modules/personal_intelligence/sources/) derives them, one file per tracker. Each fact has `ref` (random, new on every read), `metric`, `value`, `unit`, `quality`, `start` and `end`, the India days it is about. `provenance` has `source`, `connection`, `policy_revision`, `fetched_at`, `imported_at` (Google's last import, Health only) and `expires_at`, the next midnight in India.
+
+| Quality | Value |
+|---|---|
+| `recorded` | As the source has it |
+| `corrected` | A night the owner corrected |
+| `calculated` | Worked out here from the source's values |
+| `pending` | Not there yet; no value |
+| `missing` | Unknown; no value, never zero |
+
+| Tracker | Facts |
+|---|---|
+| Study Sprint | Completed, total, remaining, percent, must-do left, completion by topic, the next question by the Study page's rule. Questions carry no id, as the source's ids are positions |
+| LeetcodeAgain | The owner's problems, mastered, due, overdue, the oldest due date, and the queue in the source's order, so its first three come first. A friend's problems are left out |
+| Sentry Health | Last night, the latest measured night, the average over measured nights of seven and their count, today's steps, the average over full days with steps and their count |
+| Gym | Since Monday: sessions, minutes, active days, the latest day, sessions and minutes by type |
+| Expense Filer | In paise: this month, its purchases and categories, the largest category, up to six months, and the last full month against the one before. No payee, account, note or single purchase |
+
+A month the source has no row for is unknown, and one with rows but no spending is zero. Fractions of a minute are kept. Text from a source is only ever a value.
+
+## The settings page
+
+[`features/personal-intelligence/`](../../surfsense_local/frontend/src/features/personal-intelligence/) has the switches, what each tracker's facts use, and Show facts. Opening Settings, or this page, contacts no tracker. Show facts reads one tracker once. Nothing is read again until asked.
+
+Facts live in the component that shows them, not in the query cache or browser storage. Taking it off the page is what clears them, and that happens on Clear facts, on closing Settings, when a switch is turned off (at once, before the backend answers), when a [look](trackers.md#pages) ends, and when the [app locks](docker-access.md#when-a-request-is-refused). While facts are showing, the page checks its settings every ten seconds, from SurfSense alone, and drops them if the permission is another one, the host was switched off, or the check fails. Money follows the trackers' choice to hide amounts.
+
+## Tests
+
+- `backend/tests/unit/personal_intelligence/`: permissions, facts against numbers worked out by hand, the life of an account and a permission, and the boundaries, including that nothing which runs a model or a job imports this or the trackers. `facts_contract.json` is the real routes' output for invented sources and what the frontend's tests render. After an intended change, rewrite it with `UPDATE_TRACKER_CONTRACT=1`.
+- `frontend/src/features/personal-intelligence/`: the page, and its lock in Docker mode.
+
+## Known gaps
+
+- One installation has one owner. Everyone with access to it shares the connections and these switches, whatever workspace they use.
+- A change made in another window reaches facts on screen within ten seconds, not at once.
+- Restoring a backup of the data directory restores the switches in it.

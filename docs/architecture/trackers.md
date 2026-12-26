@@ -1,6 +1,6 @@
 # Trackers
 
-The sidebar's Trackers group opens native pages in the main column: an Overview and one page per tracker. Tracking works without a model. The four sources retain their own business data. This integration polls their APIs. It does not import private documents into SurfSense search or chat.
+The sidebar's Trackers group opens native pages in the main column: an Overview and one page per tracker. Tracking works without a model. The four sources retain their own business data. This integration polls their APIs. It does not import private documents into SurfSense search or chat. Working out facts across trackers is a separate feature with its own permission: [personal intelligence](personal-intelligence.md).
 
 ## Study dossier details
 
@@ -83,6 +83,17 @@ The detail view can request `GET /trackers/leetcode?include_details=true` throug
 ```
 
 The queue includes all unmastered problems due through today in India, oldest due time first and then by slug, which is the order LeetcodeAgain shows. Problems tagged as a friend's are left out of the queue and of all three counts, as in the source's own due list. One unreadable row makes the whole read unavailable, because a shorter list would look like less work. The source sets the due dates: 7, 14 and 21 days for problems first solved before 23 December 2026, and 1, 3, 7, 14 and 30 days after that. Show the first three and let the owner expand the rest. An empty list means nothing is due. A missing list means detail was not requested or is unsupported. No notes, owner fields, source URLs or credentials are returned. Reading the queue never advances a review. A problem opens at leetcode.com by its slug, which is checked first.
+
+## In the backend
+
+| File | Holds |
+|---|---|
+| `accounts.py` | The encrypted account per tracker, its connection id and its lock |
+| `reading.py` | The one authorized read: lock, account, network consent, credential refresh, source |
+| `sync.py`, `signin.py`, `spending.py` | Each source's requests and rules |
+| `routes.py` | The private routes over them |
+
+`read_tracker` serves the tracker pages and [personal intelligence](personal-intelligence.md) alike. A caller can name the connection it was allowed for, and another account is then not contacted. `updated` is the moment a read was asked for, so a read that crosses midnight in India is dated by the day its numbers are about.
 
 ## Known gaps
 

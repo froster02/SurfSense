@@ -18,7 +18,8 @@ GitHub keeps the fork link for history only. Every branch and PR belongs to `fro
 | Desktop shell (Electron) | `surfsense_local/electron/` |
 | Trackers interface | `surfsense_local/frontend/src/features/trackers/`: `tracker-page.tsx` (header, which page), `use-viewing.ts` (how long a read may be shown), `use-tracker-source.ts` (fetching, polling, clearing), `tracker-readings.ts` (typed replies), `tracker-sources.ts` (sources and pages), one folder per page (`overview/`, `study/`, `leetcode/`, `health/`, `gym/`, `expenses/`), `charts/`, `connection/`. Wired in `features/dashboard/dashboard-page.tsx` |
 | Docker sign-in and the lock after a 401 | `surfsense_local/frontend/src/features/access/`, `docs/architecture/docker-access.md` |
-| Trackers API | `surfsense_local/backend/modules/trackers/`: `routes.py`, `sync.py` (reads), `signin.py` (OAuth), `spending.py` (totals), `links.py` (trackers without an API) |
+| Trackers API | `surfsense_local/backend/modules/trackers/`: `routes.py`, `accounts.py` (encrypted accounts), `reading.py` (the one authorized read), `sync.py` (each source's requests), `signin.py` (OAuth), `spending.py` (totals), `links.py` (trackers without an API) |
+| Personal intelligence: facts from the trackers, off by default | `surfsense_local/backend/modules/personal_intelligence/`: `policy.py` (what is allowed), `current_facts.py` (a read under a permission), `facts.py` (the closed list), `sources/` (one file per tracker), `routes.py`. Interface in `surfsense_local/frontend/src/features/personal-intelligence/`. Behaviour in `docs/architecture/personal-intelligence.md`, reasons in ADR 0096 |
 | How Trackers behaves, setup, known gaps | `docs/architecture/trackers.md` |
 | Why past choices were made | `docs/adr/` |
 | Website, not the app | `www/` |
@@ -49,8 +50,9 @@ Update this file when the layout, the rules or the way to verify changes. Put st
 - **Accuracy.** Missing values stay unknown, never zero. Money is integer paise (100 paise = ₹1) and is divided once, in `expenses/money.ts`. Days follow India time through `india-time.ts`; never parse a date-only value with the browser's zone.
 - **What was read expires with the look.** Going to the chat, hiding the tab, midnight in India and a change of network access end it, and nothing from before may render until the source answers again. Switching tracker pages preserves the original one-minute poll deadline. Key anything typed for an account by the feed's `account`. Never show a value because it was right a moment ago.
 - **The lock covers everything private.** In Docker, a new dialog, toast or app-wide reader belongs inside `AccessGate` in `App.tsx`, and private requests go through `lib/api.ts`, which reports a 401.
+- **Facts need their own permission.** Reading a tracker for anything but its own page goes through `current_facts`, never around it: off by default, per tracker, per connected account, and only published if the very same grant still stands after the read. Never pass a tracker's value to a model, chat, search, a job, a log or a file. ADR 0096 allows local facts only; cloud summaries, background work, calendars and writes each need a new ADR and the owner's approval.
 - **Browser storage.** Tracker values stay in memory. Only the choice to hide amounts is stored.
-- **No invented insight.** Priorities are fixed rules. Do not add scores, targets, medical claims or AI labels without a source that provides them.
+- **No invented insight.** Priorities and facts are fixed rules. Do not add scores, targets, medical claims or AI labels without a source that provides them.
 - **One write only.** An explicitly confirmed gym session is the only tracker write. Require the current Health `connection` at review and at save. It calls the `health_append_gym` database function, which comes from the separate Sentry Health repository. Do not replace it with a read and rewrite of the whole check-in, which can lose data.
 - **Health and sleep.** Show seven dates of steps and sleep with source freshness while keeping gym totals on the Monday week. See docs/architecture/trackers.md for the private include_details contract.
 - **Supabase.** Name the `public` schema in every data request. A project can expose another schema first, and the request then returns 404.
@@ -63,15 +65,15 @@ Run what your change touches and record any suite you skipped.
 # frontend, with the pinned pnpm
 cd surfsense_local/frontend
 pnpm translations && pnpm translations:verify && pnpm build
-pnpm exec vitest run --project desktop --tags-filter '!docker' src/features/trackers src/features/dashboard
+pnpm exec vitest run --project desktop --tags-filter '!docker' src/features/trackers src/features/personal-intelligence src/features/settings src/features/dashboard
 pnpm exec vitest run --project docker src/features/trackers
-pnpm exec vitest run --project docker --tags-filter docker src/App.test.tsx src/features/access src/features/dashboard
+pnpm exec vitest run --project docker --tags-filter docker src/App.test.tsx src/features/access src/features/personal-intelligence src/features/dashboard
 
 # backend, Python 3.12 and the project environment
 cd surfsense_local/backend
-python -m pytest tests/unit/trackers      # add --noconftest in a minimal environment
-ruff check modules/trackers tests/unit/trackers
-ruff format --check modules/trackers tests/unit/trackers
+python -m pytest tests/unit/trackers tests/unit/personal_intelligence
+ruff check modules/trackers modules/personal_intelligence tests/unit/trackers tests/unit/personal_intelligence
+ruff format --check modules/trackers modules/personal_intelligence tests/unit/trackers tests/unit/personal_intelligence
 
 # docs, from the repository root
 python3 scripts/check_docs.py
@@ -79,7 +81,7 @@ python3 scripts/check_docs.py
 
 A new or changed interface text needs all nine other catalogs; `node scripts/check_translations.mjs` from the root checks them. Run one full Vitest suite at a time: several at once overload the machine and tests time out.
 
-Use invented records and mocked HTTP in tests. Tracker fixtures come from `tests/unit/trackers/detail_contract.json`, the real routes' output for invented sources; `tracker-page-harness.tsx` serves it to the page tests. After an intended API change, rewrite it with `UPDATE_TRACKER_CONTRACT=1 python -m pytest tests/unit/trackers/test_detail_contract.py` and review the diff. Set `STUDY_SPRINT_INDEX` to a copy of google-ae-sprint's `index.html` to run the catalogue check too. Commands for the other parts of the repository are in `AGENTS.md`.
+Use invented records and mocked HTTP in tests. Tracker fixtures come from `tests/unit/trackers/detail_contract.json`, the real routes' output for invented sources; `tracker-page-harness.tsx` serves it to the page tests. After an intended API change, rewrite it with `UPDATE_TRACKER_CONTRACT=1 python -m pytest tests/unit/trackers/test_detail_contract.py` and review the diff. The facts have their own, `tests/unit/personal_intelligence/facts_contract.json`, rewritten the same way from `test_facts.py`. Set `STUDY_SPRINT_INDEX` to a copy of google-ae-sprint's `index.html` to run the catalogue check too. Commands for the other parts of the repository are in `AGENTS.md`.
 
 ## Run it locally
 
@@ -87,6 +89,8 @@ Use invented records and mocked HTTP in tests. Tracker fixtures come from `tests
 
 ## Milestones
 
-Done: tracker connections, gym logging, the four detail endpoints (PRs #8 to #11), native navigation (PR #7), native tracker pages (PR #12, in review).
+Done: tracker connections, gym logging, the four detail endpoints (PRs #8 to #11), native navigation (PR #7), native tracker pages (PR #12).
 
-Not started, each a separate approved piece of work: AI assistant over approved summaries, daily planner, calendar, routines, writing back to the trackers, encrypted offline cache, exercise-level gym log. The pages were kept free of scaffolding for them.
+In review: the privacy and facts foundation of personal intelligence. It has no briefing, planner or model.
+
+Not started, each a separate approved piece of work, in this order: Today briefing over the facts, routine editor and daily planner, calendar reads, AI assistant over approved summaries. Also open: writing back to the trackers, encrypted offline cache, exercise-level gym log. The pages were kept free of scaffolding for them.
