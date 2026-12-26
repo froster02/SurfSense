@@ -30,8 +30,13 @@ def rest_headers(account: dict) -> dict[str, str]:
 
 
 def read(
-    client: httpx.Client, tracker: Tracker, account: dict, today: date
-) -> dict[str, int | None]:
+    client: httpx.Client,
+    tracker: Tracker,
+    account: dict,
+    today: date,
+    *,
+    include_details: bool = False,
+) -> dict:
     base = origin(tracker, account)
     if tracker == "leetcode":
         response = client.get(
@@ -146,5 +151,5 @@ def read(
             continue
         if len(page) == 500 and not total.isdigit():
             continue
-        return spending(documents, today)
+        return spending(documents, today, include_details=include_details)
     raise ValueError

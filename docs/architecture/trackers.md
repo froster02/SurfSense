@@ -22,6 +22,10 @@ A card reads and polls only while its page shows it. Opening a page reuses a rea
 
 A tracker with no API to poll gets a button on the Overview page that opens it in its own app. The list is `trackers/links.json` in the data directory: an array of `{"title", "url"}`, https only, twelve at most. An optional `"source"` of study, leetcode, health or expenses puts the link on that tracker's page instead of the Overview. It is personal, so it stays out of git. Edit the file and reopen the panel. No values are read from these pages.
 
+## Expense analytics details
+
+GET /trackers/expenses?include_details=true adds values.categories, daily, weekly and monthly. All amounts are integer paise. Days and Monday weeks cover the selected India calendar month (the current month only). The first week can have a prior-month label. Monthly totals cover up to six months including the current month. Missing periods are omitted. Every Expense Filer label is kept, and any other label becomes Other. Merchant names, accounts, notes and row IDs are excluded. The ordered merchant rules also apply to the default summary, where they can change which rows count as cash withdrawals and so correct its total. The default request is unchanged. This is a private, read-only endpoint. No data goes to chat.
+
 ## Scope and accuracy
 
 - Study reads user_progress for the dossier page only. Browser-only changes are invisible until the study app signs in and syncs.
@@ -38,7 +42,7 @@ The local API exposes GET /trackers/{source} for a summary, POST to connect and 
 
 Full personal account verification, historical reconciliation and mobile device testing are pending. Source applications still handle study edits, LeetCode submissions and transaction entry. No general background daemon or shared-login migration is included.
 - Overview is still the four summary cards, not the action-first priority list.
-- Study, LeetCode, Health and Expenses pages show summaries only. Topic progress, the review queue, sleep history and category breakdowns need adapter work.
+- Study, LeetCode, Health and Expenses pages show summaries only. They do not request include_details yet.
 - Gym lists this week only, because the health read starts on Monday. Older workouts need a wider read.
 - The selected page is not kept across a reload; the app opens on the chat.
 - The dashboard shell has a minimum width of 1168 px, so a phone-width browser in Docker mode cannot fit it. Light and dark modes are not browser-verified.
