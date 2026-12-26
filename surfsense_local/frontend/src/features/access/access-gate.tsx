@@ -1,46 +1,61 @@
 import { useEffect, useState, type ReactNode } from "react"
+import { toast } from "sonner"
 
-import { setSignedOutHandler } from "@/lib/api"
+import { Spinner } from "@/components/ui/spinner"
+import { queryClient } from "@/lib/query-client"
 
-import { getAccessState, type AccessState } from "./api"
+import { LockedScreen } from "./locked-screen"
 import { SetupScreen } from "./setup-screen"
 import { SignInScreen } from "./sign-in-screen"
-
-type Gate = "checking" | "open" | "sign-in" | "setup"
-
-function gateFor(state: AccessState): Gate {
-  if (state.signInOff || state.signedIn) return "open"
-  return state.password ? "sign-in" : "setup"
-}
+import { watchAccess, type Access } from "./watch-access"
 
 /** Docker only: the app behind its setup and sign-in (ADR 0074). */
 export function AccessGate({ children }: { children: ReactNode }) {
-  const [gate, setGate] = useState<Gate>("checking")
-
+  const [{ access, signsIn }, show] = useState<{
+    access: Access
+    signsIn: boolean
+  }>({ access: "starting", signsIn: false })
+  const [watch] = useState(() =>
+    watchAccess((access, signsIn) => {
+      // What work from before the lock left meanwhile is nobody's to see.
+      if (access === "open") {
+        queryClient.clear()
+        toast.dismiss()
+      }
+      show({ access, signsIn })
+    })
+  )
   useEffect(() => {
-    let active = true
-    const check = () =>
-      getAccessState()
-        .then((state) => {
-          if (active) setGate(gateFor(state))
-        })
-        // The service is part of the image; if it can't be read, the API's own
-        // refusals still stand, so the app opens and says what failed.
-        .catch(() => {
-          if (active) setGate("open")
-        })
-    void check()
-    // A 401 from the API: signed out elsewhere, or the password changed.
-    setSignedOutHandler(() => void check())
-    return () => {
-      active = false
-      setSignedOutHandler(null)
-    }
-  }, [])
+    void watch.start()
+    return watch.stop
+  }, [watch])
+  // The app is gone from the page by now, and its state with it. This is what
+  // it had read; nothing saved is touched.
+  useEffect(() => {
+    if (access !== "open") queryClient.clear()
+  }, [access])
 
-  if (gate === "checking") return null
-  if (gate === "sign-in")
-    return <SignInScreen onSignedIn={() => setGate("open")} />
-  if (gate === "setup") return <SetupScreen onDone={() => setGate("open")} />
-  return children
+  switch (access) {
+    case "starting":
+      return null
+    case "checking":
+      return (
+        <main className="flex h-full items-center justify-center bg-app-shell">
+          <Spinner className="size-6" />
+        </main>
+      )
+    case "sign-in":
+      return <SignInScreen onSignedIn={watch.enter} />
+    case "setup":
+      return <SetupScreen onDone={watch.enter} />
+    case "unverified":
+      return (
+        <LockedScreen
+          onRetry={watch.retry}
+          onSignIn={signsIn ? watch.signIn : undefined}
+        />
+      )
+    case "open":
+      return children
+  }
 }

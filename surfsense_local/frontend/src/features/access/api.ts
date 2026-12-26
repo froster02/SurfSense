@@ -33,10 +33,22 @@ function post(path: string, body?: unknown): Promise<Response> {
   })
 }
 
+// Longer than a slow network needs, short enough to say that nobody answers.
+const STATE_TIMEOUT_MS = 10_000
+
+/** Throws unless the service itself said who is asking. */
 export async function getAccessState(): Promise<AccessState> {
-  const response = await fetch("/access/state")
+  const response = await fetch("/access/state", {
+    cache: "no-store",
+    signal: AbortSignal.timeout(STATE_TIMEOUT_MS),
+  })
   if (!response.ok) throw new Error(`access state: ${response.status}`)
-  return (await response.json()) as AccessState
+  const state = (await response.json()) as AccessState | null
+  // Anything in front of SurfSense may answer 200 with a page of its own.
+  for (const field of ["password", "signedIn", "signInOff"] as const)
+    if (typeof state?.[field] !== "boolean")
+      throw new Error("access state: not in the agreed form")
+  return state as AccessState
 }
 
 export async function signIn(password: string): Promise<SignInResult> {
