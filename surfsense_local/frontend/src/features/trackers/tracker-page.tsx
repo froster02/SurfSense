@@ -31,6 +31,7 @@ import {
 } from "./tracker-sources"
 import { useTrackerLinks } from "./use-tracker-links"
 import { useTrackerSource, type TrackerFeed } from "./use-tracker-source"
+import { useViewing } from "./use-viewing"
 
 export type TrackerFeeds = { [Id in TrackerSource["id"]]: TrackerFeed<Id> }
 
@@ -56,18 +57,29 @@ export function TrackerPage({
   onDue?: (due: number | null) => void
 }) {
   const [revision, refreshAll] = useState(0)
-  const reads = (id: TrackerSource["id"]) => active && pageShows(view, id)
+  const viewing = useViewing(active)
+  const reads = (id: TrackerSource["id"]) => pageShows(view, id)
   const feeds: TrackerFeeds = {
-    study: useTrackerSource("study", reads("study"), revision),
-    leetcode: useTrackerSource("leetcode", reads("leetcode"), revision),
-    health: useTrackerSource("health", reads("health"), revision),
-    expenses: useTrackerSource("expenses", reads("expenses"), revision),
+    study: useTrackerSource("study", reads("study"), viewing, revision),
+    leetcode: useTrackerSource(
+      "leetcode",
+      reads("leetcode"),
+      viewing,
+      revision
+    ),
+    health: useTrackerSource("health", reads("health"), viewing, revision),
+    expenses: useTrackerSource(
+      "expenses",
+      reads("expenses"),
+      viewing,
+      revision
+    ),
   }
   const links = useTrackerLinks(active)
   const [hidden, toggleHidden] = useAmountsHidden()
   // Not secret, unlike the key typed beside it, so it outlives a visit elsewhere.
   const [projects, setProjects] = useState<Record<string, string>>({})
-  const log = useGymLog(feeds.health.outdate)
+  const log = useGymLog(feeds.health)
 
   const due = feeds.leetcode.reading?.values.due ?? null
   useEffect(() => onDue?.(due), [due, onDue])
@@ -80,6 +92,11 @@ export function TrackerPage({
     heading.current?.focus({ preventScroll: true })
     if (top.current) top.current.scrollTop = 0
   }
+  // So does everything read, once a look at the trackers ends.
+  useEffect(() => {
+    if (viewing && document.activeElement === document.body)
+      heading.current?.focus({ preventScroll: true })
+  }, [viewing])
 
   const overview = view === "overview"
   const title = trackerPageTitle(view)
@@ -102,8 +119,9 @@ export function TrackerPage({
         )
       case "study":
         return (
-          feeds.study.reading && (
+          mayShow(feeds.study) && (
             <StudyPage
+              key={feeds.study.account}
               reading={feeds.study.reading}
               appUrl={links.find((link) => link.source === "study")?.url}
             />
@@ -111,8 +129,11 @@ export function TrackerPage({
         )
       case "leetcode":
         return (
-          feeds.leetcode.reading && (
-            <LeetCodePage reading={feeds.leetcode.reading} />
+          mayShow(feeds.leetcode) && (
+            <LeetCodePage
+              key={feeds.leetcode.account}
+              reading={feeds.leetcode.reading}
+            />
           )
         )
       case "health":
@@ -238,19 +259,18 @@ export function TrackerPage({
         </PanelBoundary>
         {feed && (feed.reading || feed.status !== "loading") ? (
           <ConnectionFooter
-            feed={{
-              ...feed,
-              disconnect: () => {
-                if (feed.id === "health") log.close()
-                feed.disconnect()
-              },
-            }}
+            feed={feed}
             appUrl={links.find((link) => link.source === feed.id)?.url}
           />
         ) : null}
       </div>
     </div>
   )
+}
+
+/** Pages with filters stay through a check, so the filters do too. */
+function mayShow(feed: TrackerFeed): boolean {
+  return feed.reading !== null || feed.status === "loading"
 }
 
 /** The India day by the latest answer of any source; null before the first. */

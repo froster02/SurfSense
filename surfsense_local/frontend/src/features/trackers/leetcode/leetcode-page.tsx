@@ -1,16 +1,25 @@
+import { useState } from "react"
 import { intl } from "@/i18n/intl"
 import { indiaDay } from "../india-time"
+import { PageSkeleton } from "../page-skeleton"
 import { Panel } from "../panel"
 import type { Reading } from "../tracker-readings"
 import { FullQueue } from "./full-queue"
 import { ProblemList } from "./problem-list"
 import { ReviewMetrics } from "./review-metrics"
-import { overdueDays } from "./review-queue"
+import { FOLDED_QUEUE, overdueDays } from "./review-queue"
 
 /** How many problems one sitting starts with. */
 export const REVIEW_NEXT = 3
 
-export function LeetCodePage({ reading }: { reading: Reading<"leetcode"> }) {
+export function LeetCodePage({
+  reading,
+}: {
+  /** Null while it is being checked. */
+  reading: Reading<"leetcode"> | null
+}) {
+  const [view, setView] = useState(FOLDED_QUEUE)
+  if (!reading) return <PageSkeleton />
   const { values } = reading
   const { queue, due } = values
   const today = indiaDay(reading.updated)
@@ -64,7 +73,7 @@ export function LeetCodePage({ reading }: { reading: Reading<"leetcode"> }) {
             defaultMessage: "Revision queue",
           })}
         >
-          <FullQueue queue={queue} today={today} />
+          <FullQueue queue={queue} today={today} view={view} onView={setView} />
         </Panel>
       ) : null}
       <p className="text-xs text-muted-foreground">

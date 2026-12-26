@@ -11,6 +11,7 @@ import {
   refreshButton,
   reply,
   serve,
+  setTabHidden,
   settle,
   sourceOf,
 } from "./tracker-page-harness"
@@ -81,7 +82,8 @@ it("refreshes only the open source when the window becomes visible", async () =>
   const fetch = serve({})
   render(page("study"))
   await waitFor(() => expect(reads(fetch)).toHaveLength(1))
-  document.dispatchEvent(new Event("visibilitychange"))
+  setTabHidden(true)
+  setTabHidden(false)
   await waitFor(() => expect(reads(fetch)).toHaveLength(2))
   expect(reads(fetch).every((u) => sourceOf(u) === "study")).toBe(true)
 })
@@ -92,12 +94,12 @@ it("reuses a read made within a minute and reads again after a forced refresh", 
   const view = render(page("overview"))
   await waitFor(() => expect(reads(fetch)).toHaveLength(4))
   await settle()
-  view.rerender(page("overview", false))
+  view.rerender(page("study"))
   view.rerender(page("overview"))
   await settle()
   expect(reads(fetch)).toHaveLength(4)
 
-  vi.spyOn(Date, "now").mockReturnValue(Date.now() + 61000)
+  // A round trip to the chat is not a page change: anything may have happened.
   view.rerender(page("overview", false))
   view.rerender(page("overview"))
   await waitFor(() => expect(reads(fetch)).toHaveLength(8))
@@ -388,12 +390,13 @@ it.each(["gym", "health", "overview"] as const)(
     expect(writes).toHaveLength(1)
     view.rerender(page("gym", false))
     write.settle(Response.json({ status: "saved" }))
-    expect(await screen.findByText("Session saved")).toBeTruthy()
     await pause()
     expect(healthReads).toBe(1)
     expect(writes[0].signal?.aborted ?? false).toBe(false)
 
     view.rerender(page(next))
+    if (next === "gym")
+      expect(await screen.findByText("Session saved")).toBeTruthy()
     expect(await screen.findAllByText(/52m/)).toBeTruthy()
     expect(healthReads).toBe(2)
   }

@@ -187,5 +187,6 @@ it("keeps a draft across pages", async () => {
   view.rerender(page("health"))
   view.rerender(page("gym", false))
   view.rerender(page("gym"))
-  expect(screen.getByLabelText<HTMLInputElement>("Minutes").value).toBe("34")
+  const minutes = await screen.findByLabelText<HTMLInputElement>("Minutes")
+  expect(minutes.value).toBe("34")
 })

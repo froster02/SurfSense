@@ -227,6 +227,8 @@ export type Reading<Id extends TrackerSource["id"]> = {
   values: ValuesOf[Id]
   /** When the source was read, with its India offset. */
   updated: string
+  /** Differs for every connection made, and says nothing else. Null is unknown. */
+  connection: string | null
 }
 export type SignIn = { url: string; callback: string }
 export type Reply<Id extends TrackerSource["id"]> =
@@ -247,6 +249,7 @@ export function readReply<Id extends TrackerSource["id"]>(
         reading: {
           values: readValues(id, reply.values),
           updated: instant(reply.updated),
+          connection: known(reply.connection, (name) => text(name)),
         },
       }
     }

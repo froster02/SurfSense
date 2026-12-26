@@ -1,11 +1,13 @@
+import { useState } from "react"
 import { intl } from "@/i18n/intl"
 import { MetricList } from "../metric-list"
+import { PageSkeleton } from "../page-skeleton"
 import { Panel } from "../panel"
 import { OpenTrackerButton } from "../tracker-links"
 import type { Reading } from "../tracker-readings"
 import { sourceTitle } from "../tracker-sources"
 import { NextQuestions } from "./next-questions"
-import { mustDoLeft } from "./study-plan"
+import { ALL_TOPICS, mustDoLeft } from "./study-plan"
 import { StudyProgress } from "./study-progress"
 import { TopicList } from "./topic-list"
 
@@ -13,9 +15,12 @@ export function StudyPage({
   reading,
   appUrl,
 }: {
-  reading: Reading<"study">
+  /** Null while it is being checked. */
+  reading: Reading<"study"> | null
   appUrl?: string
 }) {
+  const [view, setView] = useState(ALL_TOPICS)
+  if (!reading) return <PageSkeleton />
   const { completed, total, topics } = reading.values
   if (completed === null && !topics)
     return (
@@ -95,7 +100,7 @@ export function StudyPage({
         })}
       >
         {topics ? (
-          <TopicList topics={topics} />
+          <TopicList topics={topics} view={view} onView={setView} />
         ) : (
           <p className="text-sm text-muted-foreground">
             {intl.formatMessage({

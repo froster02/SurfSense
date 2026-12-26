@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { askEgressFor } from "@/features/egress/ask-egress"
 import { ApiError, requestJson } from "@/lib/api"
-import { indiaDay } from "./india-time"
 import {
   MalformedReading,
   readReply,
@@ -35,6 +34,14 @@ type State<S extends Id> = {
   refusal: ApiError | null
   /** This device's clock when the source last answered or failed to. */
   checkedAt: number | null
+  /** Goes up when the account ends, and when another may have taken its place. */
+  account: number
+}
+type Held<S extends Id> = State<S> & {
+  /** What the account was last known by; null when none is connected. */
+  owner: string | null
+  /** The look at the trackers that all this was learned in. */
+  viewing: string | null
 }
 
 export type TrackerFeed<S extends Id = Id> = State<S> & {
@@ -58,36 +65,55 @@ const FRESH_MS = 60_000
 // Asking again cannot fix these by itself; the owner has to act first.
 const NEEDS_OWNER: readonly FeedStatus[] = ["expired", "consent", "invalid"]
 
-function empty<S extends Id>(
-  status: FeedStatus,
-  checkedAt: number | null = null
-): State<S> {
-  return { status, reading: null, signIn: null, refusal: null, checkedAt }
+const NOTHING = { reading: null, signIn: null, refusal: null, checkedAt: null }
+
+/** No account is connected any more, or none that may still be read. */
+function ended<S extends Id>(now: Held<S>, next: Partial<Held<S>>): Held<S> {
+  return {
+    ...now,
+    ...NOTHING,
+    owner: null,
+    account: now.owner === null ? now.account : now.account + 1,
+    ...next,
+  }
 }
 
 /**
- * One source's data. It reads only while `active`: a source on a page the owner
- * is not viewing makes no request and no timer, and reads again when its page
- * opens. Values live in memory only.
+ * One source's data. It reads only while its page is open in the current
+ * `viewing`: any other source makes no request, and what it read is dropped
+ * after a minute. Values live in memory only, and never outlast a viewing.
  */
 export function useTrackerSource<S extends Id>(
   id: S,
-  active: boolean,
+  onPage: boolean,
+  viewing: string | null,
   revision: number
 ): TrackerFeed<S> {
-  const [state, set] = useState<State<S>>(() => empty("loading"))
+  const [held, set] = useState<Held<S>>({
+    ...NOTHING,
+    status: "loading",
+    account: 0,
+    owner: null,
+    viewing: null,
+  })
   const [running, setRunning] = useState<Method | null>(null)
   const request = useRef<{
     controller: AbortController
     method: Method
   } | null>(null)
   const seen = useRef(revision)
-  const readAt = useRef<{ at: number; revision: number } | null>(null)
+  /** The last answer that a page may still reuse. */
+  const answer = useRef<{
+    at: number
+    revision: number
+    viewing: string | null
+    status: FeedStatus
+  } | null>(null)
   const [writes, countWrite] = useState(0)
   // A write outdates every earlier read. The effect below drops one in flight
   // and reads again, now if the page is showing, else when it next is.
   const outdate = useCallback(() => {
-    readAt.current = null
+    answer.current = null
     countWrite((n) => n + 1)
   }, [])
 
@@ -101,10 +127,19 @@ export function useTrackerSource<S extends Id>(
       const controller = new AbortController()
       request.current = { controller, method }
       setRunning(method)
-      const last = readAt.current
-      // Yesterday's "today" is wrong, not just old, so it is never shown again.
-      if (last && indiaDay(last.at) !== indiaDay(Date.now())) {
-        set(empty("loading"))
+      // The owner has let go of the account, whatever the server says to it.
+      if (method === "DELETE") set((now) => ended(now, { status: "loading" }))
+      const fail = (status: FeedStatus) => {
+        const checkedAt = Date.now()
+        set((now) => ({
+          ...now,
+          ...NOTHING,
+          // Only what this look already showed: it was allowed a moment ago.
+          reading: now.viewing === viewing ? now.reading : null,
+          status,
+          checkedAt,
+          viewing,
+        }))
       }
       try {
         const reply = readReply(
@@ -125,55 +160,85 @@ export function useTrackerSource<S extends Id>(
           )
         )
         if (controller.signal.aborted) return
-        const at = Date.now()
-        if (reply.status === "live") {
-          set({ ...empty("live", at), reading: reply.reading })
-        } else if (reply.status === "pending") {
-          set({ ...empty("pending", at), signIn: reply.signIn })
-        } else if (reply.status === "unavailable") {
-          set((now) => ({ ...empty(reply.status, at), reading: now.reading }))
-        } else {
-          set(empty(reply.status, at))
+        const { status } = reply
+        const checkedAt = Date.now()
+        answer.current = {
+          at: checkedAt,
+          revision: seen.current,
+          viewing,
+          status,
         }
-        readAt.current = { at, revision: seen.current }
-        // Connecting answers with a summary; the page needs the details.
-        if (method === "POST" && reply.status === "live") outdate()
+        if (status === "unavailable") {
+          fail(status)
+        } else if (status === "live") {
+          const { reading } = reply
+          // An unnamed connection is only vouched for by the look it was seen in.
+          const owner = reading.connection ?? viewing
+          set((now) => ({
+            ...NOTHING,
+            status,
+            reading,
+            checkedAt,
+            viewing,
+            owner,
+            account: now.owner === owner ? now.account : now.account + 1,
+          }))
+          // Connecting answers with a summary; the page needs the details.
+          if (method === "POST") outdate()
+        } else {
+          const signIn = status === "pending" ? reply.signIn : null
+          set((now) => ended(now, { status, signIn, checkedAt, viewing }))
+        }
       } catch (error) {
         if (controller.signal.aborted) return
-        const refused =
-          error instanceof ApiError &&
-          (error.status === 401 || error.status === 403)
-        const status =
-          error instanceof MalformedReading
-            ? "malformed"
-            : !(error instanceof ApiError)
-              ? "unreachable"
-              : error.code === "egress_disabled"
-                ? "consent"
-                : "unavailable"
-        const at = Date.now()
-        set((now) => ({
-          ...empty(status, at),
-          // A write that failed may still have reached the server.
-          reading: refused || method !== "GET" ? null : now.reading,
-          refusal: status === "consent" ? (error as ApiError) : null,
-        }))
+        if (error instanceof MalformedReading) fail("malformed")
+        else if (!(error instanceof ApiError)) fail("unreachable")
+        else if (error.status !== 401 && error.status !== 403)
+          fail("unavailable")
+        else {
+          const consent = error.code === "egress_disabled"
+          const checkedAt = Date.now()
+          set((now) =>
+            ended(now, {
+              status: consent ? "consent" : "unavailable",
+              refusal: consent ? error : null,
+              checkedAt,
+              viewing,
+            })
+          )
+        }
       } finally {
         if (request.current?.controller === controller) request.current = null
         setRunning(request.current?.method ?? null)
       }
     },
-    [id, outdate]
+    [id, outdate, viewing]
   )
+
+  // Compared here and not cleared in an effect, which would let one frame through.
+  const current: State<S> =
+    held.viewing === viewing
+      ? held
+      : {
+          ...held,
+          status: held.reading ? "loading" : held.status,
+          reading: null,
+          checkedAt: null,
+        }
+  const { status, reading, checkedAt, refusal } = current
+  const shown = onPage && viewing !== null
 
   useEffect(() => {
     seen.current = revision
   }, [revision])
   useEffect(() => {
-    if (!active) return
-    const last = readAt.current
+    if (!shown) return
+    const last = answer.current
     const fresh =
-      last && last.revision === revision && Date.now() - last.at < FRESH_MS
+      last?.revision === revision &&
+      // The owner says when a sign-in is done; asking before would discard it.
+      (last.status === "pending" ||
+        (last.viewing === viewing && Date.now() - last.at < FRESH_MS))
     const first = fresh
       ? undefined
       : window.setTimeout(() => void run("GET"), 0)
@@ -187,25 +252,25 @@ export function useTrackerSource<S extends Id>(
         request.current = null
       }
     }
-  }, [run, revision, active, writes])
+  }, [run, revision, shown, viewing, writes])
   useEffect(() => {
-    if (!active || state.status === "pending") return
-    const refresh = () => {
-      if (!document.hidden) void run("GET")
-    }
-    const timer = NEEDS_OWNER.includes(state.status)
-      ? undefined
-      : window.setInterval(refresh, FRESH_MS)
-    document.addEventListener("visibilitychange", refresh)
-    return () => {
-      clearInterval(timer)
-      document.removeEventListener("visibilitychange", refresh)
-    }
-  }, [active, state.status, run])
+    if (!shown || status === "pending" || NEEDS_OWNER.includes(status)) return
+    const timer = window.setInterval(() => void run("GET"), FRESH_MS)
+    return () => clearInterval(timer)
+  }, [shown, status, run])
+  useEffect(() => {
+    if (shown || !reading || checkedAt === null) return
+    // Nobody asks for it now, so after the minute neither a page nor the
+    // sidebar may still count on it.
+    const timer = window.setTimeout(
+      () => set((now) => ({ ...now, ...NOTHING, status: "loading" })),
+      checkedAt + FRESH_MS - Date.now()
+    )
+    return () => clearTimeout(timer)
+  }, [shown, reading, checkedAt])
 
-  const { refusal } = state
   return {
-    ...state,
+    ...current,
     id,
     busy: running !== null,
     writing: running !== null && running !== "GET",
@@ -213,7 +278,7 @@ export function useTrackerSource<S extends Id>(
     connect: (details) => void run("POST", details),
     disconnect: () => void run("DELETE"),
     allow: async () => {
-      if (refusal && (await askEgressFor(refusal))) void run("GET")
+      if (refusal && (await askEgressFor(refusal))) outdate()
     },
     outdate,
   }

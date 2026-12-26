@@ -7,6 +7,13 @@ export type QueueView = {
   /** "due" is the server's own order, which decides what to review first. */
   sort: "due" | "title"
 }
+export type QueuePanel = QueueView & { open: boolean }
+export const FOLDED_QUEUE: QueuePanel = {
+  open: false,
+  query: "",
+  due: "all",
+  sort: "due",
+}
 
 /** Whole India days past the stored due date; 0 when due today. */
 export function overdueDays(problem: QueuedProblem, today: string): number {

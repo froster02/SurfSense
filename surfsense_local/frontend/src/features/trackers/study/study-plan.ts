@@ -17,6 +17,17 @@ export const NO_FILTERS: StudyFilters = {
   mustDo: false,
 }
 
+/** How the owner left the topic list. */
+export type TopicView = {
+  filters: StudyFilters
+  /**
+   * Topics opened or closed since the filters last changed. The rest are
+   * closed, or open while a filter is on so that its matches are in view.
+   */
+  chosen: Record<string, boolean>
+}
+export const ALL_TOPICS: TopicView = { filters: NO_FILTERS, chosen: {} }
+
 export type NextQuestion = { topic: string; item: StudyItem }
 
 /**

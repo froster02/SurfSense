@@ -1,4 +1,4 @@
-import { useId, useState } from "react"
+import { useId } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -12,16 +12,21 @@ import { cn } from "@/lib/utils"
 import { Meter } from "../charts/meter"
 import type { StudyItem, StudyTopic } from "../tracker-readings"
 import { difficultyLabel, mustDoLabel } from "./difficulty"
-import { filterTopics, NO_FILTERS, type StudyFilters } from "./study-plan"
+import { filterTopics, NO_FILTERS, type TopicView } from "./study-plan"
 import { StudyFilterBar } from "./study-filter-bar"
 import { ofTotal } from "./ratio"
 
 /** Every topic with its questions, in the source's own order. */
-export function TopicList({ topics }: { topics: StudyTopic[] }) {
-  const [filters, setFilters] = useState<StudyFilters>(NO_FILTERS)
-  // Topics the owner opened or closed since the filters last changed. The rest
-  // are closed, or open while a filter is on so that its matches are in view.
-  const [chosen, choose] = useState<Record<string, boolean>>({})
+export function TopicList({
+  topics,
+  view: { filters, chosen },
+  onView,
+}: {
+  topics: StudyTopic[]
+  view: TopicView
+  onView: (view: TopicView) => void
+}) {
+  const choose = (chosen: TopicView["chosen"]) => onView({ filters, chosen })
   const filtering = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS)
   const shown = filterTopics(topics, filters)
   const setAll = (open: boolean) =>
@@ -33,10 +38,7 @@ export function TopicList({ topics }: { topics: StudyTopic[] }) {
         topics={topics}
         filters={filters}
         filtering={filtering}
-        onChange={(next) => {
-          setFilters(next)
-          choose({})
-        }}
+        onChange={(filters) => onView({ filters, chosen: {} })}
       />
       <div className="flex flex-wrap items-center gap-2">
         <p role="status" className="text-xs text-muted-foreground">
@@ -82,9 +84,7 @@ export function TopicList({ topics }: { topics: StudyTopic[] }) {
                 topic.items.length
               }
               open={chosen[topic.name] ?? filtering}
-              onOpen={(open) =>
-                choose((now) => ({ ...now, [topic.name]: open }))
-              }
+              onOpen={(open) => choose({ ...chosen, [topic.name]: open })}
             />
           ))}
         </ul>

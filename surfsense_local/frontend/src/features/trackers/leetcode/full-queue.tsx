@@ -1,33 +1,40 @@
-import { useId, useState } from "react"
+import { useId } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
 import { intl } from "@/i18n/intl"
 import type { QueuedProblem } from "../tracker-readings"
 import { ProblemList } from "./problem-list"
-import { arrangeQueue, type QueueView } from "./review-queue"
-
-const START: QueueView = { query: "", due: "all", sort: "due" }
+import {
+  arrangeQueue,
+  FOLDED_QUEUE,
+  type QueuePanel,
+  type QueueView,
+} from "./review-queue"
 
 /** Everything due, folded away until asked for. */
 export function FullQueue({
   queue,
   today,
+  view,
+  onView,
 }: {
   queue: QueuedProblem[]
   today: string
+  view: QueuePanel
+  onView: (view: QueuePanel) => void
 }) {
-  const [open, setOpen] = useState(false)
-  const [view, setView] = useState(START)
+  const { open } = view
   const id = useId()
-  const set = (change: Partial<QueueView>) =>
-    setView((now) => ({ ...now, ...change }))
+  const set = (change: Partial<QueuePanel>) => onView({ ...view, ...change })
   const search = intl.formatMessage({
     id: "trackers_reviews_search_label",
     defaultMessage: "Search problems",
   })
   const changed =
-    view.query !== "" || view.due !== START.due || view.sort !== START.sort
+    view.query !== "" ||
+    view.due !== FOLDED_QUEUE.due ||
+    view.sort !== FOLDED_QUEUE.sort
   const rows = arrangeQueue(queue, view, today)
   return (
     <>
@@ -36,7 +43,7 @@ export function FullQueue({
         className="self-start"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen(!open)}
+        onClick={() => set({ open: !open })}
       >
         {open
           ? intl.formatMessage({
@@ -117,7 +124,10 @@ export function FullQueue({
             </option>
           </Select>
           {changed ? (
-            <Button variant="ghost" onClick={() => setView(START)}>
+            <Button
+              variant="ghost"
+              onClick={() => onView({ ...FOLDED_QUEUE, open })}
+            >
               {intl.formatMessage({
                 id: "trackers_filter_clear_button",
                 defaultMessage: "Clear filters",

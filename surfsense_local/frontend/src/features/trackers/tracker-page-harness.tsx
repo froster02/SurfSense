@@ -82,6 +82,46 @@ export function deferred() {
   return { promise, settle }
 }
 
+/** Hides the browser tab, or shows it again, as the browser reports it. */
+export function setTabHidden(hidden: boolean) {
+  vi.spyOn(document, "hidden", "get").mockReturnValue(hidden)
+  act(() => void document.dispatchEvent(new Event("visibilitychange")))
+}
+
+/**
+ * A backend whose connections other clients can change behind the page's back.
+ * `connect(id, name, values)` names the connection, as the real one does.
+ */
+export function outside(replies: Replies = contract) {
+  const now: Replies = { ...replies }
+  let hold: Promise<unknown> | null = null
+  const fetch = vi.fn(async (input: string, init?: RequestInit) => {
+    const id = sourceOf(input)
+    if (!id) return Response.json({ links: [] })
+    if (init?.method === "DELETE") now[id] = { status: "disconnected" }
+    const body = now[id]
+    if (hold) await hold
+    return Response.json(body)
+  })
+  vi.stubGlobal("fetch", fetch)
+  return {
+    fetch,
+    disconnect: (id: Id) => void (now[id] = { status: "disconnected" }),
+    answer: (id: Id, body: unknown) => void (now[id] = body),
+    connect: (id: Id, name: string, values = {}) =>
+      void (now[id] = { ...reply(id, values), connection: name }),
+    /** Keeps every later answer back until the returned function is called. */
+    pause: () => {
+      let go!: () => void
+      hold = new Promise<void>((resolve) => (go = resolve))
+      return () => {
+        hold = null
+        go()
+      }
+    },
+  }
+}
+
 export const refreshButton = (name: string) =>
   screen.getByRole<HTMLButtonElement>("button", { name: `Refresh ${name}` })
 
