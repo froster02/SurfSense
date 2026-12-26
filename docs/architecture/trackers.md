@@ -1,6 +1,6 @@
 # Trackers
 
-The sidebar opens a single private panel. Tracking works without a model. The four sources retain their own business data. This integration polls their APIs. It does not import private documents into SurfSense search or chat.
+The sidebar's Trackers group opens native pages in the main column: an Overview and one page per tracker. Tracking works without a model. The four sources retain their own business data. This integration polls their APIs. It does not import private documents into SurfSense search or chat.
 
 ## Connect
 
@@ -12,13 +12,13 @@ Use your own build. The original project's published images lack the Trackers pa
 4. For LeetcodeAgain, supply a dedicated owner API key accepted by its reviews API. The source currently issues a 30-day key through its authenticated extension session route. The panel does not generate keys or reuse browser session cookies. Obtain a dedicated key through the owner-controlled app. If unavailable, leave this card disconnected. Reconnect on expiry.
 5. Disconnect removes the local encrypted credential. Revoke the session in its issuing service too if needed. Disabling the host under Settings / Network blocks subsequent sync. Credentials use the existing SurfSense installation secret and are stored in the data directory under trackers. Back up and protect the data directory and installation secret separately.
 
-## Tabs
+## Pages
 
-Every tracker has a tab, after an All tab that shows them together. Switching only hides cards, so it reads nothing again and keeps an unsaved gym draft. The apps themselves are not framed: claude.ai, LeetcodeAgain and Sentry Health refuse framing, and the browser keeps a framed app's sign-in and storage apart from its own window, so progress ticked there would not match.
+The Trackers group in the sidebar lists Overview, then one page per tracker. Choosing a page replaces the chat in the main column; choosing a chat, New chat or Back to chat returns to it. The chat stays mounted behind the pages, so a streaming reply keeps running. Each page keeps all four cards mounted and shows only its own. Switching pages reads nothing again and keeps an unsaved gym draft. A card reads and polls only while its page is open. The apps themselves are not framed: claude.ai, LeetcodeAgain and Sentry Health refuse framing, and the browser keeps a framed app's sign-in and storage apart from its own window, so progress ticked there would not match.
 
 ## Links
 
-A tracker with no API to poll gets a tab with a button that opens it in its own app. The list is `trackers/links.json` in the data directory: an array of `{"title", "url"}`, https only, twelve at most. An optional `"source"` of study, leetcode, health or expenses puts the link on that live card instead of giving it a tab. It is personal, so it stays out of git. Edit the file and reopen the panel. No values are read from these pages.
+A tracker with no API to poll gets a button on the Overview page that opens it in its own app. The list is `trackers/links.json` in the data directory: an array of `{"title", "url"}`, https only, twelve at most. An optional `"source"` of study, leetcode, health or expenses puts the link on that tracker's page instead of the Overview. It is personal, so it stays out of git. Edit the file and reopen the panel. No values are read from these pages.
 
 ## Scope and accuracy
 
@@ -26,7 +26,7 @@ A tracker with no API to poll gets a tab with a button that opens it in its own 
 - LeetcodeAgain reads /api/reviews. Counts reflect the stored review queue and mastery flags. Overdue work is included. Raw notes and solutions do not reach the panel.
 - Health reads health_load from Monday onward. Steps reflect the latest source import, which can lag behind a device. Manual workouts come from the check-in gym array. Logging uses the separately reviewed health_append_gym function. Install it only after owner approval and backup. Review the day, type and minutes before confirming. A retry of the same draft reuses its ID. If uncertain, refresh and check the result before starting a different draft. Older health clients can overwrite whole check-ins. Refresh before editing on another device.
 - Expense Filer reads owner-visible monthly rows, hand entries, marks, rules and preferences. The server computes current-month account spending in paise, offsets cash entries against withdrawals within 31 days and excludes transfers, card settlements, investments and partner-paid purchases. A refund credit is not a negative debit. Compare with unfiltered source receipts before relying on totals. The adapter is a port of the source rules and does not calculate income, balances or shared debt.
-- Times are India local. Updated means the time of a successful request, not the last wearable import. No value means unavailable. Each open, visible panel checks once a minute and on tab return. Failed reads clear totals. Reopening retries all four.
+- Times are India local. Updated means the time of a successful request, not the last wearable import. No value means unavailable. Each visible card on an open page checks once a minute and on tab return; pages that are not open make no requests. Failed reads clear totals. Reopening retries all four.
 
 ## Boundaries
 

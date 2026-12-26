@@ -1,35 +1,14 @@
 import { useEffect, useState, useRef, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog"
-import {
-  Cards01Icon,
-  ChartHistogramIcon,
-  NotebookTextIcon,
-  ClockIcon,
-  RefreshCwIcon,
-} from "@/components/ui/icons"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { RefreshCwIcon } from "@/components/ui/icons"
 import { intl } from "@/i18n/intl"
 import { requestJson } from "@/lib/api"
 import { openConfirmedLink } from "@/features/external-links/open-confirmed-link"
 import { GymForm } from "./gym-form"
-import { OpenTrackerButton, TrackerLinks } from "./tracker-links"
-import { useTrackerLinks } from "./use-tracker-links"
+import { OpenTrackerButton } from "./tracker-links"
+import { trackerMeasures, type TrackerSource } from "./tracker-sources"
 
-const sources = [
-  { id: "study", title: "Study Sprint", icon: NotebookTextIcon },
-  { id: "leetcode", title: "LeetcodeAgain", icon: ChartHistogramIcon },
-  { id: "health", title: "Sentry Health", icon: ClockIcon },
-  { id: "expenses", title: "Expense Filer", icon: Cards01Icon },
-] as const
-type Source = (typeof sources)[number]
 type Result =
   | { status: "live"; updated: string; values: Record<string, number | null> }
   | { status: "pending"; url: string; callback: string }
@@ -42,94 +21,21 @@ const currency = new Intl.NumberFormat("en-IN", {
   currency: "INR",
 })
 
-function measures(id: Source["id"]) {
-  switch (id) {
-    case "study":
-      return [
-        [
-          "completed",
-          intl.formatMessage({
-            id: "trackers_study_completed_label",
-            defaultMessage: "Dossier items completed",
-          }),
-        ],
-      ]
-    case "leetcode":
-      return [
-        [
-          "due",
-          intl.formatMessage({
-            id: "trackers_reviews_due_label",
-            defaultMessage: "Due today or overdue",
-          }),
-        ],
-        [
-          "mastered",
-          intl.formatMessage({
-            id: "trackers_reviews_mastered_label",
-            defaultMessage: "Mastered",
-          }),
-        ],
-        [
-          "reviews",
-          intl.formatMessage({
-            id: "trackers_reviews_total_label",
-            defaultMessage: "Tracked",
-          }),
-        ],
-      ]
-    case "health":
-      return [
-        [
-          "steps",
-          intl.formatMessage({
-            id: "trackers_health_steps_label",
-            defaultMessage: "Steps today",
-          }),
-        ],
-        [
-          "minutes",
-          intl.formatMessage({
-            id: "trackers_health_duration_label",
-            defaultMessage: "Gym minutes this week",
-          }),
-        ],
-        [
-          "sessions",
-          intl.formatMessage({
-            id: "trackers_health_sessions_label",
-            defaultMessage: "Sessions",
-          }),
-        ],
-      ]
-    case "expenses":
-      return [
-        [
-          "spent",
-          intl.formatMessage({
-            id: "trackers_expenses_month_label",
-            defaultMessage: "Spent this month",
-          }),
-        ],
-        [
-          "purchases",
-          intl.formatMessage({
-            id: "trackers_expenses_count_label",
-            defaultMessage: "Counted debits",
-          }),
-        ],
-      ]
-  }
-}
-
-function TrackerCard({
+/**
+ * Reads only while `active`: a card on a page the owner is not viewing makes no
+ * request and no timer, and reads again when its page opens.
+ */
+export function TrackerCard({
   source,
   revision,
+  active,
   hidden,
   appUrl,
 }: {
-  source: Source
+  source: TrackerSource
   revision: number
+  active: boolean
+  // Out of the page's scope: stays mounted so a draft survives navigation.
   hidden: boolean
   appUrl?: string
 }) {
@@ -171,15 +77,16 @@ function TrackerCard({
     [id]
   )
   useEffect(() => {
+    if (!active) return
     const first = window.setTimeout(() => void run(), 0)
     return () => {
       clearTimeout(first)
       request.current?.abort()
       request.current = null
     }
-  }, [run, revision])
+  }, [run, revision, active])
   useEffect(() => {
-    if (editing || result.status === "pending") return
+    if (!active || editing || result.status === "pending") return
     const refresh = () => {
       if (!document.hidden) void run()
     }
@@ -189,7 +96,7 @@ function TrackerCard({
       clearInterval(timer)
       document.removeEventListener("visibilitychange", refresh)
     }
-  }, [editing, result.status, run])
+  }, [active, editing, result.status, run])
   const label = {
     loading: intl.formatMessage({
       id: "trackers_sync_loading_status",
@@ -251,7 +158,7 @@ function TrackerCard({
         </Button>
       </div>
       <dl className="grid gap-1">
-        {measures(id).map(([key, name], index) => {
+        {trackerMeasures(id).map(([key, name], index) => {
           const value = result.status === "live" ? result.values[key] : null
           return (
             <div
@@ -406,104 +313,5 @@ function TrackerCard({
           </Button>
         )}
     </section>
-  )
-}
-
-export function TrackersDialog({
-  open,
-  onOpenChange,
-}: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}) {
-  const [revision, refresh] = useState(0)
-  const [picked, pick] = useState("all")
-  const links = useTrackerLinks(open)
-  const others = links.filter((link) => !link.source)
-  const all = intl.formatMessage({
-    id: "trackers_tabs_all_label",
-    defaultMessage: "All",
-  })
-  const tabs = [
-    { id: "all", title: all },
-    ...sources,
-    ...others.map((link) => ({ id: link.url, title: link.title })),
-  ]
-  // A link can leave the owner's file while its tab is picked.
-  const active = tabs.find((tab) => tab.id === picked) ?? tabs[0]
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="top-[5dvh] max-h-[90dvh] translate-y-0 gap-5 overflow-y-auto p-5 sm:max-w-3xl sm:p-6">
-        <DialogHeader className="pr-6">
-          <DialogTitle className="text-xl">
-            {intl.formatMessage({
-              id: "trackers_dialog_title",
-              defaultMessage: "Trackers",
-            })}
-          </DialogTitle>
-          <DialogDescription>
-            {intl.formatMessage({
-              id: "trackers_dialog_sync_body",
-              defaultMessage:
-                "Refreshes every minute while visible. Private summaries stay out of chat.",
-            })}
-          </DialogDescription>
-        </DialogHeader>
-        <Tabs value={active.id} onValueChange={(id) => pick(String(id))}>
-          <TabsList variant="pill" className="flex-wrap justify-start">
-            {tabs.map((tab) => (
-              <TabsTrigger key={tab.id} value={tab.id}>
-                {tab.title}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-        {/* One panel: cards hide instead of unmounting, so drafts and values survive a switch. */}
-        <div role="tabpanel" aria-label={active.title} className="grid gap-5">
-          <div
-            className={
-              active.id === "all"
-                ? "grid items-stretch gap-3 sm:grid-cols-2"
-                : "grid"
-            }
-          >
-            {open &&
-              sources.map((source) => (
-                <TrackerCard
-                  source={source}
-                  revision={revision}
-                  hidden={active.id !== "all" && active.id !== source.id}
-                  appUrl={links.find((link) => link.source === source.id)?.url}
-                  key={source.id}
-                />
-              ))}
-          </div>
-          <TrackerLinks
-            links={others.filter(
-              (link) => active.id === "all" || active.id === link.url
-            )}
-          />
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-muted-foreground">
-            {intl.formatMessage({
-              id: "trackers_dialog_time_body",
-              defaultMessage: "India time · Week starts Monday",
-            })}
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => refresh((n) => n + 1)}
-          >
-            <RefreshCwIcon data-icon="inline-start" />
-            {intl.formatMessage({
-              id: "trackers_dialog_refresh_button",
-              defaultMessage: "Refresh all",
-            })}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
   )
 }

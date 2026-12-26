@@ -14,10 +14,21 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Gym logging from the panel | Switched on; waits for the first real session as its live test |
 | A tab for every tracker | PR #5, approved by the owner; running on the owner's Mac |
 | Guide for other LLMs and this log | PR #6, approved by the owner |
+| Native tracker pages in the sidebar | Draft PR from `feature/frostos-native-tracker-nav`, waits for review |
 
 **Waits for the owner:** compare the panel's totals with the source apps, and log one real gym session.
 
 **Not tested yet:** the full Python suite, the packaged Electron app, a running container and mobile devices.
+
+## 2026-12-26 · Native tracker pages in the sidebar
+
+- The Trackers dialog is replaced by a Trackers group in the sidebar: Overview, then Study, LeetCode, Health and Expenses. Choosing a page shows it in the main column. Choosing a chat, New chat or Back to chat returns to the chat, which stays mounted behind the pages so a streaming reply keeps running.
+- Cards read and poll only while their page is open. Switching pages keeps the gym draft and makes no requests.
+- Files: `tracker-page.tsx`, `tracker-card.tsx` (moved from the dialog, now takes `active`), `tracker-nav.tsx`, `tracker-sources.ts`. Removed `trackers-dialog.tsx` and its tests. `left-sidebar.tsx` gets a `trackerNav` slot. `dashboard-page.tsx` holds the view state.
+- Message keys: added `trackers_nav_group_label`, `trackers_nav_overview_label`, `trackers_page_back_button`; removed `trackers_dialog_title` and `trackers_tabs_all_label`. All ten catalogs updated.
+- Checks that ran: `pnpm translations:verify` passed. `tsc -b` passed. ESLint on the changed folders passed. Prettier check passed. Desktop tests for trackers and dashboard: 12 files, 95 passed, 2 skipped. Full desktop `pnpm test`: 179 files, 1688 passed, 32 skipped. Docker `pnpm test:docker`: 15 files, 32 passed. Docker tests for trackers: 9 passed. Production build and Docker-mode build both passed; the build only shows the existing large-chunk advisory. `scripts/check_docs.py`: 204 files, 0 problems. `git diff --check` clean.
+- Not run: the running app was not opened in a browser, so the layout, keyboard focus and light and dark modes are unverified. The Python tracker suite was not run because nothing in `modules/trackers` changed. No live source was read, so the panel's totals are still unverified against the source apps.
+- Waits for the owner: a visual check on the owner's Mac, and the same comparison of totals as before.
 
 ## 2026-12-26 · Project guide and work log
 
