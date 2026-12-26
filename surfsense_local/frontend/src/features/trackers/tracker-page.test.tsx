@@ -127,6 +127,8 @@ it("shows an empty state for a week with no workouts", async () => {
 
 it("only submits a workout after review and confirmation", async () => {
   const user = userEvent.setup()
+  // A message that cannot be formatted is reported here and shown untranslated.
+  const reported = vi.spyOn(console, "error")
   const writes: RequestInit[] = []
   vi.stubGlobal(
     "fetch",
@@ -153,6 +155,7 @@ it("only submits a workout after review and confirmation", async () => {
     minutes: 34,
     type: "Cardio",
   })
+  expect(reported).not.toHaveBeenCalled()
 })
 
 it("keeps a gym draft and reads nothing again when switching between pages", async () => {
@@ -458,4 +461,120 @@ it("never runs two reads at once through rapid navigation", async () => {
   // Every abandoned read was replaced by one new read, never two at once.
   expect(reads(fetch).length).toBeGreaterThanOrEqual(2)
   expect(peak).toBe(1)
+})
+
+it("cancels a manual refresh on leaving, even when the page opened on a reused read", async () => {
+  const user = userEvent.setup()
+  const signals: AbortSignal[] = []
+  const fetch = vi.fn(async (input: string, init: RequestInit) => {
+    if (String(input).endsWith("/links")) return Response.json({ links: [] })
+    if (!String(input).endsWith("/study"))
+      return Response.json({ status: "disconnected" })
+    signals.push(init.signal!)
+    if (signals.length === 2) return hanging(init)
+    return Response.json({
+      status: "live",
+      updated: "2026-12-26T09:30:00Z",
+      values: { completed: 17 },
+    })
+  })
+  vi.stubGlobal("fetch", fetch)
+  const view = render(page("study"))
+  await screen.findByText("17")
+  view.rerender(page("expenses"))
+  view.rerender(page("study"))
+  await pause()
+  expect(signals).toHaveLength(1)
+  await user.click(refreshButton("Study Sprint"))
+  await waitFor(() => expect(signals).toHaveLength(2))
+  view.rerender(page("study", false))
+  expect(signals[1].aborted).toBe(true)
+  await waitFor(() =>
+    expect(
+      screen.getByLabelText<HTMLButtonElement>("Refresh Study Sprint").disabled
+    ).toBe(false)
+  )
+})
+
+// Real time for a zero-delay read to start, so "no read" is a real observation.
+const pause = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 20))
+  })
+const week = (sessions: number, minutes: number) => ({
+  status: "live",
+  updated: "2026-12-26T09:30:00Z",
+  values: { steps: 2010, sessions, minutes, gym: [] },
+})
+async function submitWorkout(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByText("Log gym session"))
+  await user.type(screen.getByLabelText("Minutes"), "34")
+  await user.click(screen.getByText("Review"))
+  await user.click(screen.getByText("Confirm and save"))
+}
+
+it.each(["gym", "health", "overview"] as const)(
+  "reads no hidden Health data after a save, then reads it when %s opens",
+  async (next) => {
+    const user = userEvent.setup()
+    const write = deferred()
+    const writes: RequestInit[] = []
+    let healthReads = 0
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string, init: RequestInit) => {
+        if (input.endsWith("/health/gym")) {
+          writes.push(init)
+          return write.promise
+        }
+        if (!input.endsWith("/health"))
+          return Response.json({ status: "disconnected" })
+        healthReads++
+        return Response.json(healthReads === 1 ? week(1, 41) : week(2, 75))
+      })
+    )
+    const view = render(page("gym"))
+    await submitWorkout(user)
+    expect(writes).toHaveLength(1)
+    view.rerender(page("gym", false))
+    write.settle(Response.json({ status: "saved" }))
+    expect(await screen.findByText("Session saved")).toBeTruthy()
+    await pause()
+    expect(healthReads).toBe(1)
+    expect(writes[0].signal?.aborted ?? false).toBe(false)
+
+    view.rerender(page(next))
+    expect(await screen.findByText("75")).toBeTruthy()
+    expect(healthReads).toBe(2)
+  }
+)
+
+it("replaces a read that began before a workout was saved", async () => {
+  const user = userEvent.setup()
+  const write = deferred()
+  const older = deferred()
+  let healthReads = 0
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: string) => {
+      if (input.endsWith("/health/gym")) return write.promise
+      if (!input.endsWith("/health"))
+        return Response.json({ status: "disconnected" })
+      healthReads++
+      if (healthReads === 2) return older.promise
+      return Response.json(healthReads === 1 ? week(1, 41) : week(2, 75))
+    })
+  )
+  render(page("gym"))
+  await submitWorkout(user)
+  await user.click(refreshButton("Sentry Health"))
+  expect(healthReads).toBe(2)
+  write.settle(Response.json({ status: "saved" }))
+  expect(await screen.findByText("75")).toBeTruthy()
+  // The older read answers last, with totals from before the save.
+  older.settle(Response.json(week(1, 41)))
+  await pause()
+  expect(screen.getByText("75")).toBeTruthy()
+  expect(screen.queryByText("41")).toBeNull()
+  expect(healthReads).toBe(3)
 })

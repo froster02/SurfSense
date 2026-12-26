@@ -77,6 +77,7 @@ export function TrackerCard({
   } | null>(null)
   const seen = useRef(revision)
   const readAt = useRef<{ at: number; revision: number } | null>(null)
+  const [saves, countSave] = useState(0)
   const run = useCallback(
     async (method: Method = "GET", body?: FormData) => {
       if (request.current) return
@@ -114,9 +115,10 @@ export function TrackerCard({
   useEffect(() => {
     if (!active) return
     const last = readAt.current
-    if (last && last.revision === revision && Date.now() - last.at < FRESH_MS)
-      return
-    const first = window.setTimeout(() => void run(), 0)
+    const fresh =
+      last && last.revision === revision && Date.now() - last.at < FRESH_MS
+    const first = fresh ? undefined : window.setTimeout(() => void run(), 0)
+    // Also after a reused read: a later refresh still has to be cancelled.
     return () => {
       clearTimeout(first)
       // Only reads are cancelled. A save or disconnect already sent still
@@ -126,7 +128,13 @@ export function TrackerCard({
         request.current = null
       }
     }
-  }, [run, revision, active])
+  }, [run, revision, active, saves])
+  // A saved workout outdates every earlier read. The effect above drops one in
+  // flight and reads again, now if the card is showing, else when it next is.
+  const workoutSaved = () => {
+    readAt.current = null
+    countSave((n) => n + 1)
+  }
   useEffect(() => {
     if (!active || editing || result.status === "pending") return
     const refresh = () => {
@@ -349,7 +357,7 @@ export function TrackerCard({
           className="grid gap-4 [&[hidden]]:hidden"
         >
           <GymWeek entries={gym} />
-          <GymForm refresh={() => void run()} />
+          <GymForm onSaved={workoutSaved} />
         </div>
       )}
       {appUrl && <OpenTrackerButton title={title} url={appUrl} />}

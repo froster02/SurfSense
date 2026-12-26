@@ -64,7 +64,7 @@ export function GymWeek({ entries }: { entries: GymEntry[] }) {
             <span className="text-muted-foreground tabular-nums">
               {intl.formatMessage(
                 {
-                  id: "trackers_gym_minutes_label",
+                  id: "trackers_gym_duration_label",
                   defaultMessage: "{count} min",
                 },
                 { count: entry.minutes }

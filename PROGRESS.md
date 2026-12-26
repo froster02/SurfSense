@@ -21,6 +21,19 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 
 **Not tested yet:** the full Python suite, the packaged Electron app, a running container and mobile devices.
 
+## 2026-12-26 · Third review fixes (PR #7)
+
+Codex confirmed the three earlier fixes at 7c3bce6 and found two more request lifecycle defects.
+
+- **Refresh not cancelled after a reused read (MEDIUM).** The one-minute reuse returned before the cleanup was registered. The cleanup is now always registered, so leaving the page cancels a later manual refresh. The reuse and the protection of sent writes are unchanged.
+- **Hidden Health read after a workout save (MEDIUM).** A save now marks earlier Health reads as outdated instead of reading directly. A showing card reads again at once; a hidden one waits until Health, Gym or Overview opens. A read that began before the save is cancelled and cannot restore old totals.
+- **Label regression from 7c3bce6, found while testing.** The workout duration text had taken over the message key of the form's Minutes label in all ten catalogs, so other languages showed the label in English. The duration now has its own key, `trackers_gym_duration_label`, and the original labels are restored. The workout test now fails on any message that cannot be formatted.
+- Five new tests cover the two lifecycle defects. All five fail on the 7c3bce6 code. The label check also failed before its fix.
+
+Checks on the final code: desktop suite, run as two shards, 179 files passed and 4 skipped, 1707 tests passed and 32 skipped. In the Docker project, 28 tracker tests and 2 Docker-tagged dashboard tests passed. Backend tracker tests: 12 passed. Translation verify, type check, ESLint and Prettier on the changed folders, the desktop Vite build, `scripts/check_docs.py` and `git diff --check` all passed.
+
+Not run: the Docker-mode build and the other Docker-tagged tests, a browser session, live tracker data.
+
 ## 2026-12-26 · Second review fixes (PR #7)
 
 Codex confirmed both earlier HIGH fixes at 6fcfa61 and found two more defects and a stale doc line.
