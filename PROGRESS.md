@@ -20,12 +20,6 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 
 **Not tested yet:** the full Python suite, the packaged Electron app, a running container and mobile devices.
 
-## 2026-12-26 · LeetCode due queue
-
-- Added opt-in due problem details to the existing authenticated read. Overview counts and review schedules stay unchanged.
-- Eleven isolated tracker tests passed with synthetic responses, including nested queue data, India dates and privacy. Ruff passed. No live account reads, UI changes or full backend suite.
-- Standardized the unmerged request flag on include_details=true across the four source PRs.
-
 ## 2026-12-26 · Project guide and work log
 
 - Rewrote instruction.md as a starting point for any LLM: what the project is, a map of the code, how to work, the tracker rules and how to verify. The earlier rules are kept.
@@ -46,6 +40,12 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 - Added a confirmation step for gym sessions. The companion health branch adds a retry-safe database function and workout logging. All 123 Sentry app tests and 57 server tests passed. The live database has not been changed.
 - Eight isolated tracker API and adapter tests passed with synthetic data and mocked HTTP. No account sessions, production records or external AI calls were used.
 - Pending owner setup includes Supabase OAuth redirects, individual sign-ins, LeetcodeAgain credentials and review of the optional gym migration. Live personal totals remain unverified.
+
+### LeetCode due queue
+
+- Added opt-in due problem details to the existing authenticated read. Overview counts and review schedules stay unchanged.
+- Eleven isolated tracker tests passed with synthetic responses, including nested queue data, India dates and privacy. Ruff passed. No live account reads, UI changes or full backend suite.
+- Standardized the unmerged request flag on include_details=true across the four source PRs.
 
 ### Panel verification
 
