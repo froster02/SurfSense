@@ -16,7 +16,7 @@ GitHub keeps the fork link for history only. Every branch and PR belongs to `fro
 | Local app: API and workers (FastAPI, SQLite) | `surfsense_local/backend/` |
 | Local app: interface (React, Vite) | `surfsense_local/frontend/` |
 | Desktop shell (Electron) | `surfsense_local/electron/` |
-| Trackers interface | `surfsense_local/frontend/src/features/trackers/`, opened from `features/dashboard/dashboard-page.tsx` |
+| Trackers interface | `surfsense_local/frontend/src/features/trackers/`: `tracker-page.tsx` (pages), `tracker-card.tsx`, `gym-week.tsx`, `tracker-nav.tsx` (sidebar group), `tracker-sources.ts` (sources and pages). Wired in `features/dashboard/dashboard-page.tsx` and `left-sidebar.tsx` |
 | Trackers API | `surfsense_local/backend/modules/trackers/`: `routes.py`, `sync.py` (reads), `signin.py` (OAuth), `spending.py` (totals), `links.py` (trackers without an API) |
 | How Trackers behaves, setup, known gaps | `docs/architecture/trackers.md` |
 | Why past choices were made | `docs/adr/` |
@@ -68,4 +68,4 @@ ruff format --check modules/trackers tests/unit/trackers
 python3 scripts/check_docs.py
 ```
 
-Use invented records and mocked HTTP in tests. Commands for the other parts of the repository are in `AGENTS.md`.
+Use invented records and mocked HTTP in tests. Tracker fixtures must match the real response, `{status, updated, values}`, with the week's workouts in `values.gym`; `test_routes.py` pins it. Commands for the other parts of the repository are in `AGENTS.md`.

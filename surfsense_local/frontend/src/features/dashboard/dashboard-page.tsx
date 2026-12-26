@@ -3,7 +3,6 @@ import { AgentApprovalsProvider } from "@/features/agent/agent-approvals"
 import { IN_CONTAINER } from "@/app/in-container"
 import {
   CircleAlertIcon,
-  ChartHistogramIcon,
   LayoutGridIcon,
   PlusIcon,
   PlugIcon,
@@ -32,7 +31,9 @@ import { canSkipThinking } from "@/features/chat/thinking-preference"
 import { ThreadPanel } from "@/features/chat/thread-panel"
 import { useChatRuntime } from "@/features/chat/use-chat-runtime"
 import { useHelpMenuReport } from "@/features/feedback/help-menu-report"
-import { TrackersDialog } from "@/features/trackers/trackers-dialog"
+import { TrackerNav } from "@/features/trackers/tracker-nav"
+import { TrackerPage } from "@/features/trackers/tracker-page"
+import type { TrackerView } from "@/features/trackers/tracker-sources"
 import { JobsDialog } from "@/features/jobs/jobs-dialog"
 import type { ImportAccepted } from "@/features/migration/api"
 import { ImportBundleButton } from "@/features/migration/import-bundle"
@@ -337,7 +338,15 @@ function WorkspaceDashboard({
     () => <SidebarFooter onOpenLicense={onOpenLicense} />,
     [onOpenLicense]
   )
-  const [trackersOpen, setTrackersOpen] = useState(false)
+  // Null while the chat shows. The page mounts on first open and then stays
+  // mounted, hidden, so its drafts survive a return to chat.
+  const [trackerView, setTrackerView] = useState<TrackerView | null>(null)
+  const [trackersVisited, setTrackersVisited] = useState(false)
+  const openTracker = useCallback((view: TrackerView) => {
+    setTrackersVisited(true)
+    setTrackerView(view)
+  }, [])
+  const leaveTrackers = useCallback(() => setTrackerView(null), [])
   const [jobsOpen, setJobsOpen] = useState(false)
   const openJobs = useCallback(() => setJobsOpen(true), [])
   // Stable, for the memoized Jobs dialog: the page above makes both anew on
@@ -348,15 +357,6 @@ function WorkspaceDashboard({
   const openLicense = useStableCallback(() => onOpenLicense())
   const sidebarActions = useMemo<SidebarNavAction[]>(
     () => [
-      {
-        key: "trackers",
-        label: intl.formatMessage({
-          id: "trackers_dialog_title",
-          defaultMessage: "Trackers",
-        }),
-        icon: ChartHistogramIcon,
-        onClick: () => setTrackersOpen(true),
-      },
       {
         key: "plugins",
         label: intl.formatMessage({
@@ -380,8 +380,12 @@ function WorkspaceDashboard({
     [onOpenPlugins, openJobs]
   )
   // The sidebar's callbacks keep one identity and call the latest chat.
-  const sidebarNewChat = useStableCallback(() => startNewChat())
+  const sidebarNewChat = useStableCallback(() => {
+    leaveTrackers()
+    startNewChat()
+  })
   const sidebarSelectThread = useStableCallback((threadId: number) => {
+    leaveTrackers()
     if (threadId !== chat.activeThreadId) closeInspect()
     chat.selectThread(threadId)
   })
@@ -555,6 +559,9 @@ function WorkspaceDashboard({
                 runStates={chat.runStates}
                 unreadThreadIds={chat.unreadThreadIds}
                 actions={sidebarActions}
+                trackerNav={
+                  <TrackerNav view={trackerView} onSelect={openTracker} />
+                }
                 headerStart={sidebarHeaderStart}
                 sources={sourcesList}
                 footer={sidebarFooter}
@@ -573,67 +580,80 @@ function WorkspaceDashboard({
             />
           ) : null}
           <ChatColumn>
-            <AgentApprovalsProvider
-              approvals={chat.approvals}
-              answer={chat.answerApproval}
-            >
-              <ThreadPanel
-                // Hidden, the chat's header runs under the corner toggle: keep its
-                // slot. -ml-3 undoes the 12 px of its px-5 over the corner's 8.
-                headerStart={
-                  IN_CONTAINER && !sidebarOpen ? (
-                    <CornerToggleSlot className="-ml-3" />
-                  ) : null
-                }
-                // Hidden, the chat's header runs under the corner toggle: keep its slot.
-                headerEnd={
-                  IN_CONTAINER && !rightPanelOpen ? (
-                    <CornerToggleSlot className="-mr-1" />
-                  ) : null
-                }
-                live={chat.liveThread}
-                thread={chat.activeThread}
-                view={chat.conversationView}
-                model={selection}
-                isLoading={chat.isLoadingMessages}
-                isRunning={chat.isRunning}
-                animateTitle={
-                  chat.activeThreadId === chat.animatingTitleThreadId
-                }
-                providerAvailable={providerAvailable}
-                notice={
-                  modelIssue ? (
-                    <ModelIssueNotice
-                      issue={modelIssue}
-                      onAllow={needsConsent ? onAllowModelIssue : undefined}
-                      onOpenSettings={onModelIssueSettings}
-                    />
-                  ) : extraUsage && onClaudePlan ? (
-                    <ExtraUsageNotice usage={extraUsage} />
-                  ) : null
-                }
-                blockedPlaceholder={composerHold}
-                onCitation={onCitation}
-                onModelSetup={onModelRequired}
-                onModelSelected={onModelSelected}
-                onRetry={chat.retry}
-                onNewChat={startNewChat}
-                sourceCount={sources.includedDocumentIds.length}
-                mentionables={mentionables}
-                onUploadSources={(files) => void sources.upload(files)}
-                isUploadingSources={sources.isUploading}
-                onOpenPlugins={onOpenPlugins}
-                dictation={chat.dictation}
-                onOpenSpeechSettings={openSpeechSettings}
-                onTitleAnimationComplete={chat.finishTitleAnimation}
-                autoNamingThreadId={chat.autoNamingThreadId}
-                onRename={chat.rename}
-                onDelete={async (threadId) => {
-                  if (threadId === chat.activeThreadId) closeInspect()
-                  await chat.removeThread(threadId)
-                }}
+            {trackersVisited ? (
+              <TrackerPage
+                view={trackerView ?? "overview"}
+                active={trackerView !== null}
+                onBack={leaveTrackers}
               />
-            </AgentApprovalsProvider>
+            ) : null}
+            {/* Hidden, not unmounted: a streaming reply keeps running behind the trackers. */}
+            <div
+              hidden={trackerView !== null}
+              className="flex min-h-0 min-w-0 flex-1 flex-col [&[hidden]]:hidden"
+            >
+              <AgentApprovalsProvider
+                approvals={chat.approvals}
+                answer={chat.answerApproval}
+              >
+                <ThreadPanel
+                  // Hidden, the chat's header runs under the corner toggle: keep its
+                  // slot. -ml-3 undoes the 12 px of its px-5 over the corner's 8.
+                  headerStart={
+                    IN_CONTAINER && !sidebarOpen ? (
+                      <CornerToggleSlot className="-ml-3" />
+                    ) : null
+                  }
+                  // Hidden, the chat's header runs under the corner toggle: keep its slot.
+                  headerEnd={
+                    IN_CONTAINER && !rightPanelOpen ? (
+                      <CornerToggleSlot className="-mr-1" />
+                    ) : null
+                  }
+                  live={chat.liveThread}
+                  thread={chat.activeThread}
+                  view={chat.conversationView}
+                  model={selection}
+                  isLoading={chat.isLoadingMessages}
+                  isRunning={chat.isRunning}
+                  animateTitle={
+                    chat.activeThreadId === chat.animatingTitleThreadId
+                  }
+                  providerAvailable={providerAvailable}
+                  notice={
+                    modelIssue ? (
+                      <ModelIssueNotice
+                        issue={modelIssue}
+                        onAllow={needsConsent ? onAllowModelIssue : undefined}
+                        onOpenSettings={onModelIssueSettings}
+                      />
+                    ) : extraUsage && onClaudePlan ? (
+                      <ExtraUsageNotice usage={extraUsage} />
+                    ) : null
+                  }
+                  blockedPlaceholder={composerHold}
+                  onCitation={onCitation}
+                  onModelSetup={onModelRequired}
+                  onModelSelected={onModelSelected}
+                  onRetry={chat.retry}
+                  onNewChat={startNewChat}
+                  sourceCount={sources.includedDocumentIds.length}
+                  mentionables={mentionables}
+                  onUploadSources={(files) => void sources.upload(files)}
+                  isUploadingSources={sources.isUploading}
+                  onOpenPlugins={onOpenPlugins}
+                  dictation={chat.dictation}
+                  onOpenSpeechSettings={openSpeechSettings}
+                  onTitleAnimationComplete={chat.finishTitleAnimation}
+                  autoNamingThreadId={chat.autoNamingThreadId}
+                  onRename={chat.rename}
+                  onDelete={async (threadId) => {
+                    if (threadId === chat.activeThreadId) closeInspect()
+                    await chat.removeThread(threadId)
+                  }}
+                />
+              </AgentApprovalsProvider>
+            </div>
           </ChatColumn>
           {/* Collapsed, the rail has no edge to drag. */}
           {rightPanelOpen ? (
@@ -705,8 +725,6 @@ function WorkspaceDashboard({
             </div>
           </RightPanelRail>
         </DashboardColumns>
-        {/* Inside the opener, so a run's Open in Studio shows its copy here. */}
-        <TrackersDialog open={trackersOpen} onOpenChange={setTrackersOpen} />
         <JobsDialog
           open={jobsOpen}
           onOpenChange={setJobsOpen}

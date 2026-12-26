@@ -73,6 +73,7 @@ def test_manual_workouts_missing_steps_and_monday_cutoff():
         "steps": None,
         "sessions": 1,
         "minutes": 35,
+        "gym": [{"day": "2026-12-21", "type": "Other", "minutes": 35}],
     }
     assert source(
         {
@@ -82,7 +83,30 @@ def test_manual_workouts_missing_steps_and_monday_cutoff():
             "answers": [],
         },
         "health",
-    ) == {"steps": 87, "sessions": 0, "minutes": None}
+    ) == {"steps": 87, "sessions": 0, "minutes": None, "gym": []}
+
+
+def test_gym_week_lists_each_workout_with_its_kind():
+    """List this week's workouts by day and kind; unknown kinds stay visible as Other."""
+    entries = [
+        {
+            "day": "2026-12-22",
+            "check_in": {
+                "gym": [
+                    {"type": "Strength", "minutes": 50},
+                    {"type": "Yoga", "minutes": 20},
+                ]
+            },
+        },
+        {"day": "2026-12-20", "check_in": {"gym": [{"type": "Cardio", "minutes": 30}]}},
+    ]
+    result = source({"points": [], "answers": entries}, "health")
+    assert result["sessions"] == 2
+    assert result["minutes"] == 70
+    assert result["gym"] == [
+        {"day": "2026-12-22", "type": "Strength", "minutes": 50},
+        {"day": "2026-12-22", "type": "Other", "minutes": 20},
+    ]
 
 
 def test_spend_with_cash_matching_override_and_exclusions():

@@ -8,6 +8,7 @@ from modules.trackers.spending import spending
 
 Tracker = Literal["study", "leetcode", "health", "expenses"]
 IST = timezone(timedelta(hours=5, minutes=30))
+GYM_TYPES = {"Strength", "Cardio", "Mobility", "Mixed"}
 
 
 def origin(tracker: Tracker, account: dict) -> str:
@@ -89,6 +90,7 @@ def read(
                 if steps is not None and (type(steps) is not int or steps < 0):
                     raise ValueError
         minutes = sessions = 0
+        gym = []
         for answer in data["answers"]:
             if monday <= date.fromisoformat(answer["day"]) <= today:
                 daily = 0
@@ -102,8 +104,22 @@ def read(
                         raise ValueError
                     daily += duration
                     sessions += 1
+                    # Unknown kinds from older clients show as "Other", not as an error.
+                    kind = workout.get("type")
+                    gym.append(
+                        {
+                            "day": answer["day"],
+                            "type": kind if kind in GYM_TYPES else "Other",
+                            "minutes": duration,
+                        }
+                    )
                 minutes += daily
-        return {"steps": steps, "sessions": sessions, "minutes": minutes or None}
+        return {
+            "steps": steps,
+            "sessions": sessions,
+            "minutes": minutes or None,
+            "gym": gym,
+        }
     if tracker != "expenses":
         raise ValueError
     documents = []
