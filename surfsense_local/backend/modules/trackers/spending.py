@@ -13,6 +13,14 @@ EXCLUDED = {
     "Card credit",
     "Investments",
 }
+# Source labels for incoming money. The owner can still file a debit under one.
+INCOME = {
+    "Salary",
+    "Received from people",
+    "Cashback & refunds",
+    "Interest & dividends",
+    "Other income",
+}
 
 
 def category(row, docs):
@@ -114,7 +122,7 @@ def spending(documents, today: date, *, include_details=False):
         return result
 
     # Only publish known labels, even for a malformed merchant override.
-    labels = {label for label, _ in RULES} | {"Sent to people", "Other"}
+    labels = {label for label, _ in RULES} | INCOME | {"Sent to people", "Other"}
     categories = {}
     daily = {}
     weekly = {}

@@ -15,7 +15,7 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Gym logging from the panel | Switched on; waits for the first real session as its live test |
 | A tab for every tracker | PR #5, approved by the owner; running on the owner's Mac |
 | Guide for other LLMs and this log | PR #6, approved by the owner |
-| Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | PR #7, draft, waits for Codex review |
+| Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | Merged in PR #7 |
 | Action-first Overview, detail pages for Study, LeetCode, Health and Expenses | Not started; follow-up PRs |
 
 **Waits for the owner:** compare the panel's totals with the source apps, and log one real gym session.
@@ -99,6 +99,10 @@ Not run: no browser session. The app was not started, because the local launcher
 
 - Group account spending by category, day, week and month, using the ordered merchant rules from Expense Filer a4b446c. The default summary stays unchanged.
 - 12 isolated tracker tests passed with synthetic data. Ruff passed. No live data, UI checks or full backend suite.
+- Independent review of PR #10 after merging main with PR #7. The adapter was compared with the owner's own functions from Expense Filer a4b446c on 3,000 invented data sets. Current-month total, purchase count, daily, monthly and category amounts are equal in all of them. Daily, weekly and category sums equal the month in all of them.
+- Correction: the default summary does change. The old one differed from the source in 92 of those 3,000 sets, because it did not apply all merchant rules before cash matching. This PR fixes that.
+- Fixed: a debit filed under a source label for incoming money, such as Cashback & refunds, was reported as Other (MEDIUM). Totals were not affected.
+- 16 tracker tests passed in the project's own environment, with Ruff. The label test failed before the fix. The comparison was a one-time check and is not in the repository. Live data, UI and the full backend suite were not run.
 
 ## 2026-12-26 · Tracker integration
 

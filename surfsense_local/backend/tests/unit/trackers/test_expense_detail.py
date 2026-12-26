@@ -87,3 +87,38 @@ def test_missing_month_and_zero_are_distinct():
     row["a"] = 0.001
     with pytest.raises(ValueError):
         details(docs)
+
+
+def test_categories_keep_every_label_the_source_has():
+    """A debit can be filed under any source label; anything else stays private."""
+
+    def row(i, amount, cat):
+        return {"id": i, "date": "2026-01-04", "cat": cat, "a": amount, "d": "D"}
+
+    rows = [
+        row("a", 1, "Cashback & refunds"),
+        row("b", 2, "Received from people"),
+        row("c", 3, "Private label"),
+    ]
+    result = details([{"path": "months/2026-01", "data": {"rows": rows}}])
+    assert result["categories"] == {
+        "Cashback & refunds": 100,
+        "Received from people": 200,
+        "Other": 300,
+    }
+    assert result["spent"] == 600
+
+
+def test_summary_uses_the_source_rule_order():
+    """An ATM inside a hotel is a hotel in Expense Filer, so cash is not taken off it."""
+    row = {"date": "2026-01-04", "a": 50, "d": "D", "ts": 1}
+    docs = [
+        {
+            "path": "months/2026-01",
+            "data": {"rows": [{**row, "id": "a", "cat": "Other", "mer": "Zostel ATM"}]},
+        },
+        {"path": "hand/b", "data": {**row, "cat": "Groceries", "a": 20}},
+    ]
+    result = details(docs)
+    assert result["spent"] == 7000
+    assert result["categories"] == {"Travel": 5000, "Groceries": 2000}
