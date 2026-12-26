@@ -129,6 +129,7 @@ def test_gym_requires_confirmation_and_same_day(app):
 
     def serve(req):
         assert req.url.path == "/rest/v1/rpc/health_append_gym"
+        assert req.headers["content-profile"] == "public"
         writes.append(json.loads(req.content))
         return httpx.Response(204)
 
@@ -175,3 +176,24 @@ def test_desktop_requires_launch_header_except_for_callback(app, monkeypatch):
         == 200
     )
     assert client.get("/trackers/oauth/finish").status_code == 400
+
+
+def test_links_come_from_the_private_file_and_only_https(app, tmp_path):
+    """Offer the owner's own links, and nothing a browser could run."""
+    import json
+
+    client = TestClient(app)
+    assert client.get("/trackers/links").json() == {"links": []}
+    file = tmp_path / "trackers" / "links.json"
+    file.parent.mkdir()
+    good = {"title": "Synthetic plan", "url": "https://example.com/plan"}
+    file.write_text(
+        json.dumps(
+            [good, {"title": "Bad", "url": "javascript:alert(1)"}, {"title": "No url"}]
+        )
+    )
+    response = client.get("/trackers/links")
+    assert response.json() == {"links": [good]}
+    assert response.headers["cache-control"] == "private, no-store"
+    file.write_text("{broken")
+    assert client.get("/trackers/links").json() == {"links": []}

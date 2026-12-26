@@ -8,6 +8,10 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
 })
+// The links are read once and are no tracker.
+const reads = (fetch: ReturnType<typeof vi.fn>) =>
+  fetch.mock.calls.filter(([input]) => !String(input).endsWith("/links")).length
+
 it("refreshes independently, clears failures and never shows raw errors", async () => {
   const user = userEvent.setup()
   let fail = false
@@ -28,12 +32,12 @@ it("refreshes independently, clears failures and never shows raw errors", async 
   render(<TrackersDialog open onOpenChange={() => {}} />)
   expect(await screen.findByText("17")).toBeTruthy()
   expect(await screen.findByText("Sync failed")).toBeTruthy()
-  expect(fetch).toHaveBeenCalledTimes(4)
+  expect(reads(fetch)).toBe(4)
   fail = true
   await user.click(screen.getByRole("button", { name: "Refresh all" }))
   await waitFor(() => expect(screen.queryByText("17")).toBeNull())
   expect(screen.queryByText("private diagnostic")).toBeNull()
-  expect(fetch).toHaveBeenCalledTimes(8)
+  expect(reads(fetch)).toBe(8)
 })
 
 it("only submits a workout after review and confirmation", async () => {
@@ -80,10 +84,10 @@ it("stops refreshing after close and hides missing amounts", async () => {
   )
   expect(screen.queryByText("₹0.00")).toBeNull()
   document.dispatchEvent(new Event("visibilitychange"))
-  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(8))
+  await waitFor(() => expect(reads(fetch)).toBe(8))
   view.unmount()
   document.dispatchEvent(new Event("visibilitychange"))
-  expect(fetch).toHaveBeenCalledTimes(8)
+  expect(reads(fetch)).toBe(8)
 })
 
 it("opens the selected Supabase sign-in in a browser without persisting credentials", async () => {

@@ -20,8 +20,9 @@ from api.config import get_settings
 from api.dependencies import SessionDep
 from modules.egress import service
 from modules.plugins.remote.sign_in.oauth.browser_origin import browser_origin
+from modules.trackers.links import read_links
 from modules.trackers.signin import exchange, public_key, start
-from modules.trackers.sync import IST, Tracker, origin, read
+from modules.trackers.sync import IST, Tracker, origin, read, rest_headers
 from shared.config import get_storage_settings
 from shared.secrets import decrypt, encrypt
 
@@ -132,6 +133,13 @@ def fetch(tracker, account, session, client):
     return {"status": "unavailable"}
 
 
+@router.get("/links")
+def links():
+    return {
+        "links": read_links(get_storage_settings().data_dir / "trackers" / "links.json")
+    }
+
+
 @router.get("/{tracker}")
 def sync(tracker: Tracker, session: SessionDep, client: Network):
     with locks[tracker]:
@@ -236,10 +244,7 @@ def log_gym(entry: GymEntry, session: SessionDep, client: Network):
             account = refreshed("health", account, client)
             response = client.post(
                 origin("health", account) + "/rest/v1/rpc/health_append_gym",
-                headers={
-                    "apikey": account["key"],
-                    "Authorization": "Bearer " + account["access"],
-                },
+                headers=rest_headers(account),
                 json={
                     "p_day": entry.day.isoformat(),
                     "p_type": entry.type,
