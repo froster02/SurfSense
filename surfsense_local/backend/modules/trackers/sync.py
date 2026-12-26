@@ -1,4 +1,5 @@
 import re
+from collections.abc import Mapping
 from datetime import date, datetime, timedelta, timezone
 from typing import Literal
 
@@ -29,8 +30,13 @@ def rest_headers(account: dict) -> dict[str, str]:
 
 
 def read(
-    client: httpx.Client, tracker: Tracker, account: dict, today: date
-) -> dict[str, int | None]:
+    client: httpx.Client,
+    tracker: Tracker,
+    account: dict,
+    today: date,
+    *,
+    include_queue: bool = False,
+) -> Mapping[str, int | list[dict[str, str]] | None]:
     base = origin(tracker, account)
     if tracker == "leetcode":
         response = client.get(
@@ -38,6 +44,7 @@ def read(
         )
         rows = response.raise_for_status().json()["reviews"]
         seen = set()
+        queue = []
         due = mastered = 0
         for row in rows:
             slug = row["titleSlug"]
@@ -50,8 +57,31 @@ def read(
                 timestamp = datetime.fromisoformat(row["nextReviewAt"])
                 if timestamp.tzinfo is None:
                     raise ValueError
-                due += timestamp.astimezone(IST).date() <= today
-        return {"reviews": len(seen), "due": due, "mastered": mastered}
+                day = timestamp.astimezone(IST).date()
+                if day > today:
+                    continue
+                due += 1
+                if include_queue:
+                    title = row["problemName"]
+                    if (
+                        not re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug)
+                        or not isinstance(title, str)
+                        or not title.strip()
+                    ):
+                        raise ValueError
+                    queue.append(
+                        {"slug": slug, "title": title, "dueDate": day.isoformat()}
+                    )
+        summary: dict[str, int | list[dict[str, str]] | None] = {
+            "reviews": len(seen),
+            "due": due,
+            "mastered": mastered,
+        }
+        if include_queue:
+            summary["queue"] = sorted(
+                queue, key=lambda item: (item["dueDate"], item["slug"])
+            )
+        return summary
     headers = rest_headers(account)
     if tracker == "study":
         rows = (

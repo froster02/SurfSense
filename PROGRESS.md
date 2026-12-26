@@ -13,11 +13,17 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Trackers panel with four live sources and links to the rest | Merged in PRs #2 to #4 |
 | Gym logging from the panel | Switched on; waits for the first real session as its live test |
 | A tab for every tracker | PR #5, approved by the owner; running on the owner's Mac |
+| LeetCode due queue | Read-only API in review. UI and live verification pending |
 | Guide for other LLMs and this log | PR #6, approved by the owner |
 
 **Waits for the owner:** compare the panel's totals with the source apps, and log one real gym session.
 
 **Not tested yet:** the full Python suite, the packaged Electron app, a running container and mobile devices.
+
+## 2026-12-26 · LeetCode due queue
+
+- Added opt-in due problem details to the existing authenticated read. Overview counts and review schedules stay unchanged.
+- Eleven isolated tracker tests passed with synthetic responses, including nested queue data, India dates and privacy. Ruff passed. No live account reads, UI changes or full backend suite.
 
 ## 2026-12-26 · Project guide and work log
 

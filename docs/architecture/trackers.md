@@ -35,3 +35,13 @@ The local API exposes GET /trackers/{source} for a summary, POST to connect and 
 ## Known gaps
 
 Full personal account verification, historical reconciliation and mobile device testing are pending. Source applications still handle study edits, LeetCode submissions and transaction entry. No general background daemon or shared-login migration is included.
+
+## LeetCode due queue
+
+The detail view can request `GET /trackers/leetcode?include_queue=true` through the existing private API. Docker prefixes the path with `/api`. Use this request instead of fetching the summary twice. A live response adds `values.queue` beside the existing counts. A row looks like this.
+
+```json
+{"slug":"example-problem","title":"Example Problem","dueDate":"2026-12-24"}
+```
+
+The queue includes all unmastered problems due through today in India, sorted by oldest due date and then slug. Show the first three and let the owner expand the rest. An empty list means nothing is due. A missing list means detail was not requested or is unsupported. No notes, owner fields, source URLs or credentials are returned. Reading the queue never advances a review. The UI is a separate change.
