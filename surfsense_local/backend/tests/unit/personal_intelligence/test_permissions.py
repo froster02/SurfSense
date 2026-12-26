@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from modules.personal_intelligence.policy import Policy, Purpose, refusal
+from modules.personal_intelligence.policy import Grant, Policy, Purpose, refusal
 from tests.unit.trackers.synthetic_sources import ACCOUNTS
 
 SOURCES = list(ACCOUNTS)
@@ -105,21 +105,39 @@ def test_a_tracker_that_is_not_connected_cannot_be_allowed(install):
     assert install.settings()["sources"]["leetcode"] == {
         "connection": None,
         "allowed": False,
+        "revision": None,
         "network": False,
     }
     assert install.allow("leetcode", connection="anything").status_code == 409
 
 
-def test_every_change_gets_a_new_revision(install):
-    """What was worked out under earlier permissions can be told apart."""
-    first = install.settings()["revision"]
-    seen = {
-        first,
-        install.turn(True).json()["revision"],
-        install.allow("study").json()["revision"],
-        install.allow("study", False).json()["revision"],
-    }
-    assert len(seen) == 4
+def test_each_permission_has_a_revision_of_its_own(install):
+    """What was read under one permission can be told from the next, per tracker."""
+
+    def revisions():
+        return {
+            name: source["revision"]
+            for name, source in install.settings()["sources"].items()
+        }
+
+    assert set(revisions().values()) == {None}
+    install.turn(True)
+    install.allow("study")
+    install.allow("health")
+    first = revisions()
+    assert first["study"] and first["health"] and first["study"] != first["health"]
+    assert (
+        install.facts("study").json()["provenance"]["policy_revision"]
+        == (first["study"])
+    )
+    install.allow("study", False)
+    install.allow("study")
+    second = revisions()
+    assert second["study"] not in (None, first["study"])
+    assert second["health"] == first["health"]
+    install.turn(False)
+    install.turn(True)
+    assert revisions()["health"] != first["health"]
 
 
 def test_permissions_are_stored_encrypted_and_survive_a_restart(install, tmp_path):
@@ -129,7 +147,7 @@ def test_permissions_are_stored_encrypted_and_survive_a_restart(install, tmp_pat
     connection = install.settings()["sources"]["study"]["connection"]
     stored = (tmp_path / "trackers" / "intelligence.enc").read_bytes()
     assert b"enabled" not in stored and connection.encode() not in stored
-    assert Policy.load().sources == {"study": connection}
+    assert Policy.load().sources["study"].connection == connection
 
 
 @pytest.mark.parametrize("stored", [b"", b"not ours", b'{"enabled": true}'])
@@ -147,7 +165,8 @@ def test_permissions_that_cannot_be_read_count_as_none(install, tmp_path, stored
 @pytest.mark.parametrize("purpose", [p for p in Purpose if p != Purpose.LOCAL_FACTS])
 def test_no_permission_reaches_further_than_local_facts(purpose):
     """Cloud summaries, background work and writes are refused with everything on."""
-    policy = Policy(enabled=True, sources=dict.fromkeys(SOURCES, "one"))
+    grant = Grant(connection="one", revision="first")
+    policy = Policy(enabled=True, sources=dict.fromkeys(SOURCES, grant))
     for source in SOURCES:
         assert refusal(policy, source, "one", Purpose.LOCAL_FACTS) is None
         assert refusal(policy, source, "one", purpose) == "not_allowed"

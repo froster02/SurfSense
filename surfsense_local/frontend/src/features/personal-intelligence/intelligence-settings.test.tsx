@@ -11,7 +11,7 @@ import { createQueryClient } from "@/lib/query-client"
 import { render } from "@/test-utils"
 
 import { IntelligenceSettings } from "./intelligence-settings"
-import { serve, type Id } from "./stand-in"
+import { contract, serve, type Id } from "./stand-in"
 
 const TITLES: Record<Id, string> = {
   study: "Study Sprint",
@@ -206,15 +206,24 @@ describe("personal intelligence settings", () => {
 
   it.each([
     ["turned off", (s: Server) => void (s.now.enabled = false)],
-    ["revoked", (s: Server) => void (s.now.sources.study.allowed = false)],
     [
-      "connected to another account",
+      "revoked",
+      (s: Server) =>
+        void Object.assign(s.now.sources.study, s.permission(false)),
+    ],
+    [
+      "allowed for another account",
       (s: Server) =>
         void (s.now.sources.study = {
           connection: "study-2",
-          allowed: true,
           network: true,
+          ...s.permission(true),
         }),
+    ],
+    [
+      "withdrawn and allowed again",
+      (s: Server) =>
+        void Object.assign(s.now.sources.study, s.permission(true)),
     ],
     [
       "cut off from the network",
@@ -291,12 +300,9 @@ describe("personal intelligence settings", () => {
     expect(facts("leetcode")?.querySelector("dl")).toBeTruthy()
   })
 
-  it("never shows facts of another account than the one allowed here", async () => {
+  it("never shows facts read under another permission than the one seen here", async () => {
     const { now, user } = await showing()
-    now.facts = async () => {
-      const { contract } = await import("./stand-in")
-      return Response.json(contract.study)
-    }
+    now.facts = async () => Response.json(contract.study)
     await user.click(show("study"))
     await within(row("study")).findByText(/did not answer/)
     expect(html()).not.toContain("Number of Islands")

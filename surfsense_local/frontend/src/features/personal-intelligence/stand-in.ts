@@ -7,35 +7,41 @@ import contract from "../../../../backend/tests/unit/personal_intelligence/facts
 
 export type Id = keyof typeof contract
 export { contract }
-type Source = { connection: string | null; allowed: boolean; network: boolean }
+type Source = {
+  connection: string | null
+  allowed: boolean
+  revision: string | null
+  network: boolean
+}
 
 /** Answers settings and facts by the rules of the real routes. */
 export function serve(changes: Partial<Record<Id, Partial<Source>>> = {}) {
+  let given = 0
+  /** Each permission is a new one, also for the same account. */
+  const permission = (allowed: boolean) => ({
+    allowed,
+    revision: allowed ? `permission-${++given}` : null,
+  })
+  const source = (id: Id): Source => ({
+    connection: id + "-1",
+    network: true,
+    ...permission(changes[id]?.allowed ?? false),
+    ...changes[id],
+  })
   const now = {
     enabled: false,
     down: false,
-    sources: Object.fromEntries(
-      (["study", "leetcode", "health", "expenses"] as const).map((id) => [
-        id,
-        {
-          connection: id + "-1",
-          allowed: false,
-          network: true,
-          ...changes[id],
-        },
-      ])
-    ) as Record<Id, Source>,
+    sources: {
+      study: source("study"),
+      leetcode: source("leetcode"),
+      health: source("health"),
+      expenses: source("expenses"),
+    },
     /** What the next facts request gets instead of the pinned reply. */
     facts: null as null | ((init?: RequestInit) => Promise<Response>),
     /** What the next change of a setting gets instead of being made. */
     change: null as null | (() => Promise<Response>),
   }
-  const settings = () =>
-    Response.json({
-      enabled: now.enabled,
-      revision: "one",
-      sources: now.sources,
-    })
   const fetch = vi.fn(async (input: string, init?: RequestInit) => {
     // Docker's build puts /api before every path.
     const path = String(input).replace(/^\/api/, "")
@@ -44,10 +50,10 @@ export function serve(changes: Partial<Record<Id, Partial<Source>>> = {}) {
     if (path.startsWith("/trackers/intelligence/facts/") && id) {
       if (now.facts) return now.facts(init)
       const { provenance } = contract[id]
-      const { connection } = now.sources[id]
+      const { revision } = now.sources[id]
       return Response.json({
         ...contract[id],
-        provenance: { ...provenance, connection },
+        provenance: { ...provenance, policy_revision: revision },
       })
     }
     if (!path.startsWith("/trackers/intelligence/settings"))
@@ -58,9 +64,9 @@ export function serve(changes: Partial<Record<Id, Partial<Source>>> = {}) {
       if (!id) now.enabled = body.enabled
       else if (body.allowed && body.connection !== now.sources[id].connection)
         return Response.json({ detail: "another account" }, { status: 409 })
-      else now.sources[id] = { ...now.sources[id], allowed: body.allowed }
+      else now.sources[id] = { ...now.sources[id], ...permission(body.allowed) }
     }
-    return settings()
+    return Response.json({ enabled: now.enabled, sources: now.sources })
   })
   vi.stubGlobal("fetch", fetch)
   const calls = (part: string, method = "GET") =>
@@ -69,5 +75,5 @@ export function serve(changes: Partial<Record<Id, Partial<Source>>> = {}) {
         String(input).includes(`/trackers/intelligence/${part}`) &&
         (init?.method ?? "GET") === method
     )
-  return { now, fetch, calls }
+  return { now, permission, fetch, calls }
 }

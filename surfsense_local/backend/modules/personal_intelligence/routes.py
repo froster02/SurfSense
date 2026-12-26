@@ -30,13 +30,14 @@ class SourceSetting(BaseModel):
     # Null while no account is connected.
     connection: str | None
     allowed: bool
+    # Which permission this is; facts name the one they were read under.
+    revision: str | None
     # Whether its host may be contacted, which is a permission of its own.
     network: bool
 
 
 class SettingsRead(BaseModel):
     enabled: bool
-    revision: str
     sources: dict[Tracker, SourceSetting]
 
 
@@ -65,14 +66,17 @@ def _read(policy: Policy, session: Session) -> SettingsRead:
     for source in get_args(Tracker):
         account = account_now(source)
         connection = account and account["connection"]
+        grant = policy.sources.get(source)
+        # One given for an earlier account is no permission for this one.
+        if grant and grant.connection != connection:
+            grant = None
         sources[source] = SourceSetting(
             connection=connection,
-            allowed=account is not None and policy.sources.get(source) == connection,
+            allowed=grant is not None,
+            revision=grant and grant.revision,
             network=account is not None and reachable(source, account, session),
         )
-    return SettingsRead(
-        enabled=policy.enabled, revision=policy.revision, sources=sources
-    )
+    return SettingsRead(enabled=policy.enabled, sources=sources)
 
 
 @router.get("/settings")

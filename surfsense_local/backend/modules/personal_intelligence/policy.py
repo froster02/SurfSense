@@ -25,15 +25,22 @@ class Purpose(StrEnum):
     WRITE = "write"
 
 
-class Policy(BaseModel):
+class Stored(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
 
+
+class Grant(Stored):
+    """Permission to use one source, for the one connection it was given for."""
+
+    # An account connected later has another name, so it is never allowed by mistake.
+    connection: str
+    # Tells this permission from one given later, even for the same connection.
+    revision: str
+
+
+class Policy(Stored):
     enabled: bool = False
-    # New on every change, so what was worked out earlier can be told apart.
-    revision: str = ""
-    # Each allowed source with the connection it was allowed for. An account
-    # connected later has another name, so it is never allowed by mistake.
-    sources: dict[Tracker, str] = {}
+    sources: dict[Tracker, Grant] = {}
 
     @classmethod
     def load(cls) -> "Policy":
@@ -52,30 +59,37 @@ def refusal(
         return "not_allowed"
     if not policy.enabled:
         return "off"
-    if connection is None or policy.sources.get(source) != connection:
+    grant = policy.sources.get(source)
+    if grant is None or grant.connection != connection:
         return "not_allowed"
     return None
 
 
 def turn(on: bool) -> Policy:
+    """Every permission starts anew, so none spans a time the feature was off."""
     with _changing:
-        return _save(Policy.load(), enabled=on)
+        kept = Policy.load().sources
+        return _save(on, {name: _grant(old.connection) for name, old in kept.items()})
 
 
 def allow(source: Tracker, connection: str) -> Policy:
     with _changing:
         policy = Policy.load()
-        return _save(policy, sources={**policy.sources, source: connection})
+        return _save(policy.enabled, {**policy.sources, source: _grant(connection)})
 
 
 def withdraw(source: Tracker) -> Policy:
     with _changing:
         policy = Policy.load()
-        kept = {name: c for name, c in policy.sources.items() if name != source}
-        return _save(policy, sources=kept)
+        kept = {name: old for name, old in policy.sources.items() if name != source}
+        return _save(policy.enabled, kept)
 
 
-def _save(policy: Policy, **changes) -> Policy:
-    changed = policy.model_copy(update={**changes, "revision": token_hex(8)})
-    accounts.save(STORED_AS, changed.model_dump())
-    return changed
+def _grant(connection: str) -> Grant:
+    return Grant(connection=connection, revision=token_hex(8))
+
+
+def _save(enabled: bool, sources: dict[Tracker, Grant]) -> Policy:
+    policy = Policy(enabled=enabled, sources=sources)
+    accounts.save(STORED_AS, policy.model_dump())
+    return policy

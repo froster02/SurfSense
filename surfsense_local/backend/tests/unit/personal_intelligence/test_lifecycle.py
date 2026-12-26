@@ -98,6 +98,36 @@ def test_an_answer_that_comes_too_late_is_discarded(allowed, change):
     assert allowed.asked == [HEALTH_READ]
 
 
+def replaced_and_allowed(install):
+    """Another account takes its place, and the owner allows that one."""
+    install.connect("health")
+    install.allow("health")
+
+
+def taken_back_and_given(install):
+    """The same account, under a permission of its own."""
+    install.allow("health", False)
+    install.allow("health")
+
+
+def off_and_on(install):
+    """The main switch, twice."""
+    install.turn(False)
+    install.turn(True)
+
+
+@pytest.mark.parametrize(
+    "change", [replaced_and_allowed, taken_back_and_given, off_and_on]
+)
+def test_an_answer_never_passes_to_a_later_permission(allowed, change):
+    """Allowed before and allowed after is not allowed throughout."""
+    allowed.meanwhile = lambda: change(allowed)
+    assert allowed.facts("health").json() == nothing("stale")
+    assert allowed.asked == [HEALTH_READ]
+    allowed.meanwhile = None
+    assert allowed.facts("health").json()["status"] == "live"
+
+
 def test_network_access_withdrawn_meanwhile_discards_the_answer(allowed):
     """The same refusal as before a read, naming the host to allow."""
     allowed.meanwhile = lambda: allowed.network("health", False)

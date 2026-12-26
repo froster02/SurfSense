@@ -57,12 +57,12 @@ export function SourcePermission({
   /** The unbroken look at this page, or null while it is out of view. */
   look: string | null
 }) {
-  const { connection } = setting
+  const { connection, revision } = setting
   const change = useSettingChange((on) => setAllowed(source.id, on, connection))
   const allowed = change.isPending ? change.variables : setting.allowed
   const usable =
-    enabled && allowed && setting.allowed && setting.network && connection
-  const permit = usable && look ? `${look} ${connection}` : null
+    enabled && allowed && setting.allowed && setting.network && revision
+  const permit = usable && look ? `${look} ${revision}` : null
   // Facts are shown for the permit they were asked under and never come back by
   // themselves, so forget the question as soon as that permit ends.
   const [askedFor, setAskedFor] = useState<string | null>(null)
@@ -144,9 +144,9 @@ export function SourcePermission({
               })}
         </Button>
       ) : null}
-      {showing && connection ? (
+      {showing && revision ? (
         <PanelBoundary key={permit}>
-          <SourceFacts source={source} connection={connection} />
+          <SourceFacts source={source} revision={revision} />
         </PanelBoundary>
       ) : null}
     </li>

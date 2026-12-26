@@ -28,10 +28,10 @@ type Read =
   | { status: "live"; reply: FactsReply; from: Provenance }
 type Provenance = NonNullable<FactsReply["provenance"]>
 
-function readOf(reply: FactsReply, connection: string): Read {
+function readOf(reply: FactsReply, revision: string): Read {
   const from = reply.provenance
   if (reply.status === "live")
-    return from?.connection === connection
+    return from?.policy_revision === revision
       ? { status: "live", reply, from }
       : { status: "unavailable" }
   return {
@@ -55,10 +55,11 @@ function failureOf(error: unknown): Read {
  */
 export function SourceFacts({
   source,
-  connection,
+  revision,
 }: {
   source: TrackerSource
-  connection: string
+  /** The permission the owner sees; facts read under any other are not shown. */
+  revision: string
 }) {
   const [read, setRead] = useState<Read>({ status: "loading" })
   const [hidden] = useAmountsHidden()
@@ -70,10 +71,10 @@ export function SourceFacts({
       if (!request.signal.aborted) setRead(next)
     }
     readFacts(source.id, request.signal)
-      .then((reply) => readOf(reply, connection))
+      .then((reply) => readOf(reply, revision))
       .then(settle, (error) => settle(failureOf(error)))
     return () => request.abort()
-  }, [source.id, connection])
+  }, [source.id, revision])
 
   return (
     <section

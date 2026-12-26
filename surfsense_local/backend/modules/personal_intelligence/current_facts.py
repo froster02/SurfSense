@@ -33,11 +33,12 @@ def current_facts(
 ) -> SourceFacts:
     """Reads the source now, once. Nothing is kept, so there is nothing to purge."""
     policy = Policy.load()
-    allowed_for = policy.sources.get(source)
-    if refused := refusal(policy, source, allowed_for, Purpose.LOCAL_FACTS):
+    grant = policy.sources.get(source)
+    connection = grant and grant.connection
+    if refused := refusal(policy, source, connection, Purpose.LOCAL_FACTS):
         return SourceFacts(status=refused)
     reply = read_tracker(
-        source, session, client, include_details=True, connection=allowed_for
+        source, session, client, include_details=True, connection=connection
     )
     if reply["status"] == "replaced":
         return SourceFacts(status="not_allowed")
@@ -51,7 +52,9 @@ def current_facts(
     if refused := refusal(policy, source, connection, Purpose.LOCAL_FACTS):
         return SourceFacts(status=refused)
     fetched = datetime.fromisoformat(reply["updated"])
-    if datetime.now(IST).date() != fetched.date():
+    # Allowed again is not the same as allowed all along: the permission now may
+    # be a later one, or for another account than the one that answered.
+    if policy.sources[source] != grant or datetime.now(IST).date() != fetched.date():
         return SourceFacts(status="stale")
     values = reply["values"]
     imported = values.get("lastImportAt")
@@ -64,8 +67,8 @@ def current_facts(
         facts=facts,
         provenance=Provenance(
             source=source,
-            connection=connection,
-            policy_revision=policy.revision,
+            connection=grant.connection,
+            policy_revision=grant.revision,
             fetched_at=fetched,
             imported_at=imported and datetime.fromisoformat(imported),
             expires_at=datetime.combine(

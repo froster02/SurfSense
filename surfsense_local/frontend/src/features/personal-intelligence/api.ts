@@ -10,6 +10,8 @@ export type SourceSetting = {
   /** Null while no account is connected. */
   connection: string | null
   allowed: boolean
+  /** Which permission this is, or null without one. */
+  revision: string | null
   /** Whether the tracker's host may be contacted at all. */
   network: boolean
 }
@@ -45,7 +47,7 @@ export type FactsReply = {
     | "unavailable"
     | "stale"
   provenance: {
-    connection: string
+    policy_revision: string
     fetched_at: string
     imported_at: string | null
   } | null
