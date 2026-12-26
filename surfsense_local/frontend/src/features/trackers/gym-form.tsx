@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input"
 import { intl } from "@/i18n/intl"
 import { requestJson } from "@/lib/api"
 
-export function GymForm({ refresh }: { refresh: () => void }) {
+export function GymForm({ onSaved }: { onSaved: () => void }) {
   const [draft, set] = useState<{
     day: string
     id: string
@@ -45,7 +45,7 @@ export function GymForm({ refresh }: { refresh: () => void }) {
           defaultMessage: "Session saved",
         })
       )
-      refresh()
+      onSaved()
     } catch {
       say(
         intl.formatMessage({

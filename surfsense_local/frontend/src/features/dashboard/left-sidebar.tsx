@@ -146,6 +146,7 @@ export const LeftSidebar = memo(function LeftSidebar({
   runStates = NO_RUNS,
   unreadThreadIds = NO_UNREAD,
   actions = NO_ACTIONS,
+  trackerNav,
   headerStart,
   sources,
   footer,
@@ -165,6 +166,8 @@ export const LeftSidebar = memo(function LeftSidebar({
   unreadThreadIds?: number[]
   // Extra rows below "Chats", same look. Append here to add one.
   actions?: SidebarNavAction[]
+  // Below the actions: the Trackers group, which is a disclosure of its own.
+  trackerNav?: ReactNode
   // Before the logo: Docker's sidebar toggle.
   headerStart?: ReactNode
   // The workspace's sources list, already built by the caller (mirrors how
@@ -204,6 +207,7 @@ export const LeftSidebar = memo(function LeftSidebar({
           {actions.map(({ key, ...action }) => (
             <SidebarNavButton key={key} {...action} />
           ))}
+          {trackerNav}
         </div>
       }
     >
