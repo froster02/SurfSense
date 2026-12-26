@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import secrets
 from collections.abc import Iterator
 from datetime import date, datetime
 from pathlib import Path
@@ -26,6 +27,15 @@ from shared.secrets import decrypt, encrypt
 
 
 def private(request: Request, response: Response):
+    launch_key = os.getenv("SURFSENSE_LOCAL_TRACKER_KEY")
+    if (
+        launch_key
+        and not request.url.path.endswith("/oauth/finish")
+        and not secrets.compare_digest(
+            launch_key.encode(), request.headers.get("x-tracker-key", "").encode()
+        )
+    ):
+        raise HTTPException(403)
     origin_header = request.headers.get("origin")
     if get_settings().in_container():
         if request.headers.get(

@@ -100,6 +100,7 @@ export function apiSpec(ctx: SidecarContext): SidecarSpec {
     env: {
       ...pythonEnv(ctx),
       // The usage panel counts everything under this process as the app.
+      ...(ctx.trackerKey && { SURFSENSE_LOCAL_TRACKER_KEY: ctx.trackerKey }),
       SURFSENSE_LOCAL_SHELL_PID: String(process.pid),
       // The API alone talks to opencode; a worker's environment is where plugins start.
       ...(ctx.opencodeUrl &&

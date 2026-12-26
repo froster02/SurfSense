@@ -163,3 +163,15 @@ def test_untrusted_webpage_cannot_read_or_change_trackers(app):
     client = TestClient(app, headers={"origin": "https://foreign.example"})
     assert client.get("/trackers/health").status_code == 403
     assert client.delete("/trackers/health").status_code == 403
+
+
+def test_desktop_requires_launch_header_except_for_callback(app, monkeypatch):
+    """A null browser origin alone does not grant desktop tracker access."""
+    monkeypatch.setenv("SURFSENSE_LOCAL_TRACKER_KEY", "invented")
+    client = TestClient(app, headers={"origin": "null"})
+    assert client.get("/trackers/study").status_code == 403
+    assert (
+        client.get("/trackers/study", headers={"x-tracker-key": "invented"}).status_code
+        == 200
+    )
+    assert client.get("/trackers/oauth/finish").status_code == 400

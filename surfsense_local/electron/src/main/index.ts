@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto"
 import { mkdirSync, rmSync } from "node:fs"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
@@ -65,6 +66,7 @@ import { installPermissionHandlers } from "./permissions/handlers.ts"
 import { registerMicrophoneHandlers } from "./microphone/ipc.ts"
 import { startPrivacyChoices } from "./privacy-choices/start-privacy-choices.ts"
 
+const trackerKey = randomBytes(32).toString("base64url")
 const DEV_RENDERER_URL = "http://localhost:5173"
 // The main window's page when packaged: the built SPA, loaded from disk.
 const PACKAGED_PAGE = join(
@@ -171,6 +173,7 @@ function bootContext({ storage, modelsUnavailable }: SettledStorage): BootContex
           modelStorageUnavailable: true,
         }
       : storage.modelsMoved && { modelStorageDir: storage.modelsRoot }),
+    trackerKey,
     secret: loadSecret(join(app.getPath("userData"), "secret.bin"), safeStorage, (line) =>
       warnMain(sessionLog, line)
     ),
@@ -399,6 +402,22 @@ function createWindow(apiUrl: string): void {
       ...(app.isPackaged && { devTools: false }),
     },
   })
+  // Only the main UI can read private summaries, never an embedded preview.
+  win.webContents.session.webRequest.onBeforeSendHeaders(
+    { urls: [apiUrl + "/trackers/*"] },
+    (details, callback) => {
+      const headers = details.requestHeaders
+      if (
+        !win.isDestroyed() &&
+        details.webContentsId === win.webContents.id &&
+        details.frame === win.webContents.mainFrame &&
+        new URL(details.url).origin === apiUrl
+      ) {
+        headers["X-Tracker-Key"] = trackerKey
+      }
+      callback({ requestHeaders: headers })
+    }
+  )
   mainWindow = win
   win.on("closed", () => {
     if (mainWindow === win) mainWindow = null

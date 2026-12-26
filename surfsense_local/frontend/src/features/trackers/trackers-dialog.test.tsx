@@ -85,3 +85,40 @@ it("stops refreshing after close and hides missing amounts", async () => {
   document.dispatchEvent(new Event("visibilitychange"))
   expect(fetch).toHaveBeenCalledTimes(8)
 })
+
+it("opens the selected Supabase sign-in in a browser without persisting credentials", async () => {
+  const user = userEvent.setup()
+  const token = "sb_publishable_synthetic"
+  const project = "a".repeat(20)
+  const url =
+    "https://" + project + ".supabase.co/auth/v1/authorize?provider=github"
+  const opener = vi.fn()
+  vi.stubGlobal("open", opener)
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (_url: string, init: RequestInit) =>
+      Response.json(
+        init.method === "POST"
+          ? {
+              status: "pending",
+              url,
+              callback: "http://127.0.0.1:4929/api/trackers/oauth/finish",
+            }
+          : { status: "disconnected" }
+      )
+    )
+  )
+  render(<TrackersDialog open onOpenChange={() => {}} />)
+  await user.click((await screen.findAllByText("Connect"))[0])
+  await user.type(screen.getByLabelText("Supabase project reference"), project)
+  await user.type(screen.getByLabelText("Publishable or anon key"), token)
+  await user.click(
+    screen
+      .getByLabelText("Supabase project reference")
+      .closest("form")!
+      .querySelector("button")!
+  )
+  await user.click(await screen.findByText("Sign in with GitHub"))
+  expect(opener).toHaveBeenCalledWith(url, "_blank", "noopener,noreferrer")
+  expect(JSON.stringify(localStorage)).not.toContain(token)
+})

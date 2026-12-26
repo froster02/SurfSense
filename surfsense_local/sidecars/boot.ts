@@ -52,6 +52,7 @@ export interface BootContext {
   dataDir: string
   /** Per-install secret the backend encrypts provider API keys with. */
   secret: string
+  trackerKey?: string
   /** Packaged: read-only bundled embedding, voice and parser packs. */
   modelsDir: string
   /** Where downloaded models live when the user moved them; absent, inside `dataDir`. */
@@ -104,6 +105,7 @@ export async function bootSidecars(
     apiPort,
     dataDir,
     secret: context.secret,
+    ...(context.trackerKey && { trackerKey: context.trackerKey }),
     modelsDir: context.modelsDir,
     ...(context.modelStorageDir && { embeddingModelsDir: folders.embeddings }),
     ...(context.shellSettingsDir && { shellSettingsDir: context.shellSettingsDir }),

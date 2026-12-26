@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/icons"
 import { intl } from "@/i18n/intl"
 import { requestJson } from "@/lib/api"
+import { openConfirmedLink } from "@/features/external-links/open-confirmed-link"
 import { GymForm } from "./gym-form"
 
 const sources = [
@@ -339,21 +340,23 @@ function TrackerCard({
             })}
           </p>
           <code className="break-all">{result.callback}</code>
-          <a
-            className="underline"
-            target="_blank"
-            href={result.url}
-            rel="noreferrer"
-          >
+          <span className="break-all">{new URL(result.url).hostname}</span>
+          <Button size="sm" onClick={() => openConfirmedLink(result.url)}>
             {intl.formatMessage({
               id: "trackers_account_github_link",
               defaultMessage: "Sign in with GitHub",
             })}
-          </a>
+          </Button>
           <Button
             size="sm"
             variant="outline"
-            onClick={() => void navigator.clipboard.writeText(result.url)}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(result.url)
+              } catch {
+                window.prompt(new URL(result.url).hostname, result.url)
+              }
+            }}
           >
             {intl.formatMessage({
               id: "trackers_account_copy_button",
