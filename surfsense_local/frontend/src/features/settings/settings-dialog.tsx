@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog"
 import {
   AiImageEditIcon,
+  AiSparklesIcon,
   AudioWaveformIcon,
   BugIcon,
   Chat01Icon,
@@ -45,6 +46,7 @@ import { LicenseSettings } from "@/features/license/license-settings"
 import { useLicensing } from "@/features/license/use-license"
 import type { ImportAccepted } from "@/features/migration/api"
 import { ImportBundleButton } from "@/features/migration/import-bundle"
+import { IntelligenceSettings } from "@/features/personal-intelligence/intelligence-settings"
 import type { ModelSelection } from "@/features/models/selection/api"
 import { EmbeddingSettings } from "@/features/embedding/embedding-settings"
 import { ReportIssueSettings } from "@/features/feedback/report-issue-settings"
@@ -85,6 +87,7 @@ export type SettingsSectionId =
   | "office-support"
   | "network"
   | "plugins"
+  | "personal-intelligence"
   | "license"
   | "about"
   | "report-issue"
@@ -230,6 +233,7 @@ const ALL_SECTIONS = [
   { id: "access", group: "settings", icon: LockPasswordIcon },
   { id: "license", group: "settings", icon: LicenseIcon },
   { id: "plugins", group: "settings", icon: PlugIcon },
+  { id: "personal-intelligence", group: "settings", icon: AiSparklesIcon },
   { id: "chat-models", group: "models", icon: Chat01Icon },
   { id: "image-models", group: "models", icon: Image01Icon },
   { id: "image-edit-models", group: "models", icon: AiImageEditIcon },
@@ -345,6 +349,11 @@ const SECTION_LABELS: Record<SettingsSectionId, () => string> = {
     intl.formatMessage({
       id: "settings_nav_plugins_label",
       defaultMessage: "Plugins",
+    }),
+  "personal-intelligence": () =>
+    intl.formatMessage({
+      id: "settings_nav_personal_intelligence_label",
+      defaultMessage: "Personal intelligence",
     }),
   license: () =>
     intl.formatMessage({
@@ -506,6 +515,9 @@ export function SettingsDialog({
                 start={pluginsStart}
                 onOpenLicense={() => onSectionChange("license")}
               />
+            ) : null}
+            {activeSection.id === "personal-intelligence" ? (
+              <IntelligenceSettings />
             ) : null}
             {activeSection.id === "license" ? <LicenseSettings /> : null}
             {activeSection.id === "about" ? <AboutSettings /> : null}

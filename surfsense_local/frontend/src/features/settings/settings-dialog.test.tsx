@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event"
 import { THEME_STORAGE_KEY, ThemeProvider } from "@/components/theme-provider"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import type { LicenseStatus } from "@/features/license/api"
+import { serve as serveIntelligence } from "@/features/personal-intelligence/stand-in"
 import { render } from "@/test-utils"
 
 import { SettingsDialog, type SettingsSectionId } from "./settings-dialog"
@@ -96,6 +97,24 @@ describe("SettingsDialog", () => {
     vi.unstubAllGlobals()
   })
 
+  it("asks nothing about the trackers until Personal intelligence is opened", async () => {
+    const { calls } = serveIntelligence({ study: { allowed: true } })
+    const user = userEvent.setup()
+    render(<SettingsHarness />)
+    expect(calls("")).toEqual([])
+
+    await user.click(
+      screen.getByRole("button", { name: "Personal intelligence" })
+    )
+
+    expect(
+      await screen.findByRole("switch", { name: "Use personal intelligence" })
+    ).toBeTruthy()
+    expect(calls("settings")).toHaveLength(1)
+    expect(calls("facts")).toEqual([])
+    vi.unstubAllGlobals()
+  })
+
   it("offers Storage only where main can move folders", () => {
     const nav = () =>
       Array.from(
@@ -123,7 +142,7 @@ describe("SettingsDialog", () => {
 
     const groups = {
       // License only while licensing runs, which no release does (ADR 0092).
-      Settings: ["General", "Plugins"],
+      Settings: ["General", "Plugins", "Personal intelligence"],
       Models: [
         "Text gen",
         "Image gen",
@@ -145,8 +164,8 @@ describe("SettingsDialog", () => {
   })
 
   it.each([
-    [true, ["General", "License", "Plugins"]],
-    [false, ["General", "Plugins"]],
+    [true, ["General", "License", "Plugins", "Personal intelligence"]],
+    [false, ["General", "Plugins", "Personal intelligence"]],
   ])(
     "lists License only while licensing runs (%s)",
     async (licensing, shown) => {
@@ -488,7 +507,7 @@ describe("SettingsDialog in the Docker image", { tags: ["docker"] }, () => {
     const nav = screen.getByRole("navigation", { name: "Settings" })
     expect(
       Array.from(nav.querySelectorAll("button"), (b) => b.textContent)
-    ).toEqual(["General", "Access", "Plugins"])
+    ).toEqual(["General", "Access", "Plugins", "Personal intelligence"])
   })
 })
 

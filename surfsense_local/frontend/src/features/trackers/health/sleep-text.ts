@@ -17,7 +17,10 @@ export function correctedLabel(): string {
 }
 
 /** A night in words: how long, or why there is no length. */
-export function sleepText({ asleepMinutes, sleepStatus }: HealthDay): string {
+export function sleepText({
+  asleepMinutes,
+  sleepStatus,
+}: Pick<HealthDay, "asleepMinutes" | "sleepStatus">): string {
   if (sleepStatus === "pending")
     return intl.formatMessage({
       id: "trackers_health_pending_label",

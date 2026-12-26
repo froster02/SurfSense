@@ -1,0 +1,73 @@
+import { vi } from "vitest"
+
+import contract from "../../../../backend/tests/unit/personal_intelligence/facts_contract.json"
+
+// The backend as other windows may also change it. The facts are the reply its
+// own tests pin, so a test here fails when the two sides stop agreeing.
+
+export type Id = keyof typeof contract
+export { contract }
+type Source = { connection: string | null; allowed: boolean; network: boolean }
+
+/** Answers settings and facts by the rules of the real routes. */
+export function serve(changes: Partial<Record<Id, Partial<Source>>> = {}) {
+  const now = {
+    enabled: false,
+    down: false,
+    sources: Object.fromEntries(
+      (["study", "leetcode", "health", "expenses"] as const).map((id) => [
+        id,
+        {
+          connection: id + "-1",
+          allowed: false,
+          network: true,
+          ...changes[id],
+        },
+      ])
+    ) as Record<Id, Source>,
+    /** What the next facts request gets instead of the pinned reply. */
+    facts: null as null | ((init?: RequestInit) => Promise<Response>),
+    /** What the next change of a setting gets instead of being made. */
+    change: null as null | (() => Promise<Response>),
+  }
+  const settings = () =>
+    Response.json({
+      enabled: now.enabled,
+      revision: "one",
+      sources: now.sources,
+    })
+  const fetch = vi.fn(async (input: string, init?: RequestInit) => {
+    // Docker's build puts /api before every path.
+    const path = String(input).replace(/^\/api/, "")
+    const id = path.split("/")[4] as Id | undefined
+    if (now.down) throw new TypeError("offline")
+    if (path.startsWith("/trackers/intelligence/facts/") && id) {
+      if (now.facts) return now.facts(init)
+      const { provenance } = contract[id]
+      const { connection } = now.sources[id]
+      return Response.json({
+        ...contract[id],
+        provenance: { ...provenance, connection },
+      })
+    }
+    if (!path.startsWith("/trackers/intelligence/settings"))
+      return Response.json([])
+    if (init?.method === "PUT") {
+      if (now.change) return now.change()
+      const body = JSON.parse(String(init.body))
+      if (!id) now.enabled = body.enabled
+      else if (body.allowed && body.connection !== now.sources[id].connection)
+        return Response.json({ detail: "another account" }, { status: 409 })
+      else now.sources[id] = { ...now.sources[id], allowed: body.allowed }
+    }
+    return settings()
+  })
+  vi.stubGlobal("fetch", fetch)
+  const calls = (part: string, method = "GET") =>
+    fetch.mock.calls.filter(
+      ([input, init]) =>
+        String(input).includes(`/trackers/intelligence/${part}`) &&
+        (init?.method ?? "GET") === method
+    )
+  return { now, fetch, calls }
+}
