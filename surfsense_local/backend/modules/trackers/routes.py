@@ -107,11 +107,17 @@ def refreshed(tracker, account, client):
     return account
 
 
-def fetch(tracker, account, session, client):
+def fetch(tracker, account, session, client, *, include_details=False):
     allow(session, tracker, account)
     try:
         account = refreshed(tracker, account, client)
-        values = read(client, tracker, account, datetime.now(IST).date())
+        values = read(
+            client,
+            tracker,
+            account,
+            datetime.now(IST).date(),
+            include_details=include_details,
+        )
         return {
             "status": "live",
             "values": values,
@@ -141,11 +147,18 @@ def links():
 
 
 @router.get("/{tracker}")
-def sync(tracker: Tracker, session: SessionDep, client: Network):
+def sync(
+    tracker: Tracker,
+    session: SessionDep,
+    client: Network,
+    include_details: bool = False,
+):
     with locks[tracker]:
         if not path(tracker).exists():
             return {"status": "disconnected"}
-        return fetch(tracker, load(tracker), session, client)
+        return fetch(
+            tracker, load(tracker), session, client, include_details=include_details
+        )
 
 
 @router.delete("/{tracker}")

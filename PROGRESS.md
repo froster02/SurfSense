@@ -11,6 +11,7 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Work | State |
 |---|---|
 | Trackers panel with four live sources and links to the rest | Merged in PRs #2 to #4 |
+| Expense analytics details | Backend in review. UI and live comparison pending |
 | Gym logging from the panel | Switched on; waits for the first real session as its live test |
 | A tab for every tracker | PR #5, approved by the owner; running on the owner's Mac |
 | Guide for other LLMs and this log | PR #6, approved by the owner |
@@ -31,6 +32,11 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 - With the owner's approval, the health_append_gym function was installed in the live health database and the companion Sentry Health PR #13 was merged. This replaces the "not installed" and "live database has not been changed" notes below.
 - The function was tested with an invented session that was then rolled back. A retry did not create a duplicate. The panel's button has not been used with a real session yet.
 - No code changed in this repository.
+
+## 2026-12-26 · Expense analytics details
+
+- Group account spending by category, day, week and month, using the ordered merchant rules from Expense Filer a4b446c. The default summary stays unchanged.
+- 12 isolated tracker tests passed with synthetic data. Ruff passed. No live data, UI checks or full backend suite.
 
 ## 2026-12-26 · Tracker integration
 

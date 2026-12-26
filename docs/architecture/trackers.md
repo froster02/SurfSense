@@ -20,6 +20,10 @@ Every tracker has a tab, after an All tab that shows them together. Switching on
 
 A tracker with no API to poll gets a tab with a button that opens it in its own app. The list is `trackers/links.json` in the data directory: an array of `{"title", "url"}`, https only, twelve at most. An optional `"source"` of study, leetcode, health or expenses puts the link on that live card instead of giving it a tab. It is personal, so it stays out of git. Edit the file and reopen the panel. No values are read from these pages.
 
+## Expense analytics details
+
+GET /trackers/expenses?include_details=true adds values.categories, daily, weekly and monthly. All amounts are integer paise. Days and Monday weeks cover the selected India calendar month (the current month only). The first week can have a prior-month label. Monthly totals cover up to six months including the current month. Missing periods are omitted. Unknown category labels become Other. Merchant names, accounts, notes and row IDs are excluded. Ordered merchant rules may correct earlier classifications for Other rows. The default request is unchanged. This is a private, read-only endpoint. No data goes to chat.
+
 ## Scope and accuracy
 
 - Study reads user_progress for the dossier page only. Browser-only changes are invisible until the study app signs in and syncs.
