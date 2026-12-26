@@ -10,20 +10,84 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 
 | Work | State |
 |---|---|
-| Study dossier details | Backend in review. UI and live comparison pending |
 | Trackers panel with four live sources and links to the rest | Merged in PRs #2 to #4 |
-| Expense analytics details | Backend in review. UI and live comparison pending |
 | Gym logging from the panel | Switched on; waits for the first real session as its live test |
-| Health and sleep details | Backend in review. UI and live comparison pending |
 | A tab for every tracker | PR #5, approved by the owner; running on the owner's Mac |
-| LeetCode due queue | Read-only API in review. UI and live verification pending |
+| Detail endpoints for Study, LeetCode, Expenses and Health | Merged in PRs #8 to #11. Live comparison pending |
 | Guide for other LLMs and this log | PR #6, approved by the owner |
 | Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | Merged in PR #7 |
-| Action-first Overview, detail pages for Study, LeetCode, Health and Expenses | Not started; follow-up PRs |
+| Action-first Overview and native Study, LeetCode, Health, Gym and Expenses pages | Draft PR #12. Both second-review fixes are ready for verification |
 
 **Waits for the owner:** compare the panel's totals with the source apps, and log one real gym session.
 
-**Not tested yet:** the full Python suite, the packaged Electron app, a running container and mobile devices.
+**Not tested yet:** the full Python suite, the packaged Electron app, a running container, real mobile devices, and the new pages with real accounts.
+
+## 2026-12-26 · Second review fixes (PR #12)
+
+- Gym confirmation now needs a named Health reading. The server requires that same connection under the Health lock before any upstream request. Omitted and null IDs previously reached a replacement account. Empty IDs previously returned an application error. All three now fail validation with HTTP 422. A mismatched ID still returns invalid. Older clients need an update before logging workouts.
+- Returning to Expenses 50 seconds after a read previously restarted the poll timer. It now schedules the remaining 10 seconds. The browser probe saw the external disconnect by 75 seconds instead of holding the old value until the later poll.
+- New route, form and timer regressions failed on d12a6dc and passed after the fixes. Tracker tests passed in the backend (48), desktop (239) and Docker frontend project (239). TypeScript, targeted ESLint and Ruff passed. The local synthetic harness now checks rejection of an unnamed workout and supplies a named connection for the success case. No live writes or deployments.
+
+## 2026-12-26 · First review fixes (PR #12)
+
+Codex reviewed 5e1af73, confirmed the pages and found four defects. Each was reproduced, then covered by a test that failed on the old code. The design did not change. The rules now in force are in `docs/architecture/trackers.md` and `docs/architecture/docker-access.md`.
+
+| Finding | Root cause | Correction |
+|---|---|---|
+| **1, HIGH.** Tracker data survived a disconnect made elsewhere | A read was trusted for a minute, whoever was connected by then, and a reply did not say which connection it came from | What was read belongs to one unbroken look at the trackers. Going to the chat, hiding the tab or changing network access ends it, and nothing renders before the source answers again. Drafts, searches, filters and the sidebar count go with the account |
+| **2, HIGH.** A failed session check opened the app | The gate treated "cannot ask" after a 401 the same as "cannot ask" at startup | The 401 itself takes the app off the page. Only a readable, newer yes brings it back; otherwise a recovery screen offers Retry |
+| **3, MEDIUM.** Yesterday shown as today after midnight in India | Freshness was sixty seconds, whatever the date | The India day is part of the look and checked every second. An answer asked for before midnight is discarded |
+| **4, MEDIUM.** Malformed replies accepted | Only types were checked | Whole non-negative paise and counts, real dates, Monday weeks, times with an offset, sleep status against minutes, and the totals the API guarantees |
+
+**Decisions**
+
+- One small API addition, `connection`: a random id per connection on live replies, which a workout sends back. Only the server knows at the moment of saving which account is connected. It is optional both ways and needs no migration.
+- No polling was added, and no signal between tabs. An outside change shows at the next look, or within a minute on a page that stays open.
+- Within one look, a failed refresh still keeps the last values with their time. They are never restored after a look ends.
+- Dialogs, toasts and the installs feed moved inside the gate. They were mounted beside it, so an open one stayed on top of the lock.
+- An unsent chat message is lost when the app locks. Saved documents, chats and credentials are not touched.
+
+**Also corrected.** A LeetCode fixture with five due reviews among zero reviews, which the stricter reader refuses. Four existing tests now hide the tab or return from the chat as a browser does, and expect the new read.
+
+**Failed before.** The final tests, run on the source of 5e1af73: disconnection 19 of 24 tests, gym drafts 8 of 9, midnight 33 of 35, reply reader 30 of 42, malformed pages 4 of 17, lock 18 of 19. Dialogs and toasts (1 of 1) failed with them mounted beside the gate as before, and the connection id (4 of 4) before the API change. The rest of each set were guards that already held.
+
+**Checks on the final code.** Desktop suite: 200 files passed, 6 skipped; 1919 tests passed, 55 skipped. Docker-tagged: 55 passed. Tracker tests in the Docker project: 237 passed. Backend trackers with the public Study page: 45 passed, none skipped. The independent acceptance suite passes unchanged; on 5e1af73 it reported five failures. Type check, ESLint, Prettier on `src` and `translations`, translation verify (2,443 keys, ten languages), Ruff, `scripts/check_docs.py`, and the desktop and Docker-mode builds passed.
+
+**A test that is not reliable.** "shows a plugin call's inputs on the step it asks about" in `features/agent/agent-thread.test.tsx` fails when the machine is busy: it reads the inputs at once, and they arrive up to 32 ms after the approval. It failed in both runs of two shards together, and in 4 of 10 busy runs on 5e1af73 too. It was left alone, because this PR does not touch that feature.
+
+**Browser check.** Chromium with the real API over invented sources in separate data directories. New: 84 checks of an account disconnected by another client, a lost session with the access service failing or unreachable at 375, 390, 768, 1024, 1280 and 1440 px in light and dark, and midnight into a Monday and into a new year in four time zones. Every change to the page was recorded, and none showed old values. The earlier checks of layout, languages, zoom, contrast, keyboard and hidden amounts were repeated without a problem.
+
+**Not done.** No real account, workout, screen reader, phone, packaged app or container. The website's own tests did not run, as its packages are not installed here; one paragraph of its Docker access page changed.
+
+## 2026-12-26 · Native tracker pages (PR #12)
+
+The four merged detail endpoints now have an interface. Overview became a daily page of priorities and snapshots; Study, LeetCode, Health, Gym and Expenses each got a full page. What they do is in `docs/architecture/trackers.md`.
+
+**Decisions**
+
+- Every read asks for details, Overview included. Each snapshot shows a detail field, and one reply then serves both Overview and the page behind it.
+- Last values stay on screen, dated, through a failed refresh on the same India day. Before, a failure cleared them. Losing access still clears at once.
+- The project reference of a connection form is remembered while the app is open; the key never is.
+- Charts are plain HTML. No dependency was added.
+- UI UX Pro Max: its data-dense dashboard style, accessibility and chart rules were used. Its landing-page pattern, palette and fonts were not, because SurfSense has its own design system.
+
+**Files.** New under `features/trackers/`: `overview/`, `study/`, `leetcode/`, `health/`, `gym/`, `expenses/`, `charts/`, `connection/`, `use-tracker-source.ts`, `tracker-readings.ts`, `india-time.ts`. Removed `tracker-card.tsx`. The dashboard makes room for a tracker page. Backend: tests only, no module changed. All ten catalogs updated.
+
+**Found and fixed while building**
+
+- The status role sat on a heading and removed it from the heading list of screen readers.
+- The page list's arrow stayed visible beside Back to chat on wide windows.
+- Snapshots of Health and Expenses were cramped, and "Processing" ran over the next chart column.
+- Muted text on a workout day in dark mode had 4.28:1 contrast; it now passes 4.5:1.
+- The day table overflowed on a phone in Russian.
+- A source with refused network access offered Set up on Overview; it now offers Review access.
+- Docker's sidebar toggle stayed in the tree in a narrow window, where it does nothing.
+
+**Checks on the final code.** Desktop suite: 197 files passed, 4 skipped; 1816 tests passed, 35 skipped. Docker-tagged: 35 passed. Tracker tests in the Docker project: 134 passed. Backend trackers with the public Study page: 41 passed, none skipped. Type check, ESLint, translation verify (2,440 keys, ten languages), Ruff, desktop and Docker-mode builds passed. Prettier passes on the changed files; `eslint.config.js` and `pnpm-workspace.yaml` already failed it. An earlier run of several suites at once had timeouts; each of those files passed when run without the competition.
+
+**Browser check.** Chromium, the real API over invented sources in a separate data directory. Every page, connected, in light at 375, 390, 640, 768, 1024, 1280, 1440 and 1920 px and at 200% zoom; in dark, and disconnected, at 390 and 1440 px; in all nine other languages at 390 and 1280 px; Overview with the sidebar closed. Expired, refused, failed, stale and loading states at 390 and 1280 px, with those replies simulated in the browser. No sideways scrolling, clipped text, script errors or requests to other hosts. Text contrast, tab order, focus rings and the gym form by keyboard were checked by script at 1280 px.
+
+**Not done.** No real account was read and no real workout was written. No screen reader, real phone, packaged app or container was used.
 
 ## 2026-12-26 · Third review fixes (PR #7)
 

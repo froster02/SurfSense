@@ -1,4 +1,5 @@
 import { useId, useState } from "react"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   ChartHistogramIcon,
@@ -7,6 +8,7 @@ import {
 } from "@/components/ui/icons"
 import { intl } from "@/i18n/intl"
 import {
+  trackerLook,
   trackerPageTitle,
   trackerPages,
   type TrackerView,
@@ -15,10 +17,13 @@ import {
 /** The sidebar's Trackers group: a disclosure whose rows open native pages. */
 export function TrackerNav({
   view,
+  due = null,
   onSelect,
 }: {
   // Null while the chat is showing.
   view: TrackerView | null
+  /** Reviews due when a tracker page last loaded them; never read for this. */
+  due?: number | null
   onSelect: (view: TrackerView) => void
 }) {
   const [expanded, setExpanded] = useState(false)
@@ -27,7 +32,6 @@ export function TrackerNav({
     id: "trackers_nav_group_label",
     defaultMessage: "Trackers",
   })
-  const rows = trackerPages.map((id) => ({ id, title: trackerPageTitle(id) }))
   const Chevron = expanded ? ChevronDownIcon : ChevronRightIcon
   return (
     <div className="flex flex-col">
@@ -44,21 +48,39 @@ export function TrackerNav({
         <Chevron className="ml-auto size-3 text-muted-foreground" />
       </Button>
       {expanded ? (
-        <ul id={listId} aria-label={label} className="grid gap-0.5 pl-7">
-          {rows.map((row) => (
-            <li key={row.id}>
-              <Button
-                static
-                variant={view === row.id ? "secondary" : "ghost"}
-                size="sm"
-                className="w-full justify-start"
-                aria-current={view === row.id ? "page" : undefined}
-                onClick={() => onSelect(row.id)}
-              >
-                {row.title}
-              </Button>
-            </li>
-          ))}
+        <ul id={listId} aria-label={label} className="grid gap-0.5 pl-4">
+          {trackerPages.map((id) => {
+            const { icon: Icon } = trackerLook[id]
+            return (
+              <li key={id}>
+                <Button
+                  static
+                  variant={view === id ? "secondary" : "ghost"}
+                  size="sm"
+                  className="w-full justify-start"
+                  aria-current={view === id ? "page" : undefined}
+                  onClick={() => onSelect(id)}
+                >
+                  <Icon data-icon="inline-start" />
+                  {trackerPageTitle(id)}{" "}
+                  {id === "leetcode" && due ? (
+                    <Badge variant="secondary" className="ml-auto tabular-nums">
+                      <span aria-hidden>{intl.formatNumber(due)}</span>
+                      <span className="sr-only">
+                        {intl.formatMessage(
+                          {
+                            id: "trackers_nav_due_label",
+                            defaultMessage: "{count, number} due at last sync",
+                          },
+                          { count: due }
+                        )}
+                      </span>
+                    </Badge>
+                  ) : null}
+                </Button>
+              </li>
+            )
+          })}
         </ul>
       ) : null}
     </div>

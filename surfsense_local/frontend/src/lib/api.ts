@@ -277,9 +277,11 @@ export async function request(
   init?: RequestInit,
   { prompted = false } = {}
 ): Promise<Response> {
+  // The handler of the session it is sent in: a late 401 ends no later one.
+  const refused = signedOut
   const response = await fetch(withBase(input), init)
   if (response.ok) return response
-  if (response.status === 401) signedOut?.()
+  if (response.status === 401) refused?.()
   const { message, code, detail } = await responseError(response)
   const error = new ApiError(response.status, message, code, detail)
   // ponytail: method stands in for "user action"; reads run unattended at boot.

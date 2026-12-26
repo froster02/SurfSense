@@ -17,7 +17,9 @@ function serve(links: unknown, view: TrackerView) {
     )
   )
   vi.stubGlobal("fetch", fetch)
-  render(<TrackerPage view={view} active onBack={() => {}} />)
+  render(
+    <TrackerPage view={view} active onSelect={() => {}} onBack={() => {}} />
+  )
   return fetch
 }
 

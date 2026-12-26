@@ -93,6 +93,7 @@ import { RightPanelToggle } from "./right-panel-toggle"
 import { DashboardShell } from "./dashboard-shell"
 import { SidebarFooter } from "./sidebar-footer"
 import { SidebarToggle } from "./sidebar-toggle"
+import { useNarrowWindow } from "./use-narrow-window"
 import { useSidebarShortcut } from "./use-sidebar-shortcut"
 
 // Clicking "N sources" in the composer used to switch the right rail to its
@@ -342,6 +343,12 @@ function WorkspaceDashboard({
   // mounted, hidden, so its drafts survive a return to chat.
   const [trackerView, setTrackerView] = useState<TrackerView | null>(null)
   const [trackersVisited, setTrackersVisited] = useState(false)
+  const [reviewsDue, setReviewsDue] = useState<number | null>(null)
+  // A tracker page is read across its width: Studio steps aside while one shows,
+  // and in a narrow window so does the sidebar. Neither preference changes.
+  const trackersOpen = trackerView !== null
+  const narrow = useNarrowWindow() && trackersOpen
+  const rightPanelShown = rightPanelOpen && !trackersOpen
   const openTracker = useCallback((view: TrackerView) => {
     setTrackersVisited(true)
     setTrackerView(view)
@@ -400,12 +407,13 @@ function WorkspaceDashboard({
     chat.finishTitleAnimation()
   )
   // A source preview needs its column, so it shows over a hidden sidebar.
-  const sidebarOpen = sidebarWanted || sourcePreviewOpen
+  const sidebarOpen = (sidebarWanted || sourcePreviewOpen) && !narrow
   const setSidebar = useStableCallback((open: boolean) => {
     setSidebarWanted(open)
     writeSidebarOpen(open)
   })
   const toggleSidebar = useStableCallback(() => {
+    if (narrow) return
     if (sourcePreviewOpen) closeSourcePreview()
     setSidebar(!sidebarOpen)
   })
@@ -414,7 +422,7 @@ function WorkspaceDashboard({
   // room; floated in, the sidebar covers that corner and carries its own.
   const sidebarHeaderStart = useMemo(
     () =>
-      !IN_CONTAINER ? null : sidebarOpen ? (
+      !IN_CONTAINER || narrow ? null : sidebarOpen ? (
         <CornerToggleSlot className="-ml-1" />
       ) : (
         <SidebarToggle
@@ -424,7 +432,7 @@ function WorkspaceDashboard({
           className="-ml-1"
         />
       ),
-    [sidebarOpen, toggleSidebar]
+    [narrow, sidebarOpen, toggleSidebar]
   )
   const toggleRightPanel = () => {
     setRightPanelOpen((open) => {
@@ -479,7 +487,7 @@ function WorkspaceDashboard({
       <OpenArtifactContext.Provider value={openArtifact}>
         <div className="titlebar-controls">
           {/* Docker's browser has no title bar: there it sits beside the logo. */}
-          {IN_CONTAINER ? null : (
+          {IN_CONTAINER || narrow ? null : (
             <div
               {...reveal}
               className={cn("titlebar-controls-start", reveal.className)}
@@ -498,7 +506,7 @@ function WorkspaceDashboard({
           >
             <TitleBarUpdate />
             {/* Docker's browser has no title bar: there the toggle sits on a heading's line. */}
-            {IN_CONTAINER
+            {IN_CONTAINER || trackersOpen
               ? null
               : rightPanelToggle("pointer-events-auto size-6")}
           </div>
@@ -508,17 +516,19 @@ function WorkspaceDashboard({
         <DashboardColumns
           sidebarOpen={sidebarOpen}
           sidebarWide={sourcePreviewOpen}
-          rightPanelOpen={rightPanelOpen}
+          rightPanelOpen={rightPanelShown}
           rightPanelWide={inspect !== null}
         >
           {/* Docker's browser has no title bar: one toggle pinned to the
             columns' corner, so it never moves as the panel slides. An
             inspected citation or artifact has its own close button there. */}
-          {IN_CONTAINER && !(rightPanelOpen && inspect !== null) ? (
+          {IN_CONTAINER &&
+          !trackersOpen &&
+          !(rightPanelOpen && inspect !== null) ? (
             <CornerToggle side="end">{rightPanelToggle()}</CornerToggle>
           ) : null}
           {/* The same on the left; a source preview's header has its own close. */}
-          {IN_CONTAINER && !sourcePreviewOpen ? (
+          {IN_CONTAINER && !sourcePreviewOpen && !narrow ? (
             <CornerToggle side="start">
               <SidebarToggle
                 open={sidebarOpen}
@@ -560,7 +570,11 @@ function WorkspaceDashboard({
                 unreadThreadIds={chat.unreadThreadIds}
                 actions={sidebarActions}
                 trackerNav={
-                  <TrackerNav view={trackerView} onSelect={openTracker} />
+                  <TrackerNav
+                    view={trackerView}
+                    due={reviewsDue}
+                    onSelect={openTracker}
+                  />
                 }
                 headerStart={sidebarHeaderStart}
                 sources={sourcesList}
@@ -583,13 +597,20 @@ function WorkspaceDashboard({
             {trackersVisited ? (
               <TrackerPage
                 view={trackerView ?? "overview"}
-                active={trackerView !== null}
+                active={trackersOpen}
+                headerStart={
+                  IN_CONTAINER && !sidebarOpen && !narrow ? (
+                    <CornerToggleSlot className="-ml-2" />
+                  ) : null
+                }
+                onSelect={openTracker}
                 onBack={leaveTrackers}
+                onDue={setReviewsDue}
               />
             ) : null}
             {/* Hidden, not unmounted: a streaming reply keeps running behind the trackers. */}
             <div
-              hidden={trackerView !== null}
+              hidden={trackersOpen}
               className="flex min-h-0 min-w-0 flex-1 flex-col [&[hidden]]:hidden"
             >
               <AgentApprovalsProvider
@@ -656,7 +677,7 @@ function WorkspaceDashboard({
             </div>
           </ChatColumn>
           {/* Collapsed, the rail has no edge to drag. */}
-          {rightPanelOpen ? (
+          {rightPanelShown ? (
             <ColumnEdge
               column="rightPanel"
               label={intl.formatMessage({
@@ -666,7 +687,7 @@ function WorkspaceDashboard({
               controls={RIGHT_PANEL_ID}
             />
           ) : null}
-          <RightPanelRail open={rightPanelOpen}>
+          <RightPanelRail open={rightPanelShown}>
             <div id={RIGHT_PANEL_ID} className="h-full min-h-0">
               <RightPanel
                 toggle={

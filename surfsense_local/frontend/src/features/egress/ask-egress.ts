@@ -1,5 +1,9 @@
 import { useEffect, useSyncExternalStore } from "react"
 
+import type { ApiError } from "@/lib/api"
+
+import { allowAll } from "./api"
+
 /**
  * The questions waiting on the egress prompt. Refused requests
  * (`setEgressPrompt` in `lib/api`) and `askEgress` both queue here, outside
@@ -52,6 +56,30 @@ export function askEgress(request: Omit<Pending, "resolve">): Promise<boolean> {
   return new Promise((resolve) =>
     publish({ ...state, queue: [...state.queue, { ...request, resolve }] })
   )
+}
+
+function requestFrom(error: ApiError): Omit<Pending, "resolve"> {
+  const { destination, host, hosts, purpose } = error.detail
+  const key = typeof destination === "string" ? destination : ""
+  const first = typeof host === "string" ? host : ""
+  // Every host still to allow, the first named apart: one question for them all.
+  const also = Array.isArray(hosts)
+    ? hosts.filter(
+        (each): each is string => typeof each === "string" && each !== first
+      )
+    : []
+  return {
+    destination: key,
+    host: first,
+    purpose: typeof purpose === "string" ? purpose : undefined,
+    also,
+    allow: () => allowAll(key, also),
+  }
+}
+
+/** Ask about the destination a refused request named. */
+export function askEgressFor(error: ApiError): Promise<boolean> {
+  return askEgress(requestFrom(error))
 }
 
 export function settleEgress(allowed: boolean) {

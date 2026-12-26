@@ -13,35 +13,15 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Spinner } from "@/components/ui/spinner"
 import { intl } from "@/i18n/intl"
-import { type ApiError, setEgressPrompt } from "@/lib/api"
+import { setEgressPrompt } from "@/lib/api"
 
-import { allowAll, describeDestination, destinationsQueryKey } from "./api"
+import { describeDestination, destinationsQueryKey } from "./api"
 import {
   advanceEgressQueue,
-  askEgress,
+  askEgressFor,
   settleEgress,
   useEgressQuestion,
-  type Pending,
 } from "./ask-egress"
-
-function requestFrom(error: ApiError): Omit<Pending, "resolve"> {
-  const { destination, host, hosts, purpose } = error.detail
-  const key = typeof destination === "string" ? destination : ""
-  const first = typeof host === "string" ? host : ""
-  // Every host still to allow, the first named apart: one question for them all.
-  const also = Array.isArray(hosts)
-    ? hosts.filter(
-        (each): each is string => typeof each === "string" && each !== first
-      )
-    : []
-  return {
-    destination: key,
-    host: first,
-    purpose: typeof purpose === "string" ? purpose : undefined,
-    also,
-    allow: () => allowAll(key, also),
-  }
-}
 
 // An app dialog (`AppDialogs`), so it opens over whatever dialog asked.
 export function EgressPrompt() {
@@ -50,7 +30,7 @@ export function EgressPrompt() {
   const [allowing, setAllowing] = useState(false)
 
   useEffect(() => {
-    setEgressPrompt((error) => askEgress(requestFrom(error)))
+    setEgressPrompt(askEgressFor)
     return () => setEgressPrompt(null)
   }, [])
 

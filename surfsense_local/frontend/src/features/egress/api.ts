@@ -1,6 +1,8 @@
 import { intl } from "@/i18n/intl"
 import { requestJson } from "@/lib/api"
 
+import { noteConsentChange } from "./consent-changes"
+
 export type Destination = {
   destination: string
   host: string
@@ -29,15 +31,20 @@ export function listDestinations(signal?: AbortSignal): Promise<Destination[]> {
 }
 
 /** Switch these destinations on or off together; one row in Settings › Network is a list of one. */
-export function setDestinationsEnabled(
+export async function setDestinationsEnabled(
   destinations: string[],
   enabled: boolean
 ): Promise<Destination[]> {
-  return requestJson<Destination[]>("/egress", {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ destinations, enabled }),
-  })
+  try {
+    return await requestJson<Destination[]>("/egress", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ destinations, enabled }),
+    })
+  } finally {
+    // Also after a failure, which may still have reached the server.
+    noteConsentChange()
+  }
 }
 
 // A Claude plan's two hosts: model calls, and where Claude Code refreshes its sign-in.

@@ -6,16 +6,22 @@ import surfSenseLogo from "@/surfsense-logo.svg"
 export function AccessScreen({
   title,
   body,
+  alert,
   onSubmit,
   children,
 }: {
   title: string
   body: string
+  /** Read out at once, when it replaced the app without being asked for. */
+  alert?: boolean
   onSubmit?: (event: SubmitEvent) => void
   children?: ReactNode
 }) {
   const head = (
-    <div className="flex flex-col items-center gap-3 text-center">
+    <div
+      role={alert ? "alert" : undefined}
+      className="flex flex-col items-center gap-3 text-center"
+    >
       <span
         aria-hidden="true"
         className="size-10 bg-foreground"

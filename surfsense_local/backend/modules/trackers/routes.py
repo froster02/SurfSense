@@ -89,6 +89,11 @@ def load(name: str):
     return json.loads(decrypt(path(name).read_bytes()))
 
 
+def named(account):
+    """Tell this connection from the next, without saying whose it is."""
+    return {"connection": secrets.token_hex(8), **account}
+
+
 def allow(session, tracker, account):
     service.require(session, service.host_destination(origin(tracker, account)))
     session.commit()
@@ -122,6 +127,7 @@ def fetch(tracker, account, session, client, *, include_details=False):
             "status": "live",
             "values": values,
             "updated": datetime.now(IST).isoformat(),
+            "connection": account["connection"],
         }
     except httpx.HTTPStatusError as exc:
         if exc.response.status_code in (400, 401, 403):
@@ -156,9 +162,11 @@ def sync(
     with locks[tracker]:
         if not path(tracker).exists():
             return {"status": "disconnected"}
-        return fetch(
-            tracker, load(tracker), session, client, include_details=include_details
-        )
+        account = load(tracker)
+        if "connection" not in account:  # Saved before connections had names.
+            account = named(account)
+            save(tracker, account)
+        return fetch(tracker, account, session, client, include_details=include_details)
 
 
 @router.delete("/{tracker}")
@@ -196,7 +204,7 @@ def connect(
     if not re.fullmatch("lcg_[0-9a-f]{64}", key):
         return {"status": "invalid"}
     with locks[tracker]:
-        account = {"key": key}
+        account = named({"key": key})
         result = fetch(tracker, account, session, client)
         if result["status"] == "live":
             save(tracker, account)
@@ -231,7 +239,7 @@ def finish(session: SessionDep, client: Network, code: str = ""):
                 )
             except (httpx.HTTPError, ValueError, KeyError, TypeError):
                 return failure
-            save(tracker, logged_in)
+            save(tracker, named(logged_in))
             path("pending").unlink()
     return PlainTextResponse(
         "Signed in. Close this tab and refresh Trackers.", headers=headers
@@ -240,6 +248,8 @@ def finish(session: SessionDep, client: Network, code: str = ""):
 
 class GymEntry(BaseModel):
     confirmed: Literal[True]
+    # The connection it was reviewed for, as a read reported it.
+    connection: str = Field(min_length=1)
     day: date
     id: UUID
     minutes: int = Field(strict=True, ge=1, le=1440)
@@ -252,6 +262,8 @@ def log_gym(entry: GymEntry, session: SessionDep, client: Network):
         if not path("health").exists() or entry.day != datetime.now(IST).date():
             return {"status": "invalid"}
         account = load("health")
+        if entry.connection != account.get("connection"):
+            return {"status": "invalid"}
         allow(session, "health", account)
         try:
             account = refreshed("health", account, client)

@@ -1,19 +1,26 @@
 import {
-  Cards01Icon,
-  ChartHistogramIcon,
-  ClockIcon,
+  Dumbbell01Icon,
+  LayoutGridIcon,
   NotebookTextIcon,
+  PulseRectangle01Icon,
+  SourceCodeIcon,
+  Wallet01Icon,
 } from "@/components/ui/icons"
 import { intl } from "@/i18n/intl"
 
+/** The owner's apps, by their own names, which connections and links use. */
 export const trackerSources = [
-  { id: "study", title: "Study Sprint", icon: NotebookTextIcon },
-  { id: "leetcode", title: "LeetcodeAgain", icon: ChartHistogramIcon },
-  { id: "health", title: "Sentry Health", icon: ClockIcon },
-  { id: "expenses", title: "Expense Filer", icon: Cards01Icon },
+  { id: "study", title: "Study Sprint" },
+  { id: "leetcode", title: "LeetcodeAgain" },
+  { id: "health", title: "Sentry Health" },
+  { id: "expenses", title: "Expense Filer" },
 ] as const
 
 export type TrackerSource = (typeof trackerSources)[number]
+
+export function sourceTitle(id: TrackerSource["id"]): string {
+  return trackerSources.find((source) => source.id === id)?.title ?? id
+}
 
 // Gym is a page over the Health source: one connection, one read.
 export const trackerPages = [
@@ -26,7 +33,7 @@ export const trackerPages = [
 ] as const
 export type TrackerView = (typeof trackerPages)[number]
 
-/** Whether a page shows a source's card, and so reads that source. */
+/** Whether a page shows a source's data, and so reads that source. */
 export function pageShows(view: TrackerView, source: TrackerSource["id"]) {
   return (
     view === "overview" ||
@@ -35,96 +42,61 @@ export function pageShows(view: TrackerView, source: TrackerSource["id"]) {
   )
 }
 
-export function trackerPageTitle(view: TrackerView): string {
-  const source = trackerSources.find((s) => s.id === view)
-  if (source) return source.title
-  if (view === "gym")
-    return intl.formatMessage({
-      id: "trackers_nav_gym_label",
-      defaultMessage: "Gym",
-    })
-  return intl.formatMessage({
-    id: "trackers_nav_overview_label",
-    defaultMessage: "Overview",
-  })
-}
+/** Icon and accent, written out so Tailwind finds each class. */
+export const trackerLook = {
+  overview: { icon: LayoutGridIcon, ink: "text-muted-foreground", fill: "" },
+  study: {
+    icon: NotebookTextIcon,
+    ink: "text-tracker-study",
+    fill: "bg-tracker-study",
+  },
+  leetcode: {
+    icon: SourceCodeIcon,
+    ink: "text-tracker-leetcode",
+    fill: "bg-tracker-leetcode",
+  },
+  health: {
+    icon: PulseRectangle01Icon,
+    ink: "text-tracker-health",
+    fill: "bg-tracker-health",
+  },
+  gym: {
+    icon: Dumbbell01Icon,
+    ink: "text-tracker-gym",
+    fill: "bg-tracker-gym",
+  },
+  expenses: {
+    icon: Wallet01Icon,
+    ink: "text-tracker-expenses",
+    fill: "bg-tracker-expenses",
+  },
+} as const satisfies Record<TrackerView, unknown>
 
-export function trackerMeasures(id: TrackerSource["id"]) {
-  switch (id) {
+export function trackerPageTitle(view: TrackerView): string {
+  switch (view) {
     case "study":
-      return [
-        [
-          "completed",
-          intl.formatMessage({
-            id: "trackers_study_completed_label",
-            defaultMessage: "Dossier items completed",
-          }),
-        ],
-      ]
+      return "Study Sprint"
     case "leetcode":
-      return [
-        [
-          "due",
-          intl.formatMessage({
-            id: "trackers_reviews_due_label",
-            defaultMessage: "Due today or overdue",
-          }),
-        ],
-        [
-          "mastered",
-          intl.formatMessage({
-            id: "trackers_reviews_mastered_label",
-            defaultMessage: "Mastered",
-          }),
-        ],
-        [
-          "reviews",
-          intl.formatMessage({
-            id: "trackers_reviews_total_label",
-            defaultMessage: "Tracked",
-          }),
-        ],
-      ]
+      return "LeetCode"
+    case "overview":
+      return intl.formatMessage({
+        id: "trackers_nav_overview_label",
+        defaultMessage: "Overview",
+      })
     case "health":
-      return [
-        [
-          "steps",
-          intl.formatMessage({
-            id: "trackers_health_steps_label",
-            defaultMessage: "Steps today",
-          }),
-        ],
-        [
-          "minutes",
-          intl.formatMessage({
-            id: "trackers_health_duration_label",
-            defaultMessage: "Gym minutes this week",
-          }),
-        ],
-        [
-          "sessions",
-          intl.formatMessage({
-            id: "trackers_health_sessions_label",
-            defaultMessage: "Sessions",
-          }),
-        ],
-      ]
+      return intl.formatMessage({
+        id: "trackers_nav_health_label",
+        defaultMessage: "Health & Sleep",
+      })
+    case "gym":
+      return intl.formatMessage({
+        id: "trackers_nav_gym_label",
+        defaultMessage: "Gym",
+      })
     case "expenses":
-      return [
-        [
-          "spent",
-          intl.formatMessage({
-            id: "trackers_expenses_month_label",
-            defaultMessage: "Spent this month",
-          }),
-        ],
-        [
-          "purchases",
-          intl.formatMessage({
-            id: "trackers_expenses_count_label",
-            defaultMessage: "Counted debits",
-          }),
-        ],
-      ]
+      return intl.formatMessage({
+        id: "trackers_nav_expenses_label",
+        defaultMessage: "Expenses",
+      })
   }
 }
