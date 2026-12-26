@@ -39,9 +39,10 @@ Update this file when the layout, the rules or the way to verify changes. Put st
 
 ## Tracker rules
 
-- **Privacy.** This repository is public. Keep tokens, OAuth URLs, project keys, real records, private exports, personal links and screenshots out of git, tests, issues, PRs and logs. Never supply health or financial data to AI or document indexing. Keep the default LeetCode summary aggregate-only. The private LeetCode detail view can request due problems using include_queue=true. See docs/architecture/trackers.md for the allowed fields.
+- **Privacy.** This repository is public. Keep tokens, OAuth URLs, project keys, real records, private exports, personal links and screenshots out of git, tests, issues, PRs and logs. Never supply health or financial data to AI or document indexing. Only aggregates reach the panel.
 - **Single owner.** All workspaces in one installation share the encrypted tracker connections. Never expose an unauthenticated instance or connect another person's account.
 - **The sources own the data.** Study Sprint owns dossier progress, LeetcodeAgain owns review stages and history, Sentry Health owns workouts and readings, and Expense Filer owns transactions and rules. The panel reads each one independently.
+- **LeetCode.** Request include_details=true only for the private queue. See docs/architecture/trackers.md for allowed fields.
 - **Accuracy.** Missing values stay unknown, never zero. Money is integer paise. Days follow India time.
 - **One write only.** An explicitly confirmed gym session is the only tracker write. It calls the `health_append_gym` database function, which comes from the separate Sentry Health repository. Do not replace it with a read and rewrite of the whole check-in, which can lose data.
 - **Supabase.** Name the `public` schema in every data request. A project can expose another schema first, and the request then returns 404.

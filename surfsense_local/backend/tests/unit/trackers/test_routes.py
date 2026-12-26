@@ -238,7 +238,7 @@ def test_owner_can_request_only_due_leetcode_problems(app):
     )
     client = TestClient(app)
     url = "/trackers/leetcode"
-    detail = url + "?include_queue=true"
+    detail = url + "?include_details=true"
     assert client.get(detail).json() == {"status": "disconnected"}
     with app.state.session_factory.begin() as session:
         service.set_enabled(session, "host:leetcodeagain.vercel.app", True)

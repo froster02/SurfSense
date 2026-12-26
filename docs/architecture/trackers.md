@@ -34,7 +34,7 @@ The local API exposes GET /trackers/{source} for a summary, POST to connect and 
 
 ## LeetCode due queue
 
-The detail view can request `GET /trackers/leetcode?include_queue=true` through the existing private API. Docker prefixes the path with `/api`. Use this request instead of fetching the summary twice. A live response adds `values.queue` beside the existing counts. A row looks like this.
+The detail view can request `GET /trackers/leetcode?include_details=true` through the existing private API. Docker prefixes the path with `/api`. Use this request instead of fetching the summary twice. A live response adds `values.queue` beside the existing counts. A row looks like this.
 
 ```json
 {"slug":"example-problem","title":"Example Problem","dueDate":"2026-12-24"}

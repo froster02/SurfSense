@@ -1,5 +1,4 @@
 import re
-from collections.abc import Mapping
 from datetime import date, datetime, timedelta, timezone
 from typing import Literal
 
@@ -35,8 +34,8 @@ def read(
     account: dict,
     today: date,
     *,
-    include_queue: bool = False,
-) -> Mapping[str, int | list[dict[str, str]] | None]:
+    include_details: bool = False,
+) -> dict:
     base = origin(tracker, account)
     if tracker == "leetcode":
         response = client.get(
@@ -61,7 +60,7 @@ def read(
                 if day > today:
                     continue
                 due += 1
-                if include_queue:
+                if include_details:
                     title = row["problemName"]
                     if (
                         not re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug)
@@ -77,7 +76,7 @@ def read(
             "due": due,
             "mastered": mastered,
         }
-        if include_queue:
+        if include_details:
             summary["queue"] = sorted(
                 queue, key=lambda item: (item["dueDate"], item["slug"])
             )
