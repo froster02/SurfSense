@@ -42,13 +42,13 @@ The detail view can request `GET /trackers/leetcode?include_details=true` throug
 {"slug":"example-problem","title":"Example Problem","dueDate":"2026-12-24"}
 ```
 
-The queue includes all unmastered problems due through today in India, sorted by oldest due date and then slug. Show the first three and let the owner expand the rest. An empty list means nothing is due. A missing list means detail was not requested or is unsupported. No notes, owner fields, source URLs or credentials are returned. Reading the queue never advances a review. The UI is a separate change.
+The queue includes all unmastered problems due through today in India, oldest due time first and then by slug, which is the order LeetcodeAgain shows. Problems tagged as a friend's are left out of the queue and of all three counts, as in the source's own due list. One unreadable row makes the whole read unavailable, because a shorter list would look like less work. The source sets the due dates: 7, 14 and 21 days for problems first solved before 23 December 2026, and 1, 3, 7, 14 and 30 days after that. Show the first three and let the owner expand the rest. An empty list means nothing is due. A missing list means detail was not requested or is unsupported. No notes, owner fields, source URLs or credentials are returned. Reading the queue never advances a review. The UI is a separate change.
 
 ## Known gaps
 
 Full personal account verification, historical reconciliation and mobile device testing are pending. Source applications still handle study edits, LeetCode submissions and transaction entry. No general background daemon or shared-login migration is included.
 - Overview is still the four summary cards, not the action-first priority list.
-- Study, LeetCode, Health and Expenses pages show summaries only. Topic progress, the review queue, sleep history and category breakdowns need adapter work.
+- Study, LeetCode, Health and Expenses pages show summaries only. They do not request include_details yet.
 - Gym lists this week only, because the health read starts on Monday. Older workouts need a wider read.
 - The selected page is not kept across a reload; the app opens on the chat.
 - The dashboard shell has a minimum width of 1168 px, so a phone-width browser in Docker mode cannot fit it. Light and dark modes are not browser-verified.

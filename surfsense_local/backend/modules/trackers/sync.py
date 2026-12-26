@@ -45,12 +45,16 @@ def read(
         rows = response.raise_for_status().json()["reviews"]
         seen = set()
         queue = []
-        due = mastered = 0
+        reviews = due = mastered = 0
         for row in rows:
             slug = row["titleSlug"]
             if not slug or slug in seen or not isinstance(row["mastered"], bool):
                 raise ValueError
             seen.add(slug)
+            # The source keeps a friend's problems out of the owner's numbers.
+            if row.get("owner") == "friend":
+                continue
+            reviews += 1
             if row["mastered"]:
                 mastered += 1
             else:
@@ -69,18 +73,15 @@ def read(
                         or not title.strip()
                     ):
                         raise ValueError
-                    queue.append(
-                        {"slug": slug, "title": title, "dueDate": day.isoformat()}
-                    )
+                    item = {"slug": slug, "title": title, "dueDate": day.isoformat()}
+                    queue.append((timestamp, slug, item))
         summary: dict[str, int | list[dict[str, str]] | None] = {
-            "reviews": len(seen),
+            "reviews": reviews,
             "due": due,
             "mastered": mastered,
         }
         if include_details:
-            summary["queue"] = sorted(
-                queue, key=lambda item: (item["dueDate"], item["slug"])
-            )
+            summary["queue"] = [item for _, _, item in sorted(queue)]
         return summary
     headers = rest_headers(account)
     if tracker == "study":
