@@ -31,7 +31,7 @@ export function TrackerLinks({ links }: { links: TrackerLink[] }) {
   })
   return (
     <section aria-label={title} className="grid gap-2">
-      <h3 className="text-xs text-muted-foreground">{title}</h3>
+      <h2 className="text-xs text-muted-foreground">{title}</h2>
       <div className="flex flex-wrap gap-2">
         {links.map((link) => (
           <OpenTrackerButton key={link.url} {...link} />

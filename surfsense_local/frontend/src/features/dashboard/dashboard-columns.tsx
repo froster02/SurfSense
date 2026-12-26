@@ -113,7 +113,9 @@ export function SidebarColumn({
 /** The chat's column, which takes what the other two leave. */
 export function ChatColumn({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-0 min-w-130 flex-1 flex-col">{children}</div>
+    <div className="flex min-h-0 min-w-130 flex-1 flex-col has-data-trackers-open:min-w-0">
+      {children}
+    </div>
   )
 }
 
