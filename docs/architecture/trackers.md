@@ -12,6 +12,10 @@ Use your own build. The original project's published images lack the Trackers pa
 4. For LeetcodeAgain, supply a dedicated owner API key accepted by its reviews API. The source currently issues a 30-day key through its authenticated extension session route. The panel does not generate keys or reuse browser session cookies. Obtain a dedicated key through the owner-controlled app. If unavailable, leave this card disconnected. Reconnect on expiry.
 5. Disconnect removes the local encrypted credential. Revoke the session in its issuing service too if needed. Disabling the host under Settings / Network blocks subsequent sync. Credentials use the existing SurfSense installation secret and are stored in the data directory under trackers. Back up and protect the data directory and installation secret separately.
 
+## Links
+
+A tracker with no API to poll appears as a button that opens it in its own app. The list is `trackers/links.json` in the data directory: an array of `{"title", "url"}`, https only, twelve at most. It is personal, so it stays out of git. Edit the file and reopen the panel. No values are read from these pages.
+
 ## Scope and accuracy
 
 - Study reads user_progress for the dossier page only. Browser-only changes are invisible until the study app signs in and syncs.
@@ -22,7 +26,7 @@ Use your own build. The original project's published images lack the Trackers pa
 
 ## Boundaries
 
-The local API exposes GET /trackers/{source} for a summary, POST to connect and DELETE to forget. Sources are study, leetcode, health and expenses. The browser callback is /trackers/oauth/finish. It needs no SurfSense session, because the redirect from Supabase is cross-site and the session cookie is SameSite=Strict. The pending PKCE verifier guards it. POST /trackers/health/gym requires an explicit confirmation flag, today's date and a retry ID. Docker prefixes the routes with /api. All upstream targets are fixed or constrained to Supabase project hosts. Data requests name the public schema, because a project may expose others first. The backend checks network consent, rejects third-party redirects and keeps source payloads out of response errors. Tests use invented records.
+The local API exposes GET /trackers/{source} for a summary, POST to connect and DELETE to forget. Sources are study, leetcode, health and expenses. The browser callback is /trackers/oauth/finish. It needs no SurfSense session, because the redirect from Supabase is cross-site and the session cookie is SameSite=Strict. The pending PKCE verifier guards it. GET /trackers/links returns the links. POST /trackers/health/gym requires an explicit confirmation flag, today's date and a retry ID. Docker prefixes the routes with /api. All upstream targets are fixed or constrained to Supabase project hosts. Data requests name the public schema, because a project may expose others first. The backend checks network consent, rejects third-party redirects and keeps source payloads out of response errors. Tests use invented records.
 
 ## Known gaps
 

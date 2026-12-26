@@ -19,6 +19,7 @@ import { intl } from "@/i18n/intl"
 import { requestJson } from "@/lib/api"
 import { openConfirmedLink } from "@/features/external-links/open-confirmed-link"
 import { GymForm } from "./gym-form"
+import { TrackerLinks } from "./tracker-links"
 
 const sources = [
   { id: "study", title: "Study Sprint", icon: NotebookTextIcon },
@@ -436,6 +437,7 @@ export function TrackersDialog({
               />
             ))}
         </div>
+        {open && <TrackerLinks />}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground">
             {intl.formatMessage({

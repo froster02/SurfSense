@@ -20,6 +20,7 @@ from api.config import get_settings
 from api.dependencies import SessionDep
 from modules.egress import service
 from modules.plugins.remote.sign_in.oauth.browser_origin import browser_origin
+from modules.trackers.links import read_links
 from modules.trackers.signin import exchange, public_key, start
 from modules.trackers.sync import IST, Tracker, origin, read, rest_headers
 from shared.config import get_storage_settings
@@ -130,6 +131,13 @@ def fetch(tracker, account, session, client):
     ):
         pass
     return {"status": "unavailable"}
+
+
+@router.get("/links")
+def links():
+    return {
+        "links": read_links(get_storage_settings().data_dir / "trackers" / "links.json")
+    }
 
 
 @router.get("/{tracker}")
