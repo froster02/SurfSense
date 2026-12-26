@@ -1,5 +1,7 @@
 # AGENTS.md
 
+This project belongs to froster02. Read instruction.md and PROGRESS.md when present. Only target froster02/SurfSense on GitHub. The original project is attribution and historical context. Never send changes there.
+
 Nearest `AGENTS.md` wins. Edit this file, not `CLAUDE.md` (`CLAUDE.md` is a symlink).
 
 ## Overview
@@ -93,10 +95,10 @@ CI: `.github/workflows/`. New behavior: one failing test, then the minimum code 
 
 Follow [CONTRIBUTING.md](CONTRIBUTING.md). The parts agents miss:
 
-- Open PRs against `dev`. `gh pr create` targets the default branch, `main`, unless you pass `--base dev`.
+- Use feature branches and open PRs with `gh pr create --repo froster02/SurfSense --base main`. Check the base repository explicitly. Do not merge without approval.
 - `gh pr create --body` skips the PR template. Keep its headings: What, Why, `Fixes #`, How to test.
 - Commit messages and PR titles are Conventional Commits, `type(scope): summary`. The commitizen hook runs only where it is installed; CI does not run it.
-- A new feature starts as a proposal PR in `docs/proposals/`, not as code.
+- For large features, record the design in docs/proposals/ or the owner PR. Keep progress and test results in PROGRESS.md.
 - The whole repository is Apache-2.0, `backend/plugins/proprietary/` included since 21 Nov 2026 ([ADR 0092](docs/adr/0092-surfsense-is-free-and-licensing-is-off.md)). A change to `docs/contracts/` needs the owners of both sides.
 
 ## Skills
@@ -133,8 +135,6 @@ its lock entry is valid.
 
 ## Boundaries
 
-- Legacy self-hosted fixes go in a pull request into `legacy`, never `dev`.
-- Edit the root `README.md` directly. The draft at `plans/community-local/seo/drafts/README.md` shipped on 18 Sep 2026 and is kept only for history. Anything added to the README replaces something — its length was measured against the eight biggest repos in this category. Make the same change in every `README.<locale>.md`, section for section; [`06-repo-readme.md`](plans/community-local/seo/06-repo-readme.md#the-readme-since-9-oct-2026) has the rules, where each format-table cell is checked, and how to replace the demo video.
 - Do not commit, push or open a PR unless asked.
 
 ## Security

@@ -5,7 +5,7 @@
 // plan, and a plugin provider's sign-in page that returns to SurfSense. Anything else is dropped so a crafted link in content
 // cannot open arbitrary pages.
 const SITE_HOSTS = new Set(["surfsense.com", "www.surfsense.com"])
-const REPO_PATH = "/MODSetter/SurfSense"
+const REPO_PATH = "/froster02/SurfSense"
 const DISCORD_INVITE = "/ejRNvftDp9"
 // `/<author>/<model>`'s shape. A few site pages share it, which only ever
 // opens OpenRouter's own site; no other host or deeper path gets through.

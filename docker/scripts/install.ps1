@@ -1,13 +1,13 @@
 # SurfSense in Docker: installs it, and updates it when run again (docs/architecture/docker.md).
 #
-#   irm https://raw.githubusercontent.com/MODSetter/SurfSense/main/docker/scripts/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/froster02/SurfSense/main/docker/scripts/install.ps1 | iex
 #
 # The install lives in .\surfsense: docker-compose.yml, which each run replaces,
 # and .env, which only the first run writes. Needs Docker Desktop.
 
 function Install-SurfSense {
     # A test points this at a local copy of the repository.
-    $Source = if ($env:SURFSENSE_INSTALL_SOURCE) { $env:SURFSENSE_INSTALL_SOURCE } else { 'https://raw.githubusercontent.com/MODSetter/SurfSense/main' }
+    $Source = if ($env:SURFSENSE_INSTALL_SOURCE) { $env:SURFSENSE_INSTALL_SOURCE } else { 'https://raw.githubusercontent.com/froster02/SurfSense/main' }
     # Another project's containers in "surfsense" are none of this install's business.
     $env:COMPOSE_IGNORE_ORPHANS = '1'
 
@@ -117,14 +117,14 @@ function Install-SurfSense {
     # Run again from any folder, it finds the install by its container. The label is
     # read through inspect: Windows PowerShell mangles quotes inside a --format argument.
     $found = ''
-    $container = & docker ps -aq --filter 'label=com.docker.compose.project=surfsense' --filter 'label=com.docker.compose.service=surfsense' 2>$null |
+    $container = & docker ps -aq --filter 'label=com.docker.compose.project=froster02-surfsense' --filter 'label=com.docker.compose.service=surfsense' 2>$null |
         Select-Object -First 1
     if ($container) {
         $labels = (& docker inspect $container 2>$null | Out-String | ConvertFrom-Json)[0].Config.Labels
         $found = $labels.'com.docker.compose.project.working_dir'
     }
 
-    $here = Join-Path (Get-Location).Path 'surfsense'
+    $here = Join-Path (Get-Location).Path 'froster02-surfsense'
     if ($found -and (Test-ThisInstall $found)) {
         $InstallDir = $found
     } elseif (Test-Path $here) {
@@ -157,14 +157,18 @@ function Install-SurfSense {
     if (-not $image) { throw "docker-compose.yml names no image. Check $(Join-Path $InstallDir '.env')." }
     $before = Get-ImageId $image
 
-    if ($before) { Write-Step 'Pulling SurfSense' } else { Write-Step 'Pulling SurfSense (about 5 GB the first time)' }
-    Invoke-Compose pull
-    if ($LASTEXITCODE -ne 0) { throw "Couldn't download the SurfSense image. Check your internet connection and try again." }
+    if ($image -eq 'froster02/surfsense:local') {
+        if (-not $before) { throw 'Build the local image first. See the project README.' }
+    } else {
+        Write-Step 'Pulling SurfSense'
+        Invoke-Compose pull
+        if ($LASTEXITCODE -ne 0) { throw 'Could not download the configured image.' }
+    }
     $after = Get-ImageId $image
 
     Write-Step 'Starting SurfSense'
     Write-Info 'Waiting for SurfSense to be ready. A first start takes a minute or two.'
-    Invoke-Compose up -d --wait --wait-timeout 600
+    Invoke-Compose up -d --wait --wait-timeout 600 --pull never
     if ($LASTEXITCODE -ne 0) {
         Invoke-Compose logs --tail=40 surfsense
         throw "SurfSense didn't start. Logs: cd $($InstallDir); docker compose logs"
@@ -191,7 +195,7 @@ function Install-SurfSense {
     } else {
         Write-Done ([char]::ConvertFromUtf32(0x2728)) "SurfSense updated$(if ($version) { " to $version" })"
     }
-    if ($pinned -and $pinned -ne 'latest') {
+    if ($pinned -and $pinned -ne 'latest' -and $pinned -ne 'local') {
         Write-Warn "Pinned to $pinned by SURFSENSE_VERSION in $(Join-Path $InstallDir '.env'). Set it to latest to update."
     }
 

@@ -9,7 +9,7 @@ import {
 import { attachUpdater, parseUpdatePrefs, type UpdateState } from "./updater.ts"
 
 const FEED: UpdateFeed = {
-  base: "https://github.com/MODSetter/SurfSense/releases/latest/download/",
+  base: "https://github.com/froster02/SurfSense/releases/latest/download/",
   mirror: false,
   channelFile: "release.yml",
   headers: {},

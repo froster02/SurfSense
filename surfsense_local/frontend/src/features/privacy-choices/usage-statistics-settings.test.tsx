@@ -90,7 +90,7 @@ describe("App updates in Settings › About", () => {
         automatic: true,
         lastCheckedAt: "2026-10-21T08:00:00Z",
         lastRequest: {
-          url: "https://github.com/MODSetter/SurfSense/releases/latest/download/release.yml",
+          url: "https://github.com/froster02/SurfSense/releases/latest/download/release.yml",
           headers: { "User-Agent": "SurfSense" },
         },
       },
@@ -106,7 +106,7 @@ describe("App updates in Settings › About", () => {
     })
     const request = within(dialog).getByLabelText("The last update request")
     expect(request.textContent).toContain(
-      "GET https://github.com/MODSetter/SurfSense/releases/latest/download/release.yml"
+      "GET https://github.com/froster02/SurfSense/releases/latest/download/release.yml"
     )
     expect(request.textContent).toContain("User-Agent: SurfSense")
     expect(dialog.textContent).not.toContain("X-SurfSense")

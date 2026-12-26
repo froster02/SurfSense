@@ -17,17 +17,17 @@ test("opens the SurfSense site", () => {
 test("opens the project's GitHub repository and nothing else on GitHub", () => {
   assert.equal(
     allowedExternalUrl(
-      "https://github.com/MODSetter/SurfSense/releases/tag/v2.0.2"
+      "https://github.com/froster02/SurfSense/releases/tag/v2.0.2"
     ),
-    "https://github.com/MODSetter/SurfSense/releases/tag/v2.0.2"
+    "https://github.com/froster02/SurfSense/releases/tag/v2.0.2"
   )
   assert.equal(
-    allowedExternalUrl("https://github.com/MODSetter/SurfSense"),
-    "https://github.com/MODSetter/SurfSense"
+    allowedExternalUrl("https://github.com/froster02/SurfSense"),
+    "https://github.com/froster02/SurfSense"
   )
-  assert.equal(allowedExternalUrl("https://github.com/MODSetter"), null)
+  assert.equal(allowedExternalUrl("https://github.com/froster02"), null)
   assert.equal(
-    allowedExternalUrl("https://github.com/MODSetter/SurfSense-evil"),
+    allowedExternalUrl("https://github.com/froster02/SurfSense-evil"),
     null
   )
   assert.equal(allowedExternalUrl("https://github.com/someone/else"), null)

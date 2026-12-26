@@ -29,7 +29,7 @@ describe("prefilledIssue", () => {
     })
 
     expect(issue.url).toMatch(
-      /^https:\/\/github\.com\/MODSetter\/SurfSense\/issues\/new\?/
+      /^https:\/\/github\.com\/froster02\/SurfSense\/issues\/new\?/
     )
     expect(fields(issue.url).get("template")).toBe("bug.yml")
     expect(fields(issue.url).get("title")).toBe("[bug] Chat never answers")

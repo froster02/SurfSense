@@ -15,7 +15,7 @@ function resources(yml: string | null): string {
 }
 
 const appUpdateYml = [
-  "owner: MODSetter",
+  "owner: froster02",
   "repo: SurfSense",
   "provider: github",
   "channel: stable",

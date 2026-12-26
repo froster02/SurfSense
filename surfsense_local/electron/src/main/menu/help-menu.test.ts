@@ -44,8 +44,8 @@ test("links to the docs, the guides, the source and this version's release notes
   assert.deepEqual(opened, [
     "https://www.surfsense.com/docs?utm_source=desktop&utm_medium=app&utm_content=help_menu&app_version=2.0.2",
     "https://www.surfsense.com/docs/v2/guides?utm_source=desktop&utm_medium=app&utm_content=help_menu&app_version=2.0.2",
-    "https://github.com/MODSetter/SurfSense",
-    "https://github.com/MODSetter/SurfSense/releases/tag/v2.0.2",
+    "https://github.com/froster02/SurfSense",
+    "https://github.com/froster02/SurfSense/releases/tag/v2.0.2",
   ])
 })
 

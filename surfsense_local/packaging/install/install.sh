@@ -24,8 +24,8 @@
 
 set -eu
 
-REPO="https://github.com/MODSetter/SurfSense"
-DOWNLOADS_PAGE="https://www.surfsense.com/downloads"
+REPO="https://github.com/froster02/SurfSense"
+DOWNLOADS_PAGE="https://github.com/froster02/SurfSense/releases"
 APT_KEYRING=/usr/share/keyrings/surfsense-archive-keyring.gpg
 APT_SOURCE=/etc/apt/sources.list.d/surfsense.list
 APT_LINE="deb [signed-by=$APT_KEYRING] $REPO/releases/latest/download/ ./"

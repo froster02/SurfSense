@@ -19,10 +19,10 @@ const INSTALL_PS1 = fileURLToPath(new URL("./install.ps1", import.meta.url))
 const BUILDER_YML = new URL("../../electron/electron-builder.yml", import.meta.url)
 const THIS_FILE = posixPath(import.meta.url)
 
-const RELEASE = "https://github.com/MODSetter/SurfSense/releases/download/"
-const DOWNLOADS_PAGE = "https://www.surfsense.com/downloads"
+const RELEASE = "https://github.com/froster02/SurfSense/releases/download/"
+const DOWNLOADS_PAGE = "https://github.com/froster02/SurfSense/releases"
 const APT_LINE =
-  "deb [signed-by=/usr/share/keyrings/surfsense-archive-keyring.gpg] https://github.com/MODSetter/SurfSense/releases/latest/download/ ./"
+  "deb [signed-by=/usr/share/keyrings/surfsense-archive-keyring.gpg] https://github.com/froster02/SurfSense/releases/latest/download/ ./"
 
 /** This process's environment without any real SURFSENSE_* setting. */
 function cleanEnv(vars) {
@@ -518,7 +518,7 @@ test("both scripts reach only the GitHub release and the downloads page: no tele
     for (const url of urls) {
       assert.match(
         url,
-        /^https:\/\/(github\.com\/MODSetter\/SurfSense(\/|$)|www\.surfsense\.com\/(downloads|install\.sh|install\.ps1)$)/,
+        /^https:\/\/(github\.com\/froster02\/SurfSense(\/|$)|www\.surfsense\.com\/(downloads|install\.sh|install\.ps1)$)/,
         `${file}: ${url}`
       )
     }

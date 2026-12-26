@@ -2,7 +2,7 @@ import { IN_CONTAINER } from "@/app/in-container"
 import { siteVisitUrl } from "@/features/external-links/site-visit-url"
 
 // Each must pass electron/src/main/external-url.ts, or the click does nothing.
-const REPO_URL = "https://github.com/MODSetter/SurfSense"
+const REPO_URL = "https://github.com/froster02/SurfSense"
 
 export const GITHUB_URL = REPO_URL
 export const DISCORD_URL = "https://discord.gg/ejRNvftDp9"

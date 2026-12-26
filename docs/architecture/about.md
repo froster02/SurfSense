@@ -14,7 +14,7 @@ Settings › About, in the dialog's App group, shows which build is running and 
 
 ## Links
 
-Every link opens in the OS browser, only on a click, through `shell:open-external`. The main process opens only `surfsense.com`, the `MODSetter/SurfSense` repository on GitHub, and the Discord invite, and drops anything else ([egress](egress.md)). A link added here that falls outside that list does nothing until the list grows.
+Every link opens in the OS browser, only on a click, through `shell:open-external`. The main process opens only `surfsense.com`, the `froster02/SurfSense` repository on GitHub, and the Discord invite, and drops anything else ([egress](egress.md)). A link added here that falls outside that list does nothing until the list grows.
 
 A link to `surfsense.com`, here, in Settings › License and in Settings › General's cloud import, carries `utm_source=desktop`, `utm_medium=app`, `utm_content` naming the place it was opened from (`about_docs`, `about_guides`, `license_pricing`, `license_renew`, `license_trial`, `cloud_import`, and the guides' own, listed in [guides](guides.md)) and `app_version` once the version is read ([`site-visit-url.ts`](../../surfsense_local/frontend/src/features/external-links/site-visit-url.ts)). Nothing else is added, and links to GitHub and Discord stay plain.
 

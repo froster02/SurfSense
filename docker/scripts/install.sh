@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SurfSense in Docker: installs it, and updates it when run again (docs/architecture/docker.md).
 #
-#   curl -fsSL https://raw.githubusercontent.com/MODSetter/SurfSense/main/docker/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/froster02/SurfSense/main/docker/scripts/install.sh | bash
 #
 # The install lives in ./surfsense: docker-compose.yml, which each run replaces,
 # and .env, which only the first run writes.
@@ -12,8 +12,8 @@ set -euo pipefail
 main() {
 
 # A test points this at a local copy of the repository.
-SOURCE="${SURFSENSE_INSTALL_SOURCE:-https://raw.githubusercontent.com/MODSetter/SurfSense/main}"
-PROJECT="surfsense"
+SOURCE="${SURFSENSE_INSTALL_SOURCE:-https://raw.githubusercontent.com/froster02/SurfSense/main}"
+PROJECT="froster02-surfsense"
 # Another project's containers in "surfsense" are none of this install's business.
 export COMPOSE_IGNORE_ORPHANS=1
 
@@ -116,13 +116,13 @@ FOUND=$(docker ps -a \
 
 if [[ -n "$FOUND" ]] && is_this_install "$FOUND"; then
     INSTALL_DIR="$FOUND"
-elif [[ -e "$PWD/surfsense" ]]; then
-    INSTALL_DIR="$PWD/surfsense"
+elif [[ -e "$PWD/froster02-surfsense" ]]; then
+    INSTALL_DIR="$PWD/froster02-surfsense"
     if ! is_this_install "$INSTALL_DIR" && [[ -n "$(ls -A "$INSTALL_DIR" 2>/dev/null)" ]]; then
-        error "./surfsense already holds something else. Move it, or run this command from another folder."
+        error "./froster02-surfsense already holds something else. Move it, or run this command from another folder."
     fi
 else
-    INSTALL_DIR="$PWD/surfsense"
+    INSTALL_DIR="$PWD/froster02-surfsense"
 fi
 
 if [[ -f "$INSTALL_DIR/.env" ]]; then
@@ -147,17 +147,17 @@ IMAGE=$(compose config --images 2>/dev/null | head -n 1 || true)
 [[ -n "$IMAGE" ]] || error "docker-compose.yml names no image. Check $INSTALL_DIR/.env."
 BEFORE=$(image_id "$IMAGE")
 
-if [[ -z "$BEFORE" ]]; then
-    step "Pulling SurfSense (about 5 GB the first time)"
+if [[ "$IMAGE" == "froster02/surfsense:local" ]]; then
+    [[ -n "$BEFORE" ]] || error "Build the local image first. See the project README."
 else
     step "Pulling SurfSense"
+    compose pull || error "Could not download the configured image."
 fi
-compose pull || error "Couldn't download the SurfSense image. Check your internet connection and try again."
 AFTER=$(image_id "$IMAGE")
 
 step "Starting SurfSense"
 info "Waiting for SurfSense to be ready. A first start takes a minute or two."
-if ! compose up -d --wait --wait-timeout 600; then
+if ! compose up -d --wait --wait-timeout 600 --pull never; then
     compose logs --tail=40 surfsense || true
     error "SurfSense didn't start. Logs: cd $INSTALL_DIR && docker compose logs"
 fi
@@ -182,7 +182,7 @@ elif [[ "$BEFORE" == "$AFTER" ]]; then
 else
     done_step "✨" "SurfSense updated${VERSION:+ to $VERSION}"
 fi
-if [[ -n "$PINNED" && "$PINNED" != "latest" ]]; then
+if [[ -n "$PINNED" && "$PINNED" != "latest" && "$PINNED" != "local" ]]; then
     warn "Pinned to $PINNED by SURFSENSE_VERSION in $INSTALL_DIR/.env. Set it to latest to update."
 fi
 
