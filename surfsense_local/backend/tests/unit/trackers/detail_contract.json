@@ -1,0 +1,565 @@
+{
+  "study": {
+    "status": "live",
+    "values": {
+      "completed": 8,
+      "total": 50,
+      "topics": [
+        {
+          "name": "Arrays, Strings & Hashing",
+          "completed": 5,
+          "items": [
+            {
+              "id": 0,
+              "title": "Two Sum",
+              "difficulty": "Easy",
+              "mustDo": true,
+              "completed": true
+            },
+            {
+              "id": 1,
+              "title": "Trapping Rain Water",
+              "difficulty": "Hard",
+              "mustDo": true,
+              "completed": true
+            },
+            {
+              "id": 2,
+              "title": "Subarray Sum Equals K",
+              "difficulty": "Medium",
+              "mustDo": true,
+              "completed": true
+            },
+            {
+              "id": 3,
+              "title": "Merge Intervals",
+              "difficulty": "Medium",
+              "mustDo": true,
+              "completed": true
+            },
+            {
+              "id": 4,
+              "title": "Container With Most Water",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": true
+            },
+            {
+              "id": 5,
+              "title": "Product of Array Except Self",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 6,
+              "title": "3Sum / 4Sum",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 7,
+              "title": "Group Anagrams",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 8,
+              "title": "First Missing Positive",
+              "difficulty": "Hard",
+              "mustDo": false,
+              "completed": false
+            }
+          ]
+        },
+        {
+          "name": "Sliding Window",
+          "completed": 2,
+          "items": [
+            {
+              "id": 9,
+              "title": "Longest Substring Without Repeating Characters",
+              "difficulty": "Medium",
+              "mustDo": true,
+              "completed": true
+            },
+            {
+              "id": 10,
+              "title": "Minimum Window Substring",
+              "difficulty": "Hard",
+              "mustDo": true,
+              "completed": true
+            },
+            {
+              "id": 11,
+              "title": "Max Consecutive Ones III",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 12,
+              "title": "Longest Repeating Character Replacement",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            }
+          ]
+        },
+        {
+          "name": "Binary Search",
+          "completed": 1,
+          "items": [
+            {
+              "id": 13,
+              "title": "Search in Rotated Sorted Array",
+              "difficulty": "Medium",
+              "mustDo": true,
+              "completed": true
+            },
+            {
+              "id": 14,
+              "title": "Koko Eating Bananas",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 15,
+              "title": "Find Peak Element",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 16,
+              "title": "Median of Two Sorted Arrays",
+              "difficulty": "Hard",
+              "mustDo": false,
+              "completed": false
+            }
+          ]
+        },
+        {
+          "name": "Graphs — BFS / DFS / Topological Sort",
+          "completed": 0,
+          "items": [
+            {
+              "id": 17,
+              "title": "Number of Islands",
+              "difficulty": "Medium",
+              "mustDo": true,
+              "completed": false
+            },
+            {
+              "id": 18,
+              "title": "Course Schedule (I & II)",
+              "difficulty": "Medium",
+              "mustDo": true,
+              "completed": false
+            },
+            {
+              "id": 19,
+              "title": "Clone Graph",
+              "difficulty": "Medium",
+              "mustDo": true,
+              "completed": false
+            },
+            {
+              "id": 20,
+              "title": "Word Ladder",
+              "difficulty": "Hard",
+              "mustDo": true,
+              "completed": false
+            },
+            {
+              "id": 21,
+              "title": "Rotting Oranges",
+              "difficulty": "Medium",
+              "mustDo": true,
+              "completed": false
+            },
+            {
+              "id": 22,
+              "title": "Pacific Atlantic Water Flow",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 23,
+              "title": "Path With Maximum Minimum Value",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            }
+          ]
+        },
+        {
+          "name": "Trees",
+          "completed": 0,
+          "items": [
+            {
+              "id": 24,
+              "title": "Lowest Common Ancestor of a Binary Tree",
+              "difficulty": "Medium",
+              "mustDo": true,
+              "completed": false
+            },
+            {
+              "id": 25,
+              "title": "Binary Tree Maximum Path Sum",
+              "difficulty": "Hard",
+              "mustDo": true,
+              "completed": false
+            },
+            {
+              "id": 26,
+              "title": "Binary Tree Level Order Traversal",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 27,
+              "title": "Serialize and Deserialize Binary Tree",
+              "difficulty": "Hard",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 28,
+              "title": "Validate BST",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            }
+          ]
+        },
+        {
+          "name": "Heaps, Intervals & Top-K",
+          "completed": 0,
+          "items": [
+            {
+              "id": 29,
+              "title": "Meeting Rooms II",
+              "difficulty": "Medium",
+              "mustDo": true,
+              "completed": false
+            },
+            {
+              "id": 30,
+              "title": "Merge k Sorted Lists",
+              "difficulty": "Hard",
+              "mustDo": true,
+              "completed": false
+            },
+            {
+              "id": 31,
+              "title": "Meeting Rooms III",
+              "difficulty": "Hard",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 32,
+              "title": "Top K Frequent Elements",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 33,
+              "title": "Find Median from Data Stream",
+              "difficulty": "Hard",
+              "mustDo": false,
+              "completed": false
+            }
+          ]
+        },
+        {
+          "name": "Dynamic Programming",
+          "completed": 0,
+          "items": [
+            {
+              "id": 34,
+              "title": "Word Break",
+              "difficulty": "Medium",
+              "mustDo": true,
+              "completed": false
+            },
+            {
+              "id": 35,
+              "title": "Coin Change",
+              "difficulty": "Medium",
+              "mustDo": true,
+              "completed": false
+            },
+            {
+              "id": 36,
+              "title": "Maximum Subarray",
+              "difficulty": "Medium",
+              "mustDo": true,
+              "completed": false
+            },
+            {
+              "id": 37,
+              "title": "Edit Distance",
+              "difficulty": "Medium",
+              "mustDo": true,
+              "completed": false
+            },
+            {
+              "id": 38,
+              "title": "Longest Increasing Subsequence",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 39,
+              "title": "Longest Palindromic Substring",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            }
+          ]
+        },
+        {
+          "name": "Linked Lists & Design",
+          "completed": 0,
+          "items": [
+            {
+              "id": 40,
+              "title": "LRU Cache",
+              "difficulty": "Medium",
+              "mustDo": true,
+              "completed": false
+            },
+            {
+              "id": 41,
+              "title": "Reverse Linked List",
+              "difficulty": "Easy",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 42,
+              "title": "Linked List Cycle",
+              "difficulty": "Easy",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 43,
+              "title": "Reverse Nodes in k-Group",
+              "difficulty": "Hard",
+              "mustDo": false,
+              "completed": false
+            }
+          ]
+        },
+        {
+          "name": "Strings & Stack-Based",
+          "completed": 0,
+          "items": [
+            {
+              "id": 44,
+              "title": "Text Justification",
+              "difficulty": "Hard",
+              "mustDo": true,
+              "completed": false
+            },
+            {
+              "id": 45,
+              "title": "Valid Anagram",
+              "difficulty": "Easy",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 46,
+              "title": "Basic Calculator",
+              "difficulty": "Hard",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 47,
+              "title": "Daily Temperatures",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 48,
+              "title": "Search Suggestions System",
+              "difficulty": "Medium",
+              "mustDo": false,
+              "completed": false
+            },
+            {
+              "id": 49,
+              "title": "Word Search II",
+              "difficulty": "Hard",
+              "mustDo": false,
+              "completed": false
+            }
+          ]
+        }
+      ]
+    },
+    "updated": "2026-12-26T14:30:00+05:30"
+  },
+  "leetcode": {
+    "status": "live",
+    "values": {
+      "reviews": 40,
+      "due": 5,
+      "mastered": 12,
+      "queue": [
+        {
+          "slug": "two-sum",
+          "title": "Two Sum",
+          "dueDate": "2026-12-23"
+        },
+        {
+          "slug": "merge-intervals",
+          "title": "Merge Intervals",
+          "dueDate": "2026-12-25"
+        },
+        {
+          "slug": "course-schedule",
+          "title": "Course Schedule",
+          "dueDate": "2026-12-26"
+        },
+        {
+          "slug": "koko-eating-bananas",
+          "title": "Koko Eating Bananas",
+          "dueDate": "2026-12-26"
+        },
+        {
+          "slug": "word-search-ii",
+          "title": "Word Search II",
+          "dueDate": "2026-12-26"
+        }
+      ]
+    },
+    "updated": "2026-12-26T14:30:00+05:30"
+  },
+  "health": {
+    "status": "live",
+    "values": {
+      "steps": 3410,
+      "sessions": 3,
+      "minutes": 100,
+      "gym": [
+        {
+          "day": "2026-12-21",
+          "type": "Strength",
+          "minutes": 50
+        },
+        {
+          "day": "2026-12-23",
+          "type": "Cardio",
+          "minutes": 30
+        },
+        {
+          "day": "2026-12-23",
+          "type": "Other",
+          "minutes": 20
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-20",
+          "steps": 8120,
+          "asleepMinutes": 402,
+          "sleepStatus": "recorded"
+        },
+        {
+          "day": "2026-12-21",
+          "steps": 10432,
+          "asleepMinutes": 431.5,
+          "sleepStatus": "recorded"
+        },
+        {
+          "day": "2026-12-22",
+          "steps": 0,
+          "asleepMinutes": 388,
+          "sleepStatus": "recorded"
+        },
+        {
+          "day": "2026-12-23",
+          "steps": null,
+          "asleepMinutes": null,
+          "sleepStatus": "missing"
+        },
+        {
+          "day": "2026-12-24",
+          "steps": 6904,
+          "asleepMinutes": 440,
+          "sleepStatus": "corrected"
+        },
+        {
+          "day": "2026-12-25",
+          "steps": 9250,
+          "asleepMinutes": 415,
+          "sleepStatus": "recorded"
+        },
+        {
+          "day": "2026-12-26",
+          "steps": 3410,
+          "asleepMinutes": null,
+          "sleepStatus": "pending"
+        }
+      ],
+      "lastImportAt": "2026-12-26T07:42:00+05:30"
+    },
+    "updated": "2026-12-26T14:30:00+05:30"
+  },
+  "expenses": {
+    "status": "live",
+    "values": {
+      "spent": 1054450,
+      "purchases": 10,
+      "categories": {
+        "Bills & utilities": 149900,
+        "Groceries": 196250,
+        "Eating out": 159500,
+        "Fuel": 125000,
+        "Shopping": 329900,
+        "Health & fitness": 64000,
+        "Subscriptions": 29900
+      },
+      "daily": {
+        "2026-12-01": 149900,
+        "2026-12-02": 84250,
+        "2026-12-05": 46000,
+        "2026-12-09": 125000,
+        "2026-12-12": 329900,
+        "2026-12-15": 112000,
+        "2026-12-18": 78500,
+        "2026-12-22": 64000,
+        "2026-12-24": 29900,
+        "2026-12-26": 35000
+      },
+      "weekly": {
+        "2026-11-30": 280150,
+        "2026-12-07": 454900,
+        "2026-12-14": 190500,
+        "2026-12-21": 128900
+      },
+      "monthly": {
+        "2026-12": 1054450,
+        "2026-11": 1825000,
+        "2026-10": 1560000,
+        "2026-08": 2190000,
+        "2026-07": 1248000
+      }
+    },
+    "updated": "2026-12-26T14:30:00+05:30"
+  }
+}
