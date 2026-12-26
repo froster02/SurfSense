@@ -29,6 +29,42 @@ def rest_headers(account: dict) -> dict[str, str]:
     }
 
 
+def _health_summary(data, monday, today):
+    steps = None
+    for row in data["points"]:
+        if row["day"] == today.isoformat() and row["type"] == "steps":
+            steps = row["payload"]["value"]
+            if steps is not None and (type(steps) is not int or steps < 0):
+                raise ValueError
+    minutes = sessions = 0
+    gym = []
+    for answer in data["answers"]:
+        if monday <= date.fromisoformat(answer["day"]) <= today:
+            daily = 0
+            for workout in (answer["check_in"] or {}).get("gym", []):
+                duration = workout["minutes"]
+                if type(duration) is not int or duration < 1 or daily + duration > 1440:
+                    raise ValueError
+                daily += duration
+                sessions += 1
+                # Unknown kinds from older clients show as "Other", not as an error.
+                kind = workout.get("type")
+                gym.append(
+                    {
+                        "day": answer["day"],
+                        "type": kind if kind in GYM_TYPES else "Other",
+                        "minutes": duration,
+                    }
+                )
+            minutes += daily
+    return {
+        "steps": steps,
+        "sessions": sessions,
+        "minutes": minutes or None,
+        "gym": gym,
+    }
+
+
 def read(
     client: httpx.Client,
     tracker: Tracker,
@@ -104,52 +140,22 @@ def read(
         return {"completed": len(rows[0]["data"])}
     if tracker == "health":
         monday = today - timedelta(days=today.weekday())
+        start = today - timedelta(days=6) if include_details else monday
         data = (
             client.post(
                 base + "/rest/v1/rpc/health_load",
                 headers=headers,
-                json={"p_from": monday.isoformat()},
+                json={"p_from": start.isoformat()},
             )
             .raise_for_status()
             .json()
         )
-        steps = None
-        for row in data["points"]:
-            if row["day"] == today.isoformat() and row["type"] == "steps":
-                steps = row["payload"]["value"]
-                if steps is not None and (type(steps) is not int or steps < 0):
-                    raise ValueError
-        minutes = sessions = 0
-        gym = []
-        for answer in data["answers"]:
-            if monday <= date.fromisoformat(answer["day"]) <= today:
-                daily = 0
-                for workout in (answer["check_in"] or {}).get("gym", []):
-                    duration = workout["minutes"]
-                    if (
-                        type(duration) is not int
-                        or duration < 1
-                        or daily + duration > 1440
-                    ):
-                        raise ValueError
-                    daily += duration
-                    sessions += 1
-                    # Unknown kinds from older clients show as "Other", not as an error.
-                    kind = workout.get("type")
-                    gym.append(
-                        {
-                            "day": answer["day"],
-                            "type": kind if kind in GYM_TYPES else "Other",
-                            "minutes": duration,
-                        }
-                    )
-                minutes += daily
-        return {
-            "steps": steps,
-            "sessions": sessions,
-            "minutes": minutes or None,
-            "gym": gym,
-        }
+        values = _health_summary(data, monday, today)
+        if include_details:
+            from modules.trackers.sleep import history
+
+            values.update(history(data, today))
+        return values
     if tracker != "expenses":
         raise ValueError
     documents = []

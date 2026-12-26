@@ -13,6 +13,7 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Trackers panel with four live sources and links to the rest | Merged in PRs #2 to #4 |
 | Expense analytics details | Backend in review. UI and live comparison pending |
 | Gym logging from the panel | Switched on; waits for the first real session as its live test |
+| Health and sleep details | Backend in review. UI and live comparison pending |
 | A tab for every tracker | PR #5, approved by the owner; running on the owner's Mac |
 | LeetCode due queue | Read-only API in review. UI and live verification pending |
 | Guide for other LLMs and this log | PR #6, approved by the owner |
@@ -148,3 +149,12 @@ Desktop dashboard and tracker tests passed 89 cases with two Docker-only cases e
 - Every tracker has its own tab in the panel, after All. Live cards can carry a button to their own app, set by an optional source in trackers/links.json.
 - Framing the apps was tried in the owner's Chrome: claude.ai, LeetcodeAgain and Sentry Health refuse it. Study and Expense Filer load, but Expense Filer shows its sign-in page, because a framed app does not share the sign-in of its own window.
 - Ten tracker API tests, 96 desktop frontend tests and ten Docker-mode panel tests pass, with type check, lint and 2,264 keys in ten languages. The full suites were not run.
+
+## 2026-12-26 · Health and sleep details
+
+- Show seven dates of steps and sleep with source freshness while keeping gym totals on the Monday week. The default summary stays unchanged.
+- 13 isolated tracker tests passed with synthetic data. Ruff passed. No live data, UI checks or full backend suite.
+- Independent review of PR #11 after merging main with PR #7. The conflict is resolved by moving the workout list into _health_summary, so the summary and the detail read both return values.gym for the Monday week.
+- Fixed: one saved correction outside the recorded night made the whole Health detail unavailable (MEDIUM). A later import can shorten a night after it was corrected. The correction is now cut to the night, and only a night it misses entirely shows as missing.
+- The sleep history was compared with Sentry Health's own functions at e6013ce on 4,000 invented data sets, 28,000 days. Steps are equal on every day. Sleep differs on 119 days, all corrections that miss the night: Sentry Health shows zero and this shows unknown on purpose.
+- 18 tracker tests passed in the project's own environment, with Ruff. The two correction tests failed before the fix. The comparison was a one-time check and is not in the repository. Live data, UI and the full backend suite were not run.
