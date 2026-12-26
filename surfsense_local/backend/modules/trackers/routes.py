@@ -249,7 +249,7 @@ def finish(session: SessionDep, client: Network, code: str = ""):
 class GymEntry(BaseModel):
     confirmed: Literal[True]
     # The connection it was reviewed for, as a read reported it.
-    connection: str | None = None
+    connection: str = Field(min_length=1)
     day: date
     id: UUID
     minutes: int = Field(strict=True, ge=1, le=1440)
@@ -262,7 +262,7 @@ def log_gym(entry: GymEntry, session: SessionDep, client: Network):
         if not path("health").exists() or entry.day != datetime.now(IST).date():
             return {"status": "invalid"}
         account = load("health")
-        if entry.connection not in (None, account.get("connection")):
+        if entry.connection != account.get("connection"):
             return {"status": "invalid"}
         allow(session, "health", account)
         try:

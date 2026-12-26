@@ -8,7 +8,7 @@ export type GymDraft = {
   /** Made once per reviewed session: sending it again cannot add a second one. */
   id: string
   /** The connection it was reviewed for: the server refuses it for any other. */
-  connection: string | null
+  connection: string
   day: string
   minutes: number
   type: WorkoutType
@@ -74,7 +74,8 @@ export function useGymLog(health: TrackerFeed<"health">) {
         change({ ...blank(account), outcome: "saved" })
         health.outdate()
       } else if (status === "invalid") {
-        // Midnight passed since the review: the owner looks at the day again.
+        // The date or connection may have changed since review.
+        health.outdate()
         change({ draft: null, outcome: "invalid" })
       } else {
         change({
@@ -99,7 +100,11 @@ export function useGymLog(health: TrackerFeed<"health">) {
     setType: (type: WorkoutType) => change({ type }),
     setMinutes: (minutes: string) => change({ minutes }),
     review: () => {
-      if (!reading || !today) return
+      if (!reading?.connection || !today) {
+        change({ draft: null, outcome: "invalid" })
+        health.outdate()
+        return
+      }
       change({
         outcome: null,
         draft: {

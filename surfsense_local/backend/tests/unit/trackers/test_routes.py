@@ -142,9 +142,16 @@ def test_gym_requires_confirmation_and_same_day(app):
         service.set_enabled(session, "host:" + ref + ".supabase.co", True)
     save(
         "health",
-        {"project": ref, "key": "synthetic", "access": "owner", "expires": 9999999999},
+        {
+            "project": ref,
+            "key": "synthetic",
+            "access": "owner",
+            "expires": 9999999999,
+            "connection": "current",
+        },
     )
     body = {
+        "connection": "current",
         "day": datetime.now(IST).date().isoformat(),
         "id": "00000000-0000-4000-8000-000000000001",
         "minutes": 45,

@@ -118,3 +118,24 @@ def test_a_workout_reviewed_for_another_connection_is_not_sent(client, writes):
     entry["connection"] = current
     assert client.post(path, json=entry).json() == {"status": "saved"}
     assert len(writes) == 1 and "connection" not in json.dumps(writes)
+
+
+@pytest.mark.parametrize("binding", [{}, {"connection": None}, {"connection": ""}])
+def test_unnamed_workout_cannot_follow_an_account_switch(client, writes, binding):
+    """An older client must read the current connection before confirming a save."""
+    routes.save("health", {**HEALTH, "access": "first", "expires": time() + 3600})
+    first = name(client, "health")
+    client.delete("/trackers/health")
+    routes.save("health", {**HEALTH, "access": "second", "expires": time() + 3600})
+    assert name(client, "health") != first
+    entry = {
+        "confirmed": True,
+        "day": datetime.now(IST).date().isoformat(),
+        "id": str(uuid4()),
+        "minutes": 20,
+        "type": "Strength",
+        **binding,
+    }
+    response = client.post("/trackers/health/gym", json=entry)
+    assert not writes
+    assert response.status_code == 422

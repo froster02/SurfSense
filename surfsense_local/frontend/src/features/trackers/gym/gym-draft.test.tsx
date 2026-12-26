@@ -187,3 +187,16 @@ it("asks for a new review after midnight in India and keeps what was typed", asy
   await waitFor(() => expect(bodies).toHaveLength(1))
   expect(bodies[0].day).toBe("2026-12-27")
 })
+
+it("requires a named Health reading before reviewing a workout", async () => {
+  const server = outside({ health: { ...contract.health, connection: null } })
+  render(page("gym"))
+  const user = userEvent.setup()
+  await user.click(
+    await screen.findByRole("button", { name: "Log gym session" })
+  )
+  await user.type(screen.getByLabelText("Minutes"), "34")
+  await user.click(screen.getByRole("button", { name: "Review" }))
+  expect(confirm()).toBeNull()
+  expect(saves(server.fetch)).toEqual([])
+})
