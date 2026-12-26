@@ -40,6 +40,11 @@
   --color-notice: var(--notice);
   --color-warning: var(--warning);
   --color-recommended: var(--recommended);
+  --color-tracker-study: var(--tracker-study);
+  --color-tracker-leetcode: var(--tracker-leetcode);
+  --color-tracker-health: var(--tracker-health);
+  --color-tracker-gym: var(--tracker-gym);
+  --color-tracker-expenses: var(--tracker-expenses);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -106,6 +111,14 @@
   --chart-3: #626262;
   --chart-4: #9b9b9b;
   --chart-5: #c9c9c9;
+  /* One accent per tracker, for its icon and chart marks, never for text. They
+     clear 3:1 on this theme's surfaces but not each other for colour blindness,
+     so two never share a chart and each stands beside its name. */
+  --tracker-study: #4f46c8;
+  --tracker-leetcode: #b45309;
+  --tracker-health: #0f766e;
+  --tracker-gym: #8b3fc7;
+  --tracker-expenses: #1d6fb8;
   --radius: 0.5rem;
   --sidebar: #f3f2ee;
   --sidebar-foreground: #1e1e1e;
@@ -154,6 +167,14 @@
   --chart-3: #8e8a83;
   --chart-4: #5c5a56;
   --chart-5: #3b3b3b;
+  /* One accent per tracker, for its icon and chart marks, never for text. They
+     clear 3:1 on this theme's surfaces but not each other for colour blindness,
+     so two never share a chart and each stands beside its name. */
+  --tracker-study: #8b8df0;
+  --tracker-leetcode: #d08a1f;
+  --tracker-health: #2ba697;
+  --tracker-gym: #b57be8;
+  --tracker-expenses: #4b9be0;
   --sidebar: #141414;
   --sidebar-foreground: #e8e3da;
   --sidebar-primary: #d1cfc0;

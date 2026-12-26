@@ -1,5 +1,10 @@
 import * as React from "react"
 import {
+  Dumbbell01Icon as Dumbbell01IconData,
+  PulseRectangle01Icon as PulseRectangle01IconData,
+  SourceCodeIcon as SourceCodeIconData,
+  Wallet01Icon as Wallet01IconData,
+  CircleIcon as CircleIconData,
   Alert02Icon as Alert02IconData,
   AlertCircleIcon,
   AiEditingIcon as AiEditingIconData,
@@ -144,6 +149,11 @@ function createIcon(icon: IconData, defaultClassName?: string) {
   })
 }
 
+export const Dumbbell01Icon = createIcon(Dumbbell01IconData)
+export const PulseRectangle01Icon = createIcon(PulseRectangle01IconData)
+export const SourceCodeIcon = createIcon(SourceCodeIconData)
+export const Wallet01Icon = createIcon(Wallet01IconData)
+export const CircleIcon = createIcon(CircleIconData)
 export const Alert02Icon = createIcon(Alert02IconData)
 export const AiEditingIcon = createIcon(AiEditingIconData)
 export const AiImageEditIcon = createIcon(AiImageEditIconData)
