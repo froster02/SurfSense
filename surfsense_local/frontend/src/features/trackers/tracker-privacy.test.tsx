@@ -143,6 +143,37 @@ it("drops a read in flight when the owner disconnects", async () => {
   ).toHaveLength(1)
 })
 
+it.each([
+  [
+    "expenses",
+    { spent: 1.5, weekly: { "2026-02-31": 0.75 }, monthly: { "2026-13": 3 } },
+  ],
+  [
+    "leetcode",
+    { due: 1, queue: [{ slug: "a", title: "Leak", dueDate: "2026-02-31" }] },
+  ],
+  [
+    "health",
+    {
+      days: [{ day: "2026-12-26", sleepStatus: "missing", asleepMinutes: 400 }],
+    },
+  ],
+  ["study", { completed: 51 }],
+] as const)(
+  "shows a malformed %s reply as a problem of that tracker alone",
+  async (id, values) => {
+    serve({ ...contract, [id]: reply(id, values) })
+    const view = render(page("overview"))
+    expect(await screen.findByText(/3 of 4 updated/)).toBeTruthy()
+    view.rerender(page(id))
+    expect(
+      await screen.findByRole("heading", { name: "Unexpected reply" })
+    ).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(/NaN|Infinity|Leak|6h 40m/)
+  }
+)
+
 it("leaves an expired sign-in alone until the owner acts", async () => {
   vi.useFakeTimers()
   try {

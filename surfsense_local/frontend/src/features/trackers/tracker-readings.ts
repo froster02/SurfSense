@@ -1,3 +1,4 @@
+import { isCalendarDay, mondayOf } from "./india-time"
 import type { TrackerSource } from "./tracker-sources"
 
 // What each source's read returns, after checking. The backend pins the wire
@@ -64,8 +65,9 @@ export type ValuesOf = {
 export class MalformedReading extends Error {}
 
 type Fields = Record<string, unknown>
-const DAY = /^\d{4}-\d{2}-\d{2}$/
-const MONTH = /^\d{4}-\d{2}$/
+// An instant names its offset. Date.parse alone would read one without as local.
+const INSTANT =
+  /^(.{10})T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?(Z|[+-]([01]\d|2[0-3]):[0-5]\d)$/
 const SLUG = /^[a-z0-9][a-z0-9-]*$/
 const SLEEP: readonly string[] = ["recorded", "corrected", "pending", "missing"]
 
@@ -76,13 +78,23 @@ function fields(value: unknown): Fields {
   check(typeof value === "object" && value !== null && !Array.isArray(value))
   return value as Fields
 }
-function number(value: unknown): number {
-  check(typeof value === "number" && Number.isFinite(value) && value >= 0)
-  return value
+/** Paise and counts are whole, and exact only up to the largest safe integer. */
+function whole(value: unknown): number {
+  check(Number.isSafeInteger(value) && Number(value) >= 0)
+  return Number(value)
 }
 function text(value: unknown, form?: RegExp): string {
   check(typeof value === "string" && (form?.test(value) ?? value !== ""))
   return value
+}
+function day(value: unknown): string {
+  check(typeof value === "string" && isCalendarDay(value))
+  return value
+}
+function instant(value: unknown): string {
+  const stamp = text(value, INSTANT)
+  day(stamp.slice(0, 10))
+  return stamp
 }
 function flag(value: unknown): boolean {
   check(typeof value === "boolean")
@@ -95,84 +107,111 @@ function list<T>(value: unknown, item: (row: Fields) => T): T[] {
   check(Array.isArray(value))
   return value.map((row) => item(fields(row)))
 }
-function paise(value: unknown, form?: RegExp): Paise {
+function paise(value: unknown, isKey: (key: string) => boolean): Paise {
   return Object.fromEntries(
-    Object.entries(fields(value)).map(([key, amount]) => [
-      text(key, form),
-      number(amount),
-    ])
+    Object.entries(fields(value)).map(([key, amount]) => {
+      check(isKey(key))
+      return [key, whole(amount)]
+    })
   )
+}
+const isMonth = (key: string) => isCalendarDay(key + "-01")
+const isMonday = (key: string) => isCalendarDay(key) && mondayOf(key) === key
+function distinct(keys: string[]) {
+  check(new Set(keys).size === keys.length)
 }
 /** Null and absent both mean unknown. */
 function known<T>(value: unknown, read: (value: unknown) => T): T | null {
   return value === undefined || value === null ? null : read(value)
 }
 
+/** Minutes asleep may be fractional: a source reports what its sensor did. */
+function asleep(value: unknown): number {
+  check(typeof value === "number" && Number.isFinite(value) && value >= 0)
+  return value
+}
 function sleepDay(row: Fields): HealthDay {
-  check(isSleepStatus(row.sleepStatus))
+  const { sleepStatus } = row
+  check(isSleepStatus(sleepStatus))
+  const asleepMinutes = known(row.asleepMinutes, asleep)
+  // Only a night that was measured has a length, and it always has one.
+  const measured = sleepStatus === "recorded" || sleepStatus === "corrected"
+  check(measured === (asleepMinutes !== null))
   return {
-    day: text(row.day, DAY),
-    steps: known(row.steps, number),
-    asleepMinutes: known(row.asleepMinutes, number),
-    sleepStatus: row.sleepStatus,
+    day: day(row.day),
+    steps: known(row.steps, whole),
+    asleepMinutes,
+    sleepStatus,
   }
 }
 
+// Only what the backend itself guarantees is checked between fields.
 const readers: {
   [Id in TrackerSource["id"]]: (values: Fields) => ValuesOf[Id]
 } = {
-  study: (values) => ({
-    completed: known(values.completed, number),
-    total: known(values.total, number),
-    topics: known(values.topics, (topics) =>
-      list(topics, (topic) => ({
-        name: text(topic.name),
-        completed: number(topic.completed),
-        items: list(topic.items, (item) => ({
+  study: (values) => {
+    const completed = known(values.completed, whole)
+    const total = known(values.total, whole)
+    check(completed === null || total === null || completed <= total)
+    const topics = known(values.topics, (topics) =>
+      list(topics, (topic) => {
+        const done = whole(topic.completed)
+        const items = list(topic.items, (item) => ({
           title: text(item.title),
           difficulty: text(item.difficulty),
           mustDo: flag(item.mustDo),
           completed: flag(item.completed),
-        })),
-      }))
-    ),
-  }),
-  leetcode: (values) => ({
-    reviews: known(values.reviews, number),
-    due: known(values.due, number),
-    mastered: known(values.mastered, number),
-    queue: known(values.queue, (queue) =>
+        }))
+        check(done <= items.length)
+        return { name: text(topic.name), completed: done, items }
+      })
+    )
+    return { completed, total, topics }
+  },
+  leetcode: (values) => {
+    const reviews = known(values.reviews, whole)
+    const due = known(values.due, whole)
+    const mastered = known(values.mastered, whole)
+    // A mastered problem is never due, and both are among the reviews.
+    check(reviews === null || (due ?? 0) + (mastered ?? 0) <= reviews)
+    const queue = known(values.queue, (queue) =>
       list(queue, (row) => ({
         slug: text(row.slug, SLUG),
         title: text(row.title),
-        dueDate: text(row.dueDate, DAY),
+        dueDate: day(row.dueDate),
       }))
-    ),
-  }),
-  health: (values) => ({
-    steps: known(values.steps, number),
-    sessions: known(values.sessions, number),
-    minutes: known(values.minutes, number),
-    gym: known(values.gym, (gym) =>
-      list(gym, (row) => ({
-        day: text(row.day, DAY),
-        type: text(row.type),
-        minutes: number(row.minutes),
-      }))
-    ),
-    days: known(values.days, (days) => list(days, sleepDay)),
-    lastImportAt: known(values.lastImportAt, (stamp) => {
-      check(!Number.isNaN(Date.parse(text(stamp))))
-      return text(stamp)
-    }),
-  }),
+    )
+    if (queue) {
+      check(queue.length === due)
+      distinct(queue.map(({ slug }) => slug))
+    }
+    return { reviews, due, mastered, queue }
+  },
+  health: (values) => {
+    const days = known(values.days, (days) => list(days, sleepDay))
+    if (days) distinct(days.map(({ day }) => day))
+    return {
+      steps: known(values.steps, whole),
+      sessions: known(values.sessions, whole),
+      minutes: known(values.minutes, whole),
+      gym: known(values.gym, (gym) =>
+        list(gym, (row) => ({
+          day: day(row.day),
+          type: text(row.type),
+          minutes: whole(row.minutes),
+        }))
+      ),
+      days,
+      lastImportAt: known(values.lastImportAt, instant),
+    }
+  },
   expenses: (values) => ({
-    spent: known(values.spent, number),
-    purchases: known(values.purchases, number),
-    categories: known(values.categories, (rows) => paise(rows)),
-    daily: known(values.daily, (rows) => paise(rows, DAY)),
-    weekly: known(values.weekly, (rows) => paise(rows, DAY)),
-    monthly: known(values.monthly, (rows) => paise(rows, MONTH)),
+    spent: known(values.spent, whole),
+    purchases: known(values.purchases, whole),
+    categories: known(values.categories, (rows) => paise(rows, Boolean)),
+    daily: known(values.daily, (rows) => paise(rows, isCalendarDay)),
+    weekly: known(values.weekly, (rows) => paise(rows, isMonday)),
+    monthly: known(values.monthly, (rows) => paise(rows, isMonth)),
   }),
 }
 
@@ -203,11 +242,12 @@ export function readReply<Id extends TrackerSource["id"]>(
   const reply = fields(body)
   switch (reply.status) {
     case "live": {
-      const updated = text(reply.updated)
-      check(!Number.isNaN(Date.parse(updated)))
       return {
         status: "live",
-        reading: { values: readValues(id, reply.values), updated },
+        reading: {
+          values: readValues(id, reply.values),
+          updated: instant(reply.updated),
+        },
       }
     }
     case "pending": {

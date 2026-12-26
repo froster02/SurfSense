@@ -9,6 +9,13 @@ const INDIA_OFFSET_MS = 19_800_000
 const utc = (day: string) => Date.parse(day + "T00:00:00Z")
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 
+/** Whether a "YYYY-MM-DD" names a day that exists: not 2026-02-31, nor a month 13. */
+export function isCalendarDay(day: string): boolean {
+  const ms = utc(day)
+  // An engine may roll a day that does not exist over into the next month.
+  return !Number.isNaN(ms) && iso(ms) === day
+}
+
 /** The India calendar day of an instant. */
 export function indiaDay(instant: string | number): string {
   const ms = typeof instant === "number" ? instant : Date.parse(instant)

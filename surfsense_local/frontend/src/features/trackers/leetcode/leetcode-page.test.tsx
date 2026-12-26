@@ -91,7 +91,7 @@ it("shows mastery only over a known total", async () => {
   await open()
   expect(screen.getByText("30% of tracked problems mastered")).toBeTruthy()
   cleanup()
-  await open({ reviews: 0, mastered: 0 })
+  await open({ reviews: 0, due: 0, mastered: 0, queue: [] })
   expect(screen.queryByRole("progressbar")).toBeNull()
   expect(document.body.textContent).not.toMatch(/NaN|Infinity/)
 })
