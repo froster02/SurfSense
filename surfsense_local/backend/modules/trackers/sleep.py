@@ -20,7 +20,7 @@ def _corrected(sleep, correction):
     end = ceil((wake + MARGIN) / SLOT) * SLOT
     start = _minutes(correction["bedMin"])
     stop = _minutes(correction["wakeMin"])
-    if not first <= start < stop <= end:
+    if start >= stop:
         raise ValueError
     stages = sleep["stages"]
     previous = bed
@@ -35,10 +35,12 @@ def _corrected(sleep, correction):
         ):
             raise ValueError
         previous = b
+    # A later import can move the night away from a saved correction.
+    slots = [slot for slot in range(first, end, SLOT) if start <= slot < stop]
+    if not slots:
+        return None
     minutes = 0
-    for slot in range(first, end, SLOT):
-        if not start <= slot < stop:
-            continue
+    for slot in slots:
         mid = slot + SLOT / 2
         if bed <= mid < wake and stages:
             label = next((kind for a, b, kind in stages if a <= mid < b), "unknown")
@@ -55,7 +57,8 @@ def _night(nights, correction):
     if sleep.get("processed") is False:
         return None, "pending"
     if correction is not None:
-        return _corrected(sleep, correction), "corrected"
+        minutes = _corrected(sleep, correction)
+        return minutes, "missing" if minutes is None else "corrected"
     minutes = sleep["asleep"]
     if minutes is None:
         return None, "missing"

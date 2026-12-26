@@ -15,7 +15,7 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Health and sleep details | Backend in review. UI and live comparison pending |
 | A tab for every tracker | PR #5, approved by the owner; running on the owner's Mac |
 | Guide for other LLMs and this log | PR #6, approved by the owner |
-| Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | PR #7, draft, waits for Codex review |
+| Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | Merged in PR #7 |
 | Action-first Overview, detail pages for Study, LeetCode, Health and Expenses | Not started; follow-up PRs |
 
 **Waits for the owner:** compare the panel's totals with the source apps, and log one real gym session.
@@ -133,3 +133,7 @@ Desktop dashboard and tracker tests passed 89 cases with two Docker-only cases e
 
 - Show seven dates of steps and sleep with source freshness while keeping gym totals on the Monday week. The default summary stays unchanged.
 - 13 isolated tracker tests passed with synthetic data. Ruff passed. No live data, UI checks or full backend suite.
+- Independent review of PR #11 after merging main with PR #7. The conflict is resolved by moving the workout list into _health_summary, so the summary and the detail read both return values.gym for the Monday week.
+- Fixed: one saved correction outside the recorded night made the whole Health detail unavailable (MEDIUM). A later import can shorten a night after it was corrected. The correction is now cut to the night, and only a night it misses entirely shows as missing.
+- The sleep history was compared with Sentry Health's own functions at e6013ce on 4,000 invented data sets, 28,000 days. Steps are equal on every day. Sleep differs on 119 days, all corrections that miss the night: Sentry Health shows zero and this shows unknown on purpose.
+- 18 tracker tests passed in the project's own environment, with Ruff. The two correction tests failed before the fix. The comparison was a one-time check and is not in the repository. Live data, UI and the full backend suite were not run.

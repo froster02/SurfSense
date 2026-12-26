@@ -32,7 +32,7 @@ A tracker with no API to poll gets a button on the Overview page that opens it i
 
 ## Health and sleep details
 
-GET /trackers/health?include_details=true adds values.lastImportAt and values.days, oldest first through today in India. Each day contains day, steps, asleepMinutes and sleepStatus (recorded, corrected, pending or missing). Use the source wake date. Ignore naps, prefer the marked main night and break ties by duration. Use source minutes unless saved corrections require five-minute slots. The wearable import time can differ from the request time. Unsynced phone edits are unavailable. The default request is unchanged. This is a private, read-only endpoint. No data goes to chat.
+GET /trackers/health?include_details=true adds values.lastImportAt and values.days, oldest first through today in India. Each day contains day, steps, asleepMinutes and sleepStatus (recorded, corrected, pending or missing). Use the source wake date. Ignore naps, prefer the marked main night and break ties by duration. Use source minutes unless saved corrections require five-minute slots. A correction is cut to the recorded night plus 90 minutes on each side, as in Sentry Health. One that no longer overlaps the night gives missing, where Sentry Health shows zero. lastImportAt is when Sentry Health last imported from Google. It is neither the request time nor the time of the latest measurement. Unsynced phone edits are unavailable. The default request is unchanged. This is a private, read-only endpoint. No data goes to chat.
 
 ## Boundaries
 
@@ -42,7 +42,7 @@ The local API exposes GET /trackers/{source} for a summary, POST to connect and 
 
 Full personal account verification, historical reconciliation and mobile device testing are pending. Source applications still handle study edits, LeetCode submissions and transaction entry. No general background daemon or shared-login migration is included.
 - Overview is still the four summary cards, not the action-first priority list.
-- Study, LeetCode, Health and Expenses pages show summaries only. Topic progress, the review queue, sleep history and category breakdowns need adapter work.
+- Study, LeetCode, Health and Expenses pages show summaries only. They do not request include_details yet.
 - Gym lists this week only, because the health read starts on Monday. Older workouts need a wider read.
 - The selected page is not kept across a reload; the app opens on the chat.
 - The dashboard shell has a minimum width of 1168 px, so a phone-width browser in Docker mode cannot fit it. Light and dark modes are not browser-verified.
