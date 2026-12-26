@@ -259,9 +259,16 @@ export function useTrackerSource<S extends Id>(
   }, [run, revision, shown, viewing, writes])
   useEffect(() => {
     if (!shown || status === "pending" || NEEDS_OWNER.includes(status)) return
-    const timer = window.setInterval(() => void run("GET"), FRESH_MS)
-    return () => clearInterval(timer)
-  }, [shown, status, run])
+    // A page switch can reuse a reading, but cannot give it another minute.
+    // The initial read and any overdue read are scheduled by the effect above.
+    if (checkedAt === null) return
+    const remaining = checkedAt + FRESH_MS - Date.now()
+    const timer = window.setTimeout(
+      () => void run("GET"),
+      Math.max(0, remaining)
+    )
+    return () => clearTimeout(timer)
+  }, [shown, status, run, checkedAt])
   useEffect(() => {
     if (shown || !reading || checkedAt === null) return
     // Nobody asks for it now, so after the minute neither a page nor the

@@ -306,3 +306,23 @@ it("moves between tracker pages without asking twice, however fast", async () =>
   await pause()
   expect(reads(fetch)).toHaveLength(4)
 })
+
+it("polls a reused reading at its original deadline after switching pages", async () => {
+  vi.useFakeTimers()
+  const server = outside()
+  const shown = render(page("expenses"))
+  const requests = () =>
+    reads(server.fetch).filter((url) => sourceOf(url) === "expenses")
+  await act(() => vi.advanceTimersByTimeAsync(10))
+  expect(text()).toMatch(/10,544/)
+  shown.rerender(page("study"))
+  server.disconnect("expenses")
+  await act(() => vi.advanceTimersByTimeAsync(50_000))
+  shown.rerender(page("expenses"))
+  await act(() => vi.advanceTimersByTimeAsync(9_900))
+  expect(requests()).toHaveLength(1)
+  await act(() => vi.advanceTimersByTimeAsync(100))
+  expect(requests()).toHaveLength(2)
+  expect(text()).not.toMatch(/10,544/)
+  expect(screen.getByRole("heading", { name: "Not connected" })).toBeTruthy()
+})

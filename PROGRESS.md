@@ -16,11 +16,17 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Detail endpoints for Study, LeetCode, Expenses and Health | Merged in PRs #8 to #11. Live comparison pending |
 | Guide for other LLMs and this log | PR #6, approved by the owner |
 | Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | Merged in PR #7 |
-| Action-first Overview and native Study, LeetCode, Health, Gym and Expenses pages | Draft PR #12. The four findings of the first review are fixed; waiting for the second review |
+| Action-first Overview and native Study, LeetCode, Health, Gym and Expenses pages | Draft PR #12. Both second-review fixes are ready for verification |
 
 **Waits for the owner:** compare the panel's totals with the source apps, and log one real gym session.
 
 **Not tested yet:** the full Python suite, the packaged Electron app, a running container, real mobile devices, and the new pages with real accounts.
+
+## 2026-12-26 · Second review fixes (PR #12)
+
+- Gym confirmation now needs a named Health reading. The server requires that same connection under the Health lock before any upstream request. Omitted and null IDs previously reached a replacement account. Empty IDs previously returned an application error. All three now fail validation with HTTP 422. A mismatched ID still returns invalid. Older clients need an update before logging workouts.
+- Returning to Expenses 50 seconds after a read previously restarted the poll timer. It now schedules the remaining 10 seconds. The browser probe saw the external disconnect by 75 seconds instead of holding the old value until the later poll.
+- New route, form and timer regressions failed on d12a6dc and passed after the fixes. Tracker tests passed in the backend (48), desktop (239) and Docker frontend project (239). TypeScript, targeted ESLint and Ruff passed. The local synthetic harness now checks rejection of an unnamed workout and supplies a named connection for the success case. No live writes or deployments.
 
 ## 2026-12-26 · First review fixes (PR #12)
 
