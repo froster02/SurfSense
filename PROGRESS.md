@@ -17,14 +17,14 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Guide for other LLMs and this log | PR #6, approved by the owner |
 | Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | Merged in PR #7 |
 | Action-first Overview and native Study, LeetCode, Health, Gym and Expenses pages | Merged in PR #12 at `727292e`. Read-only live validation passed on its final head |
-| Personal intelligence, increment A: permission and local facts, off by default | Draft PR for `feature/frostos-intelligence-foundation`, waits for independent review |
+| Personal intelligence, increment A: permission and local facts, off by default | Draft PR #13, waits for independent review |
 | Today briefing, routine editor and planner, calendar, optional AI | Not started. Each is its own approved piece of work |
 
-**Waits for the owner:** log one real gym session, and review the draft PR for personal intelligence.
+**Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
 
-## 2026-12-26 · Personal intelligence, increment A: permission and local facts
+## 2026-12-26 · Personal intelligence, increment A: permission and local facts (PR #13)
 
 The first step towards a Today briefing: a private way to work out facts from the four trackers, and nothing that uses them yet. Off by default. Behaviour is in `docs/architecture/personal-intelligence.md` and the reasons are in [ADR 0096](docs/adr/0096-tracker-facts-are-worked-out-locally-under-a-permission-per-account.md).
 
