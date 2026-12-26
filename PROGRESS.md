@@ -12,6 +12,7 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 |---|---|
 | Trackers panel with four live sources and links to the rest | Merged in PRs #2 to #4 |
 | Gym logging from the panel | Switched on; waits for the first real session as its live test |
+| Health and sleep details | Backend in review. UI and live comparison pending |
 | A tab for every tracker | PR #5, approved by the owner; running on the owner's Mac |
 | Guide for other LLMs and this log | PR #6, approved by the owner |
 
@@ -65,3 +66,8 @@ Desktop dashboard and tracker tests passed 89 cases with two Docker-only cases e
 - Every tracker has its own tab in the panel, after All. Live cards can carry a button to their own app, set by an optional source in trackers/links.json.
 - Framing the apps was tried in the owner's Chrome: claude.ai, LeetcodeAgain and Sentry Health refuse it. Study and Expense Filer load, but Expense Filer shows its sign-in page, because a framed app does not share the sign-in of its own window.
 - Ten tracker API tests, 96 desktop frontend tests and ten Docker-mode panel tests pass, with type check, lint and 2,264 keys in ten languages. The full suites were not run.
+
+## 2026-12-26 · Health and sleep details
+
+- Show seven dates of steps and sleep with source freshness while keeping gym totals on the Monday week. The default summary stays unchanged.
+- 13 isolated tracker tests passed with synthetic data. Ruff passed. No live data, UI checks or full backend suite.
