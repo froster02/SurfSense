@@ -9,6 +9,9 @@ export type Verdict = 200 | 401 | 403
 // callbacks, guarded by their own state and PKCE, where a browser can return on
 // another name than its cookie's, as 127.0.0.1 after localhost (ADR 0074).
 const PRIVATE = /^\/api\//
+// A tracker's GitHub sign-in returns from Supabase, a cross-site redirect that
+// never carries the Strict cookie. Its pending PKCE verifier guards it.
+const TRACKER_CALLBACK = "/api/trackers/oauth/finish"
 const INTERNAL = /^\/api\/internal(\/|$)/
 
 // Caddy routes /api/* on the decoded path, case-blind, with slashes merged and
@@ -25,7 +28,7 @@ function routedPath(uri: string): string | null {
 
 export function isPublicPath(uri: string): boolean {
   const path = routedPath(uri)
-  return path !== null && (path === "/api/health" || !PRIVATE.test(path))
+  return path !== null && (path === "/api/health" || path === TRACKER_CALLBACK || !PRIVATE.test(path))
 }
 
 export function allowedHost(host: string | undefined, allowedHosts: string[]): boolean {

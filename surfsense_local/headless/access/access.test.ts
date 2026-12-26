@@ -157,9 +157,12 @@ test("a sign-in's callback passes without a session, on any name the host is", a
   assert.equal(await verify("/callback?code=c&state=s", { host: "127.0.0.1:4929" }), 200)
   assert.equal(await verify("/plugins/oauth/callback?code=c&state=s", { host: "127.0.0.1:4929" }), 200)
   assert.equal(await verify("/plugins/oauth/callback?code=c&state=s", { host: "surfsense.lan", client: "192.168.1.30" }), 200)
+  assert.equal(await verify("/api/trackers/oauth/finish?code=c", { host: "127.0.0.1:4929" }), 200)
   // Only the callbacks themselves: a path beneath or beside one is still the data's.
   assert.equal(await verify("/callbacks", { host: "127.0.0.1:4929" }), 200)
   assert.equal(await verify("/api/callback"), 401)
+  assert.equal(await verify("/api/trackers/study"), 401)
+  assert.equal(await verify("/api/trackers/oauth/finish/study"), 401)
 })
 
 test("signing in with the password opens every route; a wrong one does not", async (t) => {
