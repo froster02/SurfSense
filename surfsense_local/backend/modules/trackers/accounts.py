@@ -48,13 +48,13 @@ def connected(tracker: Tracker) -> dict | None:
     return account
 
 
-def connection_of(tracker: Tracker) -> str | None:
-    """Which connection a tracker has now, without waiting for a read under way."""
+def account_now(tracker: Tracker) -> dict | None:
+    """The named account as stored, without waiting for a read under way."""
     try:
-        name = load(tracker).get("connection")
-        if name is None:
-            with locks[tracker]:
-                name = (connected(tracker) or {}).get("connection")
+        account = load(tracker)
+        if "connection" in account:
+            return account
+        with locks[tracker]:
+            return connected(tracker)
     except (FileNotFoundError, UnreadableSecretError):
         return None
-    return name

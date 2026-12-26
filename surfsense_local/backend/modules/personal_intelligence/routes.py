@@ -2,6 +2,7 @@ from typing import Annotated, Literal, get_args
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.orm import Session
 
 from api.dependencies import SessionDep
 from modules.personal_intelligence.current_facts import current_facts
@@ -12,8 +13,8 @@ from modules.personal_intelligence.policy import (
     turn,
     withdraw,
 )
-from modules.trackers.accounts import connection_of
-from modules.trackers.reading import Network
+from modules.trackers.accounts import account_now
+from modules.trackers.reading import Network, reachable
 from modules.trackers.routes import private
 from modules.trackers.sync import Tracker
 
@@ -29,6 +30,8 @@ class SourceSetting(BaseModel):
     # Null while no account is connected.
     connection: str | None
     allowed: bool
+    # Whether its host may be contacted, which is a permission of its own.
+    network: bool
 
 
 class SettingsRead(BaseModel):
@@ -57,13 +60,15 @@ class Withdraw(BaseModel):
     allowed: Literal[False]
 
 
-def _read(policy: Policy) -> SettingsRead:
+def _read(policy: Policy, session: Session) -> SettingsRead:
     sources = {}
     for source in get_args(Tracker):
-        connection = connection_of(source)
+        account = account_now(source)
+        connection = account and account["connection"]
         sources[source] = SourceSetting(
             connection=connection,
-            allowed=connection is not None and policy.sources.get(source) == connection,
+            allowed=account is not None and policy.sources.get(source) == connection,
+            network=account is not None and reachable(source, account, session),
         )
     return SettingsRead(
         enabled=policy.enabled, revision=policy.revision, sources=sources
@@ -71,27 +76,29 @@ def _read(policy: Policy) -> SettingsRead:
 
 
 @router.get("/settings")
-def read_settings() -> SettingsRead:
-    return _read(Policy.load())
+def read_settings(session: SessionDep) -> SettingsRead:
+    return _read(Policy.load(), session)
 
 
 @router.put("/settings")
-def switch(body: Switch) -> SettingsRead:
-    return _read(turn(body.enabled))
+def switch(body: Switch, session: SessionDep) -> SettingsRead:
+    return _read(turn(body.enabled), session)
 
 
 @router.put("/settings/{source}")
 def set_source(
     source: Tracker,
     body: Annotated[Allow | Withdraw, Field(discriminator="allowed")],
+    session: SessionDep,
 ) -> SettingsRead:
     if isinstance(body, Withdraw):
-        return _read(withdraw(source))
-    if connection_of(source) != body.connection:
+        return _read(withdraw(source), session)
+    account = account_now(source)
+    if account is None or account["connection"] != body.connection:
         raise HTTPException(
             status.HTTP_409_CONFLICT, "This tracker is connected to another account."
         )
-    return _read(allow(source, body.connection))
+    return _read(allow(source, body.connection), session)
 
 
 @router.get("/facts/{source}")

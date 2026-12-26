@@ -168,7 +168,8 @@ def test_an_unreadable_account_is_no_reason_to_hide_the_switches(install):
     """The keychain was reset, say: nothing is allowed, and settings still open."""
     accounts.path("health").write_bytes(b"from another install")
     settings = install.settings()
-    assert settings["sources"]["health"] == {"connection": None, "allowed": False}
+    assert settings["sources"]["health"]["connection"] is None
+    assert settings["sources"]["health"]["allowed"] is False
     assert settings["sources"]["study"]["connection"]
 
 

@@ -10,7 +10,7 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from modules.egress import service
-from modules.trackers.accounts import connected, load, locks, save
+from modules.trackers.accounts import account_now, connected, locks, save
 from modules.trackers.signin import exchange
 from modules.trackers.sync import IST, Tracker, origin, read
 
@@ -90,13 +90,22 @@ def read_tracker(
         return fetch(tracker, account, session, client, include_details=include_details)
 
 
+def reachable(tracker: Tracker, account: dict, session: Session) -> bool:
+    """Whether the owner allows its host, without counting as a call to it."""
+    destination = service.host_destination(origin(tracker, account))
+    try:
+        service.require(session, destination, calling=False)
+    except service.EgressDeniedError:
+        return False
+    return True
+
+
 def still_connected(tracker: Tracker, session: Session) -> str | None:
     """The connection in place after a read, refused if its host was switched off."""
-    try:
-        account = load(tracker)
-    except FileNotFoundError:
+    account = account_now(tracker)
+    if account is None:
         return None
     session.expire_all()  # The grant is still in this session as the read saw it.
     destination = service.host_destination(origin(tracker, account))
     service.require(session, destination, calling=False)
-    return account.get("connection")
+    return account["connection"]

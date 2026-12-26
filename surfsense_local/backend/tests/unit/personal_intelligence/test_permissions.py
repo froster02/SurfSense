@@ -105,6 +105,7 @@ def test_a_tracker_that_is_not_connected_cannot_be_allowed(install):
     assert install.settings()["sources"]["leetcode"] == {
         "connection": None,
         "allowed": False,
+        "network": False,
     }
     assert install.allow("leetcode", connection="anything").status_code == 409
 
@@ -157,6 +158,23 @@ def test_no_permission_reaches_further_than_local_facts(purpose):
 def test_network_access_alone_allows_no_facts(install):
     """All four hosts are allowed here from the start."""
     assert install.facts("health").json()["facts"] == []
+    assert install.asked == []
+
+
+def test_settings_say_which_trackers_may_be_reached(install):
+    """Another window can switch a shared host off; no source is asked to find out."""
+    install.network("study", False)
+    reached = {
+        name: source["network"]
+        for name, source in install.settings()["sources"].items()
+    }
+    # Three of the invented accounts are in one project, so on one host.
+    assert reached == {
+        "study": False,
+        "leetcode": True,
+        "health": False,
+        "expenses": False,
+    }
     assert install.asked == []
 
 
