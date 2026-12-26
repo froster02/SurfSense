@@ -1,0 +1,29 @@
+# Trackers
+
+The sidebar opens a single private panel. Tracking works without a model. The four sources retain their own business data. This integration polls their APIs. It does not import private documents into SurfSense search or chat.
+
+## Connect
+
+Use your own build. The original project's published images lack the Trackers panel. Keep SurfSense sign-in enabled and use a private single-owner instance. Everyone with access to that instance can see the summaries and submit gym sessions. On a remote device use a trusted HTTPS origin.
+
+1. Open Trackers and select Connect for one card at a time. Approve only the expected tracker host in the SurfSense network dialog.
+2. For Study Sprint, Sentry Health and Expense Filer, enter the corresponding Supabase project reference (the 20 characters preceding .supabase.co) and its publishable or legacy anon key. Never enter a service role or secret key. Each project needs its existing GitHub login provider, user access and owner-only row policies.
+3. Add the exact redirect displayed on that card to the project's permitted Auth redirect URLs. Avoid wildcards. Open the GitHub sign-in link in the same browser as SurfSense, or copy it into a browser where this private instance is signed in. The code verifier expires after ten minutes. Starting another connection replaces the pending one. Desktop ports can change after restarting. For Docker, use 127.0.0.1 on the host or a trusted HTTPS origin. After returning, refresh the card.
+4. For LeetcodeAgain, supply a dedicated owner API key accepted by its reviews API. The source currently issues a 30-day key through its authenticated extension session route. The panel does not generate keys or reuse browser session cookies. Obtain a dedicated key through the owner-controlled app. If unavailable, leave this card disconnected. Reconnect on expiry.
+5. Disconnect removes the local encrypted credential. Revoke the session in its issuing service too if needed. Disabling the host under Settings / Network blocks subsequent sync. Credentials use the existing SurfSense installation secret and are stored in the data directory under trackers. Back up and protect the data directory and installation secret separately.
+
+## Scope and accuracy
+
+- Study reads user_progress for the dossier page only. Browser-only changes are invisible until the study app signs in and syncs.
+- LeetcodeAgain reads /api/reviews. Counts reflect the stored review queue and mastery flags. Overdue work is included. Raw notes and solutions do not reach the panel.
+- Health reads health_load from Monday onward. Steps reflect the latest source import, which can lag behind a device. Manual workouts come from the check-in gym array. Logging uses the separately reviewed health_append_gym function. Install it only after owner approval and backup. Review the day, type and minutes before confirming. A retry of the same draft reuses its ID. If uncertain, refresh and check the result before starting a different draft. Older health clients can overwrite whole check-ins. Refresh before editing on another device.
+- Expense Filer reads owner-visible monthly rows, hand entries, marks, rules and preferences. The server computes current-month account spending in paise, offsets cash entries against withdrawals within 31 days and excludes transfers, card settlements, investments and partner-paid purchases. A refund credit is not a negative debit. Compare with unfiltered source receipts before relying on totals. The adapter is a port of the source rules and does not calculate income, balances or shared debt.
+- Times are India local. Updated means the time of a successful request, not the last wearable import. No value means unavailable. Each open, visible panel checks once a minute and on tab return. Failed reads clear totals. Reopening retries all four.
+
+## Boundaries
+
+The local API exposes GET /trackers/{source} for a summary, POST to connect and DELETE to forget. Sources are study, leetcode, health and expenses. The browser callback is /trackers/oauth/finish. POST /trackers/health/gym requires an explicit confirmation flag, today's date and a retry ID. Docker prefixes the routes with /api. All upstream targets are fixed or constrained to Supabase project hosts. The backend checks network consent, rejects third-party redirects and keeps source payloads out of response errors. Tests use invented records.
+
+## Known gaps
+
+Full personal account verification, historical reconciliation and mobile device testing are pending. Source applications still handle study edits, LeetCode submissions and transaction entry. No general background daemon or shared-login migration is included.

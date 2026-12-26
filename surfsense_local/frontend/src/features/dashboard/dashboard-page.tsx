@@ -3,6 +3,7 @@ import { AgentApprovalsProvider } from "@/features/agent/agent-approvals"
 import { IN_CONTAINER } from "@/app/in-container"
 import {
   CircleAlertIcon,
+  ChartHistogramIcon,
   LayoutGridIcon,
   PlusIcon,
   PlugIcon,
@@ -31,6 +32,7 @@ import { canSkipThinking } from "@/features/chat/thinking-preference"
 import { ThreadPanel } from "@/features/chat/thread-panel"
 import { useChatRuntime } from "@/features/chat/use-chat-runtime"
 import { useHelpMenuReport } from "@/features/feedback/help-menu-report"
+import { TrackersDialog } from "@/features/trackers/trackers-dialog"
 import { JobsDialog } from "@/features/jobs/jobs-dialog"
 import type { ImportAccepted } from "@/features/migration/api"
 import { ImportBundleButton } from "@/features/migration/import-bundle"
@@ -335,6 +337,7 @@ function WorkspaceDashboard({
     () => <SidebarFooter onOpenLicense={onOpenLicense} />,
     [onOpenLicense]
   )
+  const [trackersOpen, setTrackersOpen] = useState(false)
   const [jobsOpen, setJobsOpen] = useState(false)
   const openJobs = useCallback(() => setJobsOpen(true), [])
   // Stable, for the memoized Jobs dialog: the page above makes both anew on
@@ -345,6 +348,15 @@ function WorkspaceDashboard({
   const openLicense = useStableCallback(() => onOpenLicense())
   const sidebarActions = useMemo<SidebarNavAction[]>(
     () => [
+      {
+        key: "trackers",
+        label: intl.formatMessage({
+          id: "trackers_dialog_title",
+          defaultMessage: "Trackers",
+        }),
+        icon: ChartHistogramIcon,
+        onClick: () => setTrackersOpen(true),
+      },
       {
         key: "plugins",
         label: intl.formatMessage({
@@ -694,6 +706,7 @@ function WorkspaceDashboard({
           </RightPanelRail>
         </DashboardColumns>
         {/* Inside the opener, so a run's Open in Studio shows its copy here. */}
+        <TrackersDialog open={trackersOpen} onOpenChange={setTrackersOpen} />
         <JobsDialog
           open={jobsOpen}
           onOpenChange={setJobsOpen}

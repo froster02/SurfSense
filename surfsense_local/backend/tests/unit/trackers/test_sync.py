@@ -10,6 +10,7 @@ TODAY = date(2026, 12, 26)
 
 def source(data, tracker):
     """Run the adapter against an invented upstream response."""
+
     def serve(request):
         assert request.url.scheme == "https"
         assert (
@@ -83,6 +84,7 @@ def test_manual_workouts_missing_steps_and_monday_cutoff():
 
 def test_spend_with_cash_matching_override_and_exclusions():
     """Offset cash withdrawals only once and respect filing overrides."""
+
     def debit(i, cat, amount):
         return {
             "id": i,
