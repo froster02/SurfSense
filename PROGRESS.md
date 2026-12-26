@@ -27,3 +27,9 @@ Desktop dashboard and tracker tests passed 89 cases with two Docker-only cases e
 - Study, Health and Expense Filer cards load live on the owner's Mac. LeetcodeAgain waits for its key.
 - Added a links row for trackers without an API, read from trackers/links.json in the data directory. Ten tracker API tests, 92 desktop frontend tests and six Docker-mode panel tests pass, with type check, lint and 2,262 keys in ten languages.
 - Totals still need the owner's comparison with the source apps.
+
+### Tracker tabs
+
+- Every tracker has its own tab in the panel, after All. Live cards can carry a button to their own app, set by an optional source in trackers/links.json.
+- Framing the apps was tried in the owner's Chrome: claude.ai, LeetcodeAgain and Sentry Health refuse it. Study and Expense Filer load, but Expense Filer shows its sign-in page, because a framed app does not share the sign-in of its own window.
+- Ten tracker API tests, 96 desktop frontend tests and ten Docker-mode panel tests pass, with type check, lint and 2,264 keys in ten languages. The full suites were not run.

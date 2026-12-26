@@ -15,11 +15,13 @@ import {
   ClockIcon,
   RefreshCwIcon,
 } from "@/components/ui/icons"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { intl } from "@/i18n/intl"
 import { requestJson } from "@/lib/api"
 import { openConfirmedLink } from "@/features/external-links/open-confirmed-link"
 import { GymForm } from "./gym-form"
-import { TrackerLinks } from "./tracker-links"
+import { OpenTrackerButton, TrackerLinks } from "./tracker-links"
+import { useTrackerLinks } from "./use-tracker-links"
 
 const sources = [
   { id: "study", title: "Study Sprint", icon: NotebookTextIcon },
@@ -123,9 +125,13 @@ function measures(id: Source["id"]) {
 function TrackerCard({
   source,
   revision,
+  hidden,
+  appUrl,
 }: {
   source: Source
   revision: number
+  hidden: boolean
+  appUrl?: string
 }) {
   const { id, title, icon: Icon } = source
   const [result, set] = useState<Result>({ status: "loading" })
@@ -225,7 +231,8 @@ function TrackerCard({
   return (
     <section
       aria-label={title}
-      className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground"
+      hidden={hidden}
+      className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground [&[hidden]]:hidden"
     >
       <div className="flex items-center gap-2">
         <Icon className="size-4 text-muted-foreground" />
@@ -381,6 +388,7 @@ function TrackerCard({
       {result.status === "live" && id === "health" && (
         <GymForm refresh={() => void run()} />
       )}
+      {appUrl && <OpenTrackerButton title={title} url={appUrl} />}
       {!editing &&
         result.status !== "disconnected" &&
         result.status !== "loading" && (
@@ -409,9 +417,23 @@ export function TrackersDialog({
   onOpenChange: (open: boolean) => void
 }) {
   const [revision, refresh] = useState(0)
+  const [picked, pick] = useState("all")
+  const links = useTrackerLinks(open)
+  const others = links.filter((link) => !link.source)
+  const all = intl.formatMessage({
+    id: "trackers_tabs_all_label",
+    defaultMessage: "All",
+  })
+  const tabs = [
+    { id: "all", title: all },
+    ...sources,
+    ...others.map((link) => ({ id: link.url, title: link.title })),
+  ]
+  // A link can leave the owner's file while its tab is picked.
+  const active = tabs.find((tab) => tab.id === picked) ?? tabs[0]
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] gap-5 overflow-y-auto p-5 sm:max-w-3xl sm:p-6">
+      <DialogContent className="top-[5dvh] max-h-[90dvh] translate-y-0 gap-5 overflow-y-auto p-5 sm:max-w-3xl sm:p-6">
         <DialogHeader className="pr-6">
           <DialogTitle className="text-xl">
             {intl.formatMessage({
@@ -427,17 +449,41 @@ export function TrackersDialog({
             })}
           </DialogDescription>
         </DialogHeader>
-        <div className="grid items-stretch gap-3 sm:grid-cols-2">
-          {open &&
-            sources.map((source) => (
-              <TrackerCard
-                source={source}
-                revision={revision}
-                key={source.id}
-              />
+        <Tabs value={active.id} onValueChange={(id) => pick(String(id))}>
+          <TabsList variant="pill" className="flex-wrap justify-start">
+            {tabs.map((tab) => (
+              <TabsTrigger key={tab.id} value={tab.id}>
+                {tab.title}
+              </TabsTrigger>
             ))}
+          </TabsList>
+        </Tabs>
+        {/* One panel: cards hide instead of unmounting, so drafts and values survive a switch. */}
+        <div role="tabpanel" aria-label={active.title} className="grid gap-5">
+          <div
+            className={
+              active.id === "all"
+                ? "grid items-stretch gap-3 sm:grid-cols-2"
+                : "grid"
+            }
+          >
+            {open &&
+              sources.map((source) => (
+                <TrackerCard
+                  source={source}
+                  revision={revision}
+                  hidden={active.id !== "all" && active.id !== source.id}
+                  appUrl={links.find((link) => link.source === source.id)?.url}
+                  key={source.id}
+                />
+              ))}
+          </div>
+          <TrackerLinks
+            links={others.filter(
+              (link) => active.id === "all" || active.id === link.url
+            )}
+          />
         </div>
-        {open && <TrackerLinks />}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground">
             {intl.formatMessage({

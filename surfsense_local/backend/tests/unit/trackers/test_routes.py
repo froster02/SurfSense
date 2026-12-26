@@ -195,5 +195,8 @@ def test_links_come_from_the_private_file_and_only_https(app, tmp_path):
     response = client.get("/trackers/links")
     assert response.json() == {"links": [good]}
     assert response.headers["cache-control"] == "private, no-store"
+    app_link = {**good, "source": "study"}
+    file.write_text(json.dumps([app_link, {**good, "source": "elsewhere"}]))
+    assert client.get("/trackers/links").json() == {"links": [app_link, good]}
     file.write_text("{broken")
     assert client.get("/trackers/links").json() == {"links": []}

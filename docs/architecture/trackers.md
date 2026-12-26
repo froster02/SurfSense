@@ -12,9 +12,13 @@ Use your own build. The original project's published images lack the Trackers pa
 4. For LeetcodeAgain, supply a dedicated owner API key accepted by its reviews API. The source currently issues a 30-day key through its authenticated extension session route. The panel does not generate keys or reuse browser session cookies. Obtain a dedicated key through the owner-controlled app. If unavailable, leave this card disconnected. Reconnect on expiry.
 5. Disconnect removes the local encrypted credential. Revoke the session in its issuing service too if needed. Disabling the host under Settings / Network blocks subsequent sync. Credentials use the existing SurfSense installation secret and are stored in the data directory under trackers. Back up and protect the data directory and installation secret separately.
 
+## Tabs
+
+Every tracker has a tab, after an All tab that shows them together. Switching only hides cards, so it reads nothing again and keeps an unsaved gym draft. The apps themselves are not framed: claude.ai, LeetcodeAgain and Sentry Health refuse framing, and the browser keeps a framed app's sign-in and storage apart from its own window, so progress ticked there would not match.
+
 ## Links
 
-A tracker with no API to poll appears as a button that opens it in its own app. The list is `trackers/links.json` in the data directory: an array of `{"title", "url"}`, https only, twelve at most. It is personal, so it stays out of git. Edit the file and reopen the panel. No values are read from these pages.
+A tracker with no API to poll gets a tab with a button that opens it in its own app. The list is `trackers/links.json` in the data directory: an array of `{"title", "url"}`, https only, twelve at most. An optional `"source"` of study, leetcode, health or expenses puts the link on that live card instead of giving it a tab. It is personal, so it stays out of git. Edit the file and reopen the panel. No values are read from these pages.
 
 ## Scope and accuracy
 

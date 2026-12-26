@@ -1,24 +1,29 @@
-import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { ExternalLinkIcon } from "@/components/ui/icons"
 import { openConfirmedLink } from "@/features/external-links/open-confirmed-link"
 import { intl } from "@/i18n/intl"
-import { requestJson } from "@/lib/api"
+import type { TrackerLink } from "./use-tracker-links"
 
-type Link = { title: string; url: string }
+export function OpenTrackerButton({
+  title,
+  url,
+}: {
+  title: string
+  url: string
+}) {
+  return (
+    <Button variant="outline" size="sm" onClick={() => openConfirmedLink(url)}>
+      {intl.formatMessage(
+        { id: "trackers_links_open_button", defaultMessage: "Open {title}" },
+        { title }
+      )}
+      <ExternalLinkIcon data-icon="inline-end" />
+    </Button>
+  )
+}
 
 /** Trackers that offer no data to read, opened in their own app. */
-export function TrackerLinks() {
-  const [links, setLinks] = useState<Link[]>([])
-  useEffect(() => {
-    const controller = new AbortController()
-    requestJson<{ links?: Link[] }>("/trackers/links", {
-      cache: "no-store",
-      signal: controller.signal,
-    })
-      .then((body) => setLinks(body.links ?? []))
-      .catch(() => {})
-    return () => controller.abort()
-  }, [])
+export function TrackerLinks({ links }: { links: TrackerLink[] }) {
   if (links.length === 0) return null
   const title = intl.formatMessage({
     id: "trackers_links_title",
@@ -29,14 +34,7 @@ export function TrackerLinks() {
       <h3 className="text-xs text-muted-foreground">{title}</h3>
       <div className="flex flex-wrap gap-2">
         {links.map((link) => (
-          <Button
-            key={link.url}
-            variant="outline"
-            size="sm"
-            onClick={() => openConfirmedLink(link.url)}
-          >
-            {link.title}
-          </Button>
+          <OpenTrackerButton key={link.url} {...link} />
         ))}
       </div>
     </section>
