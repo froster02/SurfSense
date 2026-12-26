@@ -29,8 +29,13 @@ def rest_headers(account: dict) -> dict[str, str]:
 
 
 def read(
-    client: httpx.Client, tracker: Tracker, account: dict, today: date
-) -> dict[str, int | None]:
+    client: httpx.Client,
+    tracker: Tracker,
+    account: dict,
+    today: date,
+    *,
+    include_details: bool = False,
+) -> dict:
     base = origin(tracker, account)
     if tracker == "leetcode":
         response = client.get(
@@ -70,6 +75,10 @@ def read(
             for k, v in rows[0]["data"].items()
         ):
             raise ValueError
+        if include_details:
+            from modules.trackers.study import dossier
+
+            return dossier(rows[0]["data"])
         return {"completed": len(rows[0]["data"])}
     if tracker == "health":
         monday = today - timedelta(days=today.weekday())
