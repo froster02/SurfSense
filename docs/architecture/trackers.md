@@ -16,7 +16,7 @@ Use your own build. The original project's published images lack the Trackers pa
 
 The Trackers group in the sidebar lists Overview, Study, LeetCode, Health, Gym and Expenses. Choosing a page replaces the chat in the main column; choosing a chat, New chat or Back to chat returns to it. The chat stays mounted behind the pages, so a streaming reply keeps running. Each page keeps the cards mounted and shows only its own. Gym is a page over the Health connection: it reads Health once, shows this week's workouts and the logging form. Overview shows all four cards.
 
-A card reads and polls only while its page shows it. Opening a page reuses a read made within the last minute; Refresh all always reads. Only one read per card runs at a time. A connection form closes when the owner leaves its page, so the credential is not kept in the DOM. The gym draft is kept across pages. The apps themselves are not framed: claude.ai, LeetcodeAgain and Sentry Health refuse framing, and the browser keeps a framed app's sign-in and storage apart from its own window, so progress ticked there would not match.
+A card reads and polls only while its page shows it. Opening a page reuses a read made within the last minute; Refresh all always reads. Only one read per card runs at a time. Leaving a page cancels that card's pending read, and a stale read never overwrites a newer one. A save or disconnect already sent is not cancelled, so its result still shows. A connection form closes when the owner leaves its page, so the credential is not kept in the DOM. The gym draft is kept across pages. The apps themselves are not framed: claude.ai, LeetcodeAgain and Sentry Health refuse framing, and the browser keeps a framed app's sign-in and storage apart from its own window, so progress ticked there would not match.
 
 ## Links
 
@@ -28,7 +28,7 @@ A tracker with no API to poll gets a button on the Overview page that opens it i
 - LeetcodeAgain reads /api/reviews. Counts reflect the stored review queue and mastery flags. Overdue work is included. Raw notes and solutions do not reach the panel.
 - Health reads health_load from Monday onward. Steps reflect the latest source import, which can lag behind a device. Manual workouts come from the check-in gym array. Logging uses the separately reviewed health_append_gym function. Install it only after owner approval and backup. Review the day, type and minutes before confirming. A retry of the same draft reuses its ID. If uncertain, refresh and check the result before starting a different draft. Older health clients can overwrite whole check-ins. Refresh before editing on another device.
 - Expense Filer reads owner-visible monthly rows, hand entries, marks, rules and preferences. The server computes current-month account spending in paise, offsets cash entries against withdrawals within 31 days and excludes transfers, card settlements, investments and partner-paid purchases. A refund credit is not a negative debit. Compare with unfiltered source receipts before relying on totals. The adapter is a port of the source rules and does not calculate income, balances or shared debt.
-- Times are India local. Updated means the time of a successful request, not the last wearable import. No value means unavailable. Each visible card on an open page checks once a minute and on tab return; pages that are not open make no requests. Failed reads clear totals. Reopening retries all four.
+- Times are India local. Updated means the time of a successful request, not the last wearable import. No value means unavailable. Each visible card on an open page checks once a minute and on tab return; pages that are not open make no requests. Failed reads clear totals. Opening a page reads only the sources it shows, and only when their last read is over a minute old. Refresh all always reads.
 
 ## Boundaries
 
@@ -41,4 +41,4 @@ Full personal account verification, historical reconciliation and mobile device 
 - Study, LeetCode, Health and Expenses pages show summaries only. Topic progress, the review queue, sleep history and category breakdowns need adapter work.
 - Gym lists this week only, because the health read starts on Monday. Older workouts need a wider read.
 - The selected page is not kept across a reload; the app opens on the chat.
-- Narrow-window layout and light and dark modes are not browser-verified.
+- The dashboard shell has a minimum width of 1168 px, so a phone-width browser in Docker mode cannot fit it. Light and dark modes are not browser-verified.

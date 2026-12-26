@@ -14,12 +14,12 @@ import {
   type TrackerView,
 } from "./tracker-sources"
 
+// The API nests the week's workouts in `values` beside the numbers.
 type Result =
   | {
       status: "live"
       updated: string
-      values: Record<string, number | null>
-      gym?: GymEntry[]
+      values: Record<string, number | null | GymEntry[]>
     }
   | { status: "pending"; url: string; callback: string }
   | {
@@ -71,14 +71,17 @@ export function TrackerCard({
   const editing = editingPage !== null
   const edit = (on: boolean) => editOn(on ? page : null)
   const [busy, loading] = useState(false)
-  const request = useRef<AbortController | null>(null)
+  const request = useRef<{
+    controller: AbortController
+    method: Method
+  } | null>(null)
   const seen = useRef(revision)
   const readAt = useRef<{ at: number; revision: number } | null>(null)
   const run = useCallback(
     async (method: Method = "GET", body?: FormData) => {
       if (request.current) return
       const controller = new AbortController()
-      request.current = controller
+      request.current = { controller, method }
       loading(true)
       try {
         const response = await requestJson<Result>("/trackers/" + id, {
@@ -99,10 +102,8 @@ export function TrackerCard({
       } catch {
         if (!controller.signal.aborted) set({ status: "unavailable" })
       } finally {
-        if (request.current === controller) {
-          request.current = null
-          loading(false)
-        }
+        if (request.current?.controller === controller) request.current = null
+        loading(request.current !== null)
       }
     },
     [id]
@@ -118,8 +119,12 @@ export function TrackerCard({
     const first = window.setTimeout(() => void run(), 0)
     return () => {
       clearTimeout(first)
-      request.current?.abort()
-      request.current = null
+      // Only reads are cancelled. A save or disconnect already sent still
+      // settles, so its result is kept and the server is not left out of sync.
+      if (request.current?.method === "GET") {
+        request.current.controller.abort()
+        request.current = null
+      }
     }
   }, [run, revision, active])
   useEffect(() => {
@@ -172,6 +177,10 @@ export function TrackerCard({
     id: "trackers_sync_refresh_button",
     defaultMessage: "Refresh",
   })
+  const gym =
+    result.status === "live" && Array.isArray(result.values.gym)
+      ? result.values.gym
+      : []
   const measures = trackerMeasures(id).filter(
     ([key]) => detail !== "gym" || key !== "steps"
   )
@@ -199,7 +208,8 @@ export function TrackerCard({
       </div>
       <dl className="grid gap-1">
         {measures.map(([key, name], index) => {
-          const value = result.status === "live" ? result.values[key] : null
+          const raw = result.status === "live" ? result.values[key] : null
+          const value = typeof raw === "number" ? raw : null
           return (
             <div
               className="flex items-baseline justify-between gap-2"
@@ -338,7 +348,7 @@ export function TrackerCard({
           hidden={detail !== "gym"}
           className="grid gap-4 [&[hidden]]:hidden"
         >
-          <GymWeek entries={result.gym ?? []} />
+          <GymWeek entries={gym} />
           <GymForm refresh={() => void run()} />
         </div>
       )}

@@ -68,4 +68,4 @@ ruff format --check modules/trackers tests/unit/trackers
 python3 scripts/check_docs.py
 ```
 
-Use invented records and mocked HTTP in tests. Commands for the other parts of the repository are in `AGENTS.md`.
+Use invented records and mocked HTTP in tests. Tracker fixtures must match the real response, `{status, updated, values}`, with the week's workouts in `values.gym`; `test_routes.py` pins it. Commands for the other parts of the repository are in `AGENTS.md`.

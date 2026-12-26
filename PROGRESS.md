@@ -21,6 +21,22 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 
 **Not tested yet:** the full Python suite, the packaged Electron app, a running container and mobile devices.
 
+## 2026-12-26 · Second review fixes (PR #7)
+
+Codex confirmed both earlier HIGH fixes at 6fcfa61 and found two more defects and a stale doc line.
+
+- **Gym list always empty (HIGH).** The API returns workouts in `values.gym`; the card read a top-level `gym`, and the test fixture had the same mistake. The card, its types and the fixtures now use the real envelope. A backend route test pins that envelope. The API did not change.
+- **Refresh stuck disabled (MEDIUM).** Leaving a page during a manual refresh cancelled the read but left the button busy, and the one-minute reuse then skipped the read that would have cleared it. The busy state now follows whatever request is still open. Only reads are cancelled on leaving; a connect or disconnect already sent still settles and shows its result.
+- **Docs (LOW).** `docs/architecture/trackers.md` no longer says reopening retries all four.
+- Four of the new frontend tests were run against the 6fcfa61 card and failed there: envelope, interrupted refresh, disconnect and connect during navigation. The rapid-navigation test passes on both versions and is a guard only.
+- Correction: the PR text said a 375 px window cannot be reached. That may hold for the desktop window, but Docker mode runs in a browser. The shell's minimum width is 1168 px, so narrow browsers are an open layout problem.
+
+Checks on the final code: desktop suite, run as two shards, 179 files passed and 4 skipped, 1702 tests passed and 32 skipped. Docker-tagged tests: 32 passed. Tracker tests in the Docker project: 23 passed. Backend tracker tests: 12 passed. Translation verify, type check, ESLint and Prettier on the changed folders, ruff check and format, and the desktop and Docker-mode Vite builds all passed.
+
+Not run: a browser session, live tracker data, the full Python suite, a container.
+
+Next, as separate PRs: the action-first Overview, then the Study, LeetCode, Health and Expenses detail pages.
+
 ## 2026-12-26 · Review fixes and Gym page (PR #7)
 
 Codex requested changes on PR #7 at a37f3e2. Changes:
