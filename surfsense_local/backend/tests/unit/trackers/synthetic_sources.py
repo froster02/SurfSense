@@ -11,11 +11,12 @@ import httpx
 from modules.trackers.study import TOPICS
 
 PROJECT = "a" * 20
+SUPABASE = {"project": PROJECT, "key": "synthetic", "access": "synthetic"}
 ACCOUNTS = {
-    "study": {"project": PROJECT, "key": "synthetic", "access": "synthetic"},
-    "leetcode": {"key": "synthetic"},
-    "health": {"project": PROJECT, "key": "synthetic", "access": "synthetic"},
-    "expenses": {"project": PROJECT, "key": "synthetic", "access": "synthetic"},
+    "study": {**SUPABASE, "connection": "synthetic-study"},
+    "leetcode": {"key": "synthetic", "connection": "synthetic-leetcode"},
+    "health": {**SUPABASE, "connection": "synthetic-health"},
+    "expenses": {**SUPABASE, "connection": "synthetic-expenses"},
 }
 PROBLEMS = [
     ("two-sum", "Two Sum", -3),

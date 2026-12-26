@@ -411,7 +411,8 @@
         }
       ]
     },
-    "updated": "2026-12-26T14:30:00+05:30"
+    "updated": "2026-12-26T14:30:00+05:30",
+    "connection": "synthetic-study"
   },
   "leetcode": {
     "status": "live",
@@ -447,7 +448,8 @@
         }
       ]
     },
-    "updated": "2026-12-26T14:30:00+05:30"
+    "updated": "2026-12-26T14:30:00+05:30",
+    "connection": "synthetic-leetcode"
   },
   "health": {
     "status": "live",
@@ -518,7 +520,8 @@
       ],
       "lastImportAt": "2026-12-26T07:42:00+05:30"
     },
-    "updated": "2026-12-26T14:30:00+05:30"
+    "updated": "2026-12-26T14:30:00+05:30",
+    "connection": "synthetic-health"
   },
   "expenses": {
     "status": "live",
@@ -560,6 +563,7 @@
         "2026-07": 1248000
       }
     },
-    "updated": "2026-12-26T14:30:00+05:30"
+    "updated": "2026-12-26T14:30:00+05:30",
+    "connection": "synthetic-expenses"
   }
 }
