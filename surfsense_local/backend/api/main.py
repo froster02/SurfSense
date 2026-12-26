@@ -86,6 +86,7 @@ from modules.plugins.routes import router as plugins_router
 from modules.resource_usage.router import router as resource_usage_router
 from modules.runtime_packs.office.router import router as office_pack_router
 from modules.source_scope.router import router as source_scope_router
+from modules.trackers.routes import router as trackers_router
 from modules.usage_statistics.activity_counts import begin_counting
 from modules.usage_statistics.kept import usage_statistics_kept
 from modules.usage_statistics.router import router as usage_statistics_router
@@ -271,6 +272,7 @@ def create_app() -> FastAPI:
     # Written into opencode's configuration; this process's turns only.
     app.state.agent_launch_key = mint_launch_key()
     app.include_router(health_router)
+    app.include_router(trackers_router)
     app.include_router(workspaces_router)
     app.include_router(documents_router)
     app.include_router(web_sources_router)

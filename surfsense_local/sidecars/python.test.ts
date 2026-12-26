@@ -244,3 +244,11 @@ test("an install that never moved anything sets none of the storage variables", 
   assert.equal(env.SURFSENSE_LOCAL_EMBEDDING_MODELS_DIR, undefined)
   assert.equal(env.SURFSENSE_LOCAL_SHELL_SETTINGS_DIR, undefined)
 })
+
+test("only the API receives the desktop tracker key", () => {
+  const ctx = { ...withAudio(), trackerKey: "synthetic" }
+  assert.equal(apiSpec(ctx).env.SURFSENSE_LOCAL_TRACKER_KEY, "synthetic")
+  for (const name of WORKER_QUEUES) {
+    assert.equal(workerSpec(ctx, name).env.SURFSENSE_LOCAL_TRACKER_KEY, undefined)
+  }
+})

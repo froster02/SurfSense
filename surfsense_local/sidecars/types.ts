@@ -91,4 +91,5 @@ export interface SidecarContext {
    * beside opencode's password: those routes exist only beside an opencode.
    */
   docxSnapshotKey?: string
+  trackerKey?: string
 }
