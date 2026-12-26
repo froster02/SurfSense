@@ -15,7 +15,7 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Gym logging from the panel | Switched on; waits for the first real session as its live test |
 | A tab for every tracker | PR #5, approved by the owner; running on the owner's Mac |
 | Guide for other LLMs and this log | PR #6, approved by the owner |
-| Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | PR #7, draft, waits for Codex review |
+| Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | Merged in PR #7 |
 | Action-first Overview, detail pages for Study, LeetCode, Health and Expenses | Not started; follow-up PRs |
 
 **Waits for the owner:** compare the panel's totals with the source apps, and log one real gym session.
@@ -93,6 +93,9 @@ Not run: no browser session. The app was not started, because the local launcher
 
 - Expose topic progress for the 50 questions in nine Study Sprint patterns. The default summary stays unchanged.
 - 11 isolated tracker tests passed with synthetic data. Ruff passed. No live data, UI checks or full backend suite.
+- Independent review of PR #9 after merging main with PR #7. All nine topics and 50 questions, with order, difficulty and must-do flags, equal the source page at 9a02590, which is still its latest version.
+- Added an opt-in test that compares the mapping with the source page. It passes on the current page and fails when two questions are swapped. It is skipped unless STUDY_SPRINT_INDEX is set. No defect was found in the adapter.
+- 16 tracker tests passed and the opt-in one was skipped, in the project's own environment, with Ruff. The opt-in test passed when run with the page. Live data, UI and the full backend suite were not run.
 
 ## 2026-12-26 · Gym logging switched on
 

@@ -4,7 +4,7 @@ The sidebar's Trackers group opens native pages in the main column: an Overview 
 
 ## Study dossier details
 
-GET /trackers/study?include_details=true adds values.total and values.topics. Each topic has a name, completed count and items with id, title, difficulty, mustDo and completed. Missing cloud progress returns only a null completed count. The mapping follows google-ae-sprint 9a02590 index.html. Recheck TOPICS in study.py whenever the source order changes. Out-of-range IDs fail closed, but a reorder with unchanged IDs cannot be detected from the progress record. The default request is unchanged. This is a private, read-only endpoint. No data goes to chat.
+GET /trackers/study?include_details=true adds values.total and values.topics. Each topic has a name, completed count and items with id, title, difficulty, mustDo and completed. Missing cloud progress returns only a null completed count. The mapping follows google-ae-sprint 9a02590 index.html. IDs are positions in that page. Out-of-range IDs fail closed, but a reorder with unchanged IDs cannot be detected from the progress record. After any change to the source page, check the mapping by running the Study tests with STUDY_SPRINT_INDEX set to the path of its index.html. A lasting fix belongs in the source: store progress under a stable question key instead of a position. The default request is unchanged. This is a private, read-only endpoint. No data goes to chat.
 
 ## Connect
 
@@ -42,7 +42,7 @@ The local API exposes GET /trackers/{source} for a summary, POST to connect and 
 
 Full personal account verification, historical reconciliation and mobile device testing are pending. Source applications still handle study edits, LeetCode submissions and transaction entry. No general background daemon or shared-login migration is included.
 - Overview is still the four summary cards, not the action-first priority list.
-- Study, LeetCode, Health and Expenses pages show summaries only. Topic progress, the review queue, sleep history and category breakdowns need adapter work.
+- Study, LeetCode, Health and Expenses pages show summaries only. They do not request include_details yet.
 - Gym lists this week only, because the health read starts on Monday. Older workouts need a wider read.
 - The selected page is not kept across a reload; the app opens on the chat.
 - The dashboard shell has a minimum width of 1168 px, so a phone-width browser in Docker mode cannot fit it. Light and dark modes are not browser-verified.

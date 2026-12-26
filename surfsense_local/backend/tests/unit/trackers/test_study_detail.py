@@ -1,8 +1,15 @@
+import html
+import os
+import re
+from pathlib import Path
+
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from modules.egress import service
 from modules.trackers.routes import network, save
+from modules.trackers.study import TOPICS, dossier
 from tests.unit.trackers.test_routes import app as app_fixture
 
 app = app_fixture
@@ -60,3 +67,33 @@ def test_dossier_api(app):
     assert client.get(url).json()["values"]["completed"] == 0
     rows.clear()
     assert client.get(url).json()["values"] == {"completed": None}
+
+
+SOURCE = os.environ.get("STUDY_SPRINT_INDEX")
+
+
+@pytest.mark.skipif(not SOURCE, reason="needs STUDY_SPRINT_INDEX, the source page")
+def test_catalogue_matches_the_source_page():
+    """IDs are positions, so a reordered source page would mislabel progress."""
+    page = Path(SOURCE).read_text(encoding="utf-8")
+    start = page.index("const patterns = [")
+    catalogue = page[start : page.index("\n];", start)]
+    levels = {"E": "Easy", "M": "Medium", "H": "Hard"}
+    found = []
+    for name, title, level, must in re.findall(
+        r'\{name:"([^"]+)"|\{q:"([^"]+)", d:"([EMH])",.*? must:(true|false)\}',
+        catalogue,
+    ):
+        if name:
+            found.append((html.unescape(name), []))
+        else:
+            found[-1][1].append((html.unescape(title), levels[level], must == "true"))
+    assert catalogue.count("{q:") == sum(len(questions) for _, questions in found)
+    assert found == list(TOPICS.items())
+
+
+@pytest.mark.parametrize("unknown", ["50", "00", "-1"])
+def test_an_id_outside_the_catalogue_is_never_dropped(unknown):
+    """Dropping it would show less progress than the source does."""
+    with pytest.raises(ValueError):
+        dossier({"0": 1, unknown: 1})
