@@ -202,6 +202,55 @@ def test_links_come_from_the_private_file_and_only_https(app, tmp_path):
     assert client.get("/trackers/links").json() == {"links": []}
 
 
+def test_health_envelope_puts_this_weeks_workouts_under_values(app):
+    """Pin the real response: gym lives in values, next to the summary numbers."""
+    from datetime import datetime, timedelta
+
+    from modules.trackers.routes import save
+    from modules.trackers.sync import IST
+
+    today = datetime.now(IST).date()
+    monday = today - timedelta(days=today.weekday())
+    answers = [
+        {
+            "day": monday.isoformat(),
+            "check_in": {"gym": [{"type": "Cardio", "minutes": 30}]},
+        },
+        {
+            "day": today.isoformat(),
+            "check_in": {"gym": [{"type": "Strength", "minutes": 45}]},
+        },
+    ]
+
+    def serve(req):
+        assert req.url.path == "/rest/v1/rpc/health_load"
+        return httpx.Response(200, json={"points": [], "answers": answers})
+
+    app.dependency_overrides[network] = lambda: httpx.Client(
+        transport=httpx.MockTransport(serve)
+    )
+    client = TestClient(app)
+    ref = "a" * 20
+    with app.state.session_factory.begin() as session:
+        service.set_enabled(session, "host:" + ref + ".supabase.co", True)
+    save(
+        "health",
+        {"project": ref, "key": "synthetic", "access": "owner", "expires": 9999999999},
+    )
+    body = client.get("/trackers/health").json()
+    assert body["status"] == "live"
+    assert "gym" not in body
+    assert body["values"] == {
+        "steps": None,
+        "sessions": 2,
+        "minutes": 75,
+        "gym": [
+            {"day": monday.isoformat(), "type": "Cardio", "minutes": 30},
+            {"day": today.isoformat(), "type": "Strength", "minutes": 45},
+        ],
+    }
+
+
 def test_owner_can_request_only_due_leetcode_problems(app):
     """Keep the overview aggregate-only and never expose notes or source URLs."""
     rows = [

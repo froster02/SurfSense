@@ -15,10 +15,72 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | A tab for every tracker | PR #5, approved by the owner; running on the owner's Mac |
 | LeetCode due queue | Read-only API in review. UI and live verification pending |
 | Guide for other LLMs and this log | PR #6, approved by the owner |
+| Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | PR #7, draft, waits for Codex review |
+| Action-first Overview, detail pages for Study, LeetCode, Health and Expenses | Not started; follow-up PRs |
 
 **Waits for the owner:** compare the panel's totals with the source apps, and log one real gym session.
 
 **Not tested yet:** the full Python suite, the packaged Electron app, a running container and mobile devices.
+
+## 2026-12-26 · Third review fixes (PR #7)
+
+Codex confirmed the three earlier fixes at 7c3bce6 and found two more request lifecycle defects.
+
+- **Refresh not cancelled after a reused read (MEDIUM).** The one-minute reuse returned before the cleanup was registered. The cleanup is now always registered, so leaving the page cancels a later manual refresh. The reuse and the protection of sent writes are unchanged.
+- **Hidden Health read after a workout save (MEDIUM).** A save now marks earlier Health reads as outdated instead of reading directly. A showing card reads again at once; a hidden one waits until Health, Gym or Overview opens. A read that began before the save is cancelled and cannot restore old totals.
+- **Label regression from 7c3bce6, found while testing.** The workout duration text had taken over the message key of the form's Minutes label in all ten catalogs, so other languages showed the label in English. The duration now has its own key, `trackers_gym_duration_label`, and the original labels are restored. The workout test now fails on any message that cannot be formatted.
+- Five new tests cover the two lifecycle defects. All five fail on the 7c3bce6 code. The label check also failed before its fix.
+
+Checks on the final code: desktop suite, run as two shards, 179 files passed and 4 skipped, 1707 tests passed and 32 skipped. In the Docker project, 28 tracker tests and 2 Docker-tagged dashboard tests passed. Backend tracker tests: 12 passed. Translation verify, type check, ESLint and Prettier on the changed folders, the desktop Vite build, `scripts/check_docs.py` and `git diff --check` all passed.
+
+Not run: the Docker-mode build and the other Docker-tagged tests, a browser session, live tracker data.
+
+## 2026-12-26 · Second review fixes (PR #7)
+
+Codex confirmed both earlier HIGH fixes at 6fcfa61 and found two more defects and a stale doc line.
+
+- **Gym list always empty (HIGH).** The API returns workouts in `values.gym`; the card read a top-level `gym`, and the test fixture had the same mistake. The card, its types and the fixtures now use the real envelope. A backend route test pins that envelope. The API did not change.
+- **Refresh stuck disabled (MEDIUM).** Leaving a page during a manual refresh cancelled the read but left the button busy, and the one-minute reuse then skipped the read that would have cleared it. The busy state now follows whatever request is still open. Only reads are cancelled on leaving; a connect or disconnect already sent still settles and shows its result.
+- **Docs (LOW).** `docs/architecture/trackers.md` no longer says reopening retries all four.
+- Four of the new frontend tests were run against the 6fcfa61 card and failed there: envelope, interrupted refresh, disconnect and connect during navigation. The rapid-navigation test passes on both versions and is a guard only.
+- Correction: the PR text said a 375 px window cannot be reached. That may hold for the desktop window, but Docker mode runs in a browser. The shell's minimum width is 1168 px, so narrow browsers are an open layout problem.
+
+Checks on the final code: desktop suite, run as two shards, 179 files passed and 4 skipped, 1702 tests passed and 32 skipped. Docker-tagged tests: 32 passed. Tracker tests in the Docker project: 23 passed. Backend tracker tests: 12 passed. Translation verify, type check, ESLint and Prettier on the changed folders, ruff check and format, and the desktop and Docker-mode Vite builds all passed.
+
+Not run: a browser session, live tracker data, the full Python suite, a container.
+
+Next, as separate PRs: the action-first Overview, then the Study, LeetCode, Health and Expenses detail pages.
+
+## 2026-12-26 · Review fixes and Gym page (PR #7)
+
+Codex requested changes on PR #7 at a37f3e2. Changes:
+
+- **Hidden requests (HIGH).** Each card reads and polls only when its page shows it. Opening Study read one source, not four. Overview reads all four. Visibility changes and the one-minute poll refresh only the open source. Returning to chat stops polling. Unmounting stops it too. A read made within the last minute is reused on return; Refresh all always reads; a read still in flight is not duplicated.
+- **Credential retention (HIGH).** A connection form closes whenever the card's scope changes, so the credential input unmounts. This also covers leaving for chat and cancel. Nothing is persisted. Gym drafts are kept across pages.
+- **Gym page.** Added to the sidebar group. It reads the Health connection once. It lists this week's workouts, newest first, and keeps the logging form. Workouts come from the existing check-in data; unknown kinds show as Other. The backend health summary gains a `gym` list. No migration was applied.
+- **Not done, follow-up PRs.** Action-first Overview. Study, LeetCode, Health and Expenses detail pages; each needs adapter work listed in `docs/architecture/trackers.md`. Browser and narrow-window verification. Restoring the selected page after reload.
+
+Checks that ran:
+
+- Desktop `pnpm test`: 179 files, 1698 passed, 32 skipped.
+- Desktop trackers and dashboard: 12 files, 105 passed, 2 skipped.
+- Docker `pnpm test:docker`: 15 files, 32 passed.
+- `pnpm translations:verify`, `tsc -b`, ESLint on the changed folders, Prettier check: all passed.
+- Production build and Docker-mode build: both passed.
+- Backend `pytest tests/unit/trackers`: 11 passed (run in the project's own environment, not the isolated fallback). `ruff check` and `ruff format --check`: passed.
+- `scripts/check_docs.py`: 204 files, 0 problems. `git diff --check`: clean.
+
+Not run: no browser session. The app was not started, because the local launcher uses the owner's private data and sign-in. Responsive widths, light and dark modes and keyboard focus are unverified. No live tracker data was read.
+
+## 2026-12-26 · Native tracker pages in the sidebar
+
+- The Trackers dialog is replaced by a Trackers group in the sidebar: Overview, then Study, LeetCode, Health and Expenses. Choosing a page shows it in the main column. Choosing a chat, New chat or Back to chat returns to the chat, which stays mounted behind the pages so a streaming reply keeps running.
+- Cards read and poll only while their page is open. Switching pages keeps the gym draft and makes no requests.
+- Files: `tracker-page.tsx`, `tracker-card.tsx` (moved from the dialog, now takes `active`), `tracker-nav.tsx`, `tracker-sources.ts`. Removed `trackers-dialog.tsx` and its tests. `left-sidebar.tsx` gets a `trackerNav` slot. `dashboard-page.tsx` holds the view state.
+- Message keys: added `trackers_nav_group_label`, `trackers_nav_overview_label`, `trackers_page_back_button`; removed `trackers_dialog_title` and `trackers_tabs_all_label`. All ten catalogs updated.
+- Checks that ran: `pnpm translations:verify` passed. `tsc -b` passed. ESLint on the changed folders passed. Prettier check passed. Desktop tests for trackers and dashboard: 12 files, 95 passed, 2 skipped. Full desktop `pnpm test`: 179 files, 1688 passed, 32 skipped. Docker `pnpm test:docker`: 15 files, 32 passed. Docker tests for trackers: 9 passed. Production build and Docker-mode build both passed; the build only shows the existing large-chunk advisory. `scripts/check_docs.py`: 204 files, 0 problems. `git diff --check` clean.
+- Not run: the running app was not opened in a browser, so the layout, keyboard focus and light and dark modes are unverified. The Python tracker suite was not run because nothing in `modules/trackers` changed. No live source was read, so the panel's totals are still unverified against the source apps.
+- Waits for the owner: a visual check on the owner's Mac, and the same comparison of totals as before.
 
 ## 2026-12-26 · Project guide and work log
 
