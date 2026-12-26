@@ -4,12 +4,17 @@ import { ArrowLeftIcon, RefreshCwIcon } from "@/components/ui/icons"
 import { intl } from "@/i18n/intl"
 import { TrackerCard } from "./tracker-card"
 import { TrackerLinks } from "./tracker-links"
-import { trackerSources, type TrackerView } from "./tracker-sources"
+import {
+  pageShows,
+  trackerPageTitle,
+  trackerSources,
+  type TrackerView,
+} from "./tracker-sources"
 import { useTrackerLinks } from "./use-tracker-links"
 
 /**
- * A page in the main column. Every card stays mounted and only the view's
- * cards show, so a draft on one tracker survives a switch to another.
+ * A page in the main column. Every card stays mounted so drafts survive a
+ * switch, but a card reads and polls only while this page shows it.
  */
 export function TrackerPage({
   view,
@@ -23,13 +28,7 @@ export function TrackerPage({
   const [revision, refresh] = useState(0)
   const links = useTrackerLinks(active)
   const overview = view === "overview"
-  const scoped = trackerSources.find((source) => source.id === view)
-  const title = scoped
-    ? scoped.title
-    : intl.formatMessage({
-        id: "trackers_nav_overview_label",
-        defaultMessage: "Overview",
-      })
+  const title = trackerPageTitle(view)
   return (
     <div
       hidden={!active}
@@ -72,16 +71,21 @@ export function TrackerPage({
             overview ? "grid items-stretch gap-3 sm:grid-cols-2" : "grid"
           }
         >
-          {trackerSources.map((source) => (
-            <TrackerCard
-              key={source.id}
-              source={source}
-              revision={revision}
-              active={active}
-              hidden={!overview && view !== source.id}
-              appUrl={links.find((link) => link.source === source.id)?.url}
-            />
-          ))}
+          {trackerSources.map((source) => {
+            const shown = pageShows(view, source.id)
+            return (
+              <TrackerCard
+                key={source.id}
+                source={source}
+                revision={revision}
+                active={active && shown}
+                hidden={!shown}
+                page={view}
+                detail={view === "gym" ? "gym" : "summary"}
+                appUrl={links.find((link) => link.source === source.id)?.url}
+              />
+            )
+          })}
         </div>
         {overview && <TrackerLinks links={links.filter((l) => !l.source)} />}
         <p className="text-xs text-muted-foreground">

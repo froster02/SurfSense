@@ -16,7 +16,7 @@ GitHub keeps the fork link for history only. Every branch and PR belongs to `fro
 | Local app: API and workers (FastAPI, SQLite) | `surfsense_local/backend/` |
 | Local app: interface (React, Vite) | `surfsense_local/frontend/` |
 | Desktop shell (Electron) | `surfsense_local/electron/` |
-| Trackers interface | `surfsense_local/frontend/src/features/trackers/`: `tracker-page.tsx` (pages), `tracker-card.tsx`, `tracker-nav.tsx` (sidebar group), `tracker-sources.ts`. Wired in `features/dashboard/dashboard-page.tsx` and `left-sidebar.tsx` |
+| Trackers interface | `surfsense_local/frontend/src/features/trackers/`: `tracker-page.tsx` (pages), `tracker-card.tsx`, `gym-week.tsx`, `tracker-nav.tsx` (sidebar group), `tracker-sources.ts` (sources and pages). Wired in `features/dashboard/dashboard-page.tsx` and `left-sidebar.tsx` |
 | Trackers API | `surfsense_local/backend/modules/trackers/`: `routes.py`, `sync.py` (reads), `signin.py` (OAuth), `spending.py` (totals), `links.py` (trackers without an API) |
 | How Trackers behaves, setup, known gaps | `docs/architecture/trackers.md` |
 | Why past choices were made | `docs/adr/` |

@@ -14,7 +14,40 @@ export const trackerSources = [
 ] as const
 
 export type TrackerSource = (typeof trackerSources)[number]
-export type TrackerView = "overview" | TrackerSource["id"]
+
+// Gym is a page over the Health source: one connection, one read.
+export const trackerPages = [
+  "overview",
+  "study",
+  "leetcode",
+  "health",
+  "gym",
+  "expenses",
+] as const
+export type TrackerView = (typeof trackerPages)[number]
+
+/** Whether a page shows a source's card, and so reads that source. */
+export function pageShows(view: TrackerView, source: TrackerSource["id"]) {
+  return (
+    view === "overview" ||
+    view === source ||
+    (view === "gym" && source === "health")
+  )
+}
+
+export function trackerPageTitle(view: TrackerView): string {
+  const source = trackerSources.find((s) => s.id === view)
+  if (source) return source.title
+  if (view === "gym")
+    return intl.formatMessage({
+      id: "trackers_nav_gym_label",
+      defaultMessage: "Gym",
+    })
+  return intl.formatMessage({
+    id: "trackers_nav_overview_label",
+    defaultMessage: "Overview",
+  })
+}
 
 export function trackerMeasures(id: TrackerSource["id"]) {
   switch (id) {

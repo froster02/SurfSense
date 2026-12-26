@@ -24,6 +24,7 @@ it("starts collapsed, then lists every page and marks the open one", async () =>
     "Study Sprint",
     "LeetcodeAgain",
     "Sentry Health",
+    "Gym",
     "Expense Filer",
   ]
   for (const name of pages) {

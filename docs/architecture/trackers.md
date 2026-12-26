@@ -14,7 +14,9 @@ Use your own build. The original project's published images lack the Trackers pa
 
 ## Pages
 
-The Trackers group in the sidebar lists Overview, then one page per tracker. Choosing a page replaces the chat in the main column; choosing a chat, New chat or Back to chat returns to it. The chat stays mounted behind the pages, so a streaming reply keeps running. Each page keeps all four cards mounted and shows only its own. Switching pages reads nothing again and keeps an unsaved gym draft. A card reads and polls only while its page is open. The apps themselves are not framed: claude.ai, LeetcodeAgain and Sentry Health refuse framing, and the browser keeps a framed app's sign-in and storage apart from its own window, so progress ticked there would not match.
+The Trackers group in the sidebar lists Overview, Study, LeetCode, Health, Gym and Expenses. Choosing a page replaces the chat in the main column; choosing a chat, New chat or Back to chat returns to it. The chat stays mounted behind the pages, so a streaming reply keeps running. Each page keeps the cards mounted and shows only its own. Gym is a page over the Health connection: it reads Health once, shows this week's workouts and the logging form. Overview shows all four cards.
+
+A card reads and polls only while its page shows it. Opening a page reuses a read made within the last minute; Refresh all always reads. Only one read per card runs at a time. A connection form closes when the owner leaves its page, so the credential is not kept in the DOM. The gym draft is kept across pages. The apps themselves are not framed: claude.ai, LeetcodeAgain and Sentry Health refuse framing, and the browser keeps a framed app's sign-in and storage apart from its own window, so progress ticked there would not match.
 
 ## Links
 
@@ -35,3 +37,8 @@ The local API exposes GET /trackers/{source} for a summary, POST to connect and 
 ## Known gaps
 
 Full personal account verification, historical reconciliation and mobile device testing are pending. Source applications still handle study edits, LeetCode submissions and transaction entry. No general background daemon or shared-login migration is included.
+- Overview is still the four summary cards, not the action-first priority list.
+- Study, LeetCode, Health and Expenses pages show summaries only. Topic progress, the review queue, sleep history and category breakdowns need adapter work.
+- Gym lists this week only, because the health read starts on Monday. Older workouts need a wider read.
+- The selected page is not kept across a reload; the app opens on the chat.
+- Narrow-window layout and light and dark modes are not browser-verified.

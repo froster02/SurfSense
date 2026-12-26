@@ -6,7 +6,11 @@ import {
   ChevronRightIcon,
 } from "@/components/ui/icons"
 import { intl } from "@/i18n/intl"
-import { trackerSources, type TrackerView } from "./tracker-sources"
+import {
+  trackerPageTitle,
+  trackerPages,
+  type TrackerView,
+} from "./tracker-sources"
 
 /** The sidebar's Trackers group: a disclosure whose rows open native pages. */
 export function TrackerNav({
@@ -23,16 +27,7 @@ export function TrackerNav({
     id: "trackers_nav_group_label",
     defaultMessage: "Trackers",
   })
-  const rows: { id: TrackerView; title: string }[] = [
-    {
-      id: "overview",
-      title: intl.formatMessage({
-        id: "trackers_nav_overview_label",
-        defaultMessage: "Overview",
-      }),
-    },
-    ...trackerSources.map(({ id, title }) => ({ id, title })),
-  ]
+  const rows = trackerPages.map((id) => ({ id, title: trackerPageTitle(id) }))
   const Chevron = expanded ? ChevronDownIcon : ChevronRightIcon
   return (
     <div className="flex flex-col">

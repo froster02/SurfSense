@@ -6,11 +6,21 @@ import { intl } from "@/i18n/intl"
 import { requestJson } from "@/lib/api"
 import { openConfirmedLink } from "@/features/external-links/open-confirmed-link"
 import { GymForm } from "./gym-form"
+import { GymWeek, type GymEntry } from "./gym-week"
 import { OpenTrackerButton } from "./tracker-links"
-import { trackerMeasures, type TrackerSource } from "./tracker-sources"
+import {
+  trackerMeasures,
+  type TrackerSource,
+  type TrackerView,
+} from "./tracker-sources"
 
 type Result =
-  | { status: "live"; updated: string; values: Record<string, number | null> }
+  | {
+      status: "live"
+      updated: string
+      values: Record<string, number | null>
+      gym?: GymEntry[]
+    }
   | { status: "pending"; url: string; callback: string }
   | {
       status: "disconnected" | "expired" | "unavailable" | "invalid" | "loading"
@@ -20,6 +30,8 @@ const currency = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
 })
+// The poll interval: a page reopened within it shows the read it already has.
+const FRESH_MS = 60000
 
 /**
  * Reads only while `active`: a card on a page the owner is not viewing makes no
@@ -30,6 +42,8 @@ export function TrackerCard({
   revision,
   active,
   hidden,
+  page,
+  detail = "summary",
   appUrl,
 }: {
   source: TrackerSource
@@ -37,13 +51,29 @@ export function TrackerCard({
   active: boolean
   // Out of the page's scope: stays mounted so a draft survives navigation.
   hidden: boolean
+  // The page being shown, so a form is cleared when any page change happens.
+  page: TrackerView
+  // "gym" shows this week's workouts and the logging form on the Gym page.
+  detail?: "summary" | "gym"
   appUrl?: string
 }) {
   const { id, title, icon: Icon } = source
   const [result, set] = useState<Result>({ status: "loading" })
-  const [editing, edit] = useState(false)
+  // A connection form closes when the card's scope changes (another page, or
+  // chat), so its credential input unmounts and nothing is kept.
+  const scope = active ? page : null
+  const [editingPage, editOn] = useState<TrackerView | null>(null)
+  const [lastScope, setLastScope] = useState(scope)
+  if (lastScope !== scope) {
+    setLastScope(scope)
+    editOn(null)
+  }
+  const editing = editingPage !== null
+  const edit = (on: boolean) => editOn(on ? page : null)
   const [busy, loading] = useState(false)
   const request = useRef<AbortController | null>(null)
+  const seen = useRef(revision)
+  const readAt = useRef<{ at: number; revision: number } | null>(null)
   const run = useCallback(
     async (method: Method = "GET", body?: FormData) => {
       if (request.current) return
@@ -64,7 +94,8 @@ export function TrackerCard({
         })
         if (controller.signal.aborted) return
         set(response)
-        if (method !== "GET" && response.status !== "invalid") edit(false)
+        readAt.current = { at: Date.now(), revision: seen.current }
+        if (method !== "GET" && response.status !== "invalid") editOn(null)
       } catch {
         if (!controller.signal.aborted) set({ status: "unavailable" })
       } finally {
@@ -77,7 +108,13 @@ export function TrackerCard({
     [id]
   )
   useEffect(() => {
+    seen.current = revision
+  }, [revision])
+  useEffect(() => {
     if (!active) return
+    const last = readAt.current
+    if (last && last.revision === revision && Date.now() - last.at < FRESH_MS)
+      return
     const first = window.setTimeout(() => void run(), 0)
     return () => {
       clearTimeout(first)
@@ -90,7 +127,7 @@ export function TrackerCard({
     const refresh = () => {
       if (!document.hidden) void run()
     }
-    const timer = window.setInterval(refresh, 60000)
+    const timer = window.setInterval(refresh, FRESH_MS)
     document.addEventListener("visibilitychange", refresh)
     return () => {
       clearInterval(timer)
@@ -135,6 +172,9 @@ export function TrackerCard({
     id: "trackers_sync_refresh_button",
     defaultMessage: "Refresh",
   })
+  const measures = trackerMeasures(id).filter(
+    ([key]) => detail !== "gym" || key !== "steps"
+  )
   return (
     <section
       aria-label={title}
@@ -158,7 +198,7 @@ export function TrackerCard({
         </Button>
       </div>
       <dl className="grid gap-1">
-        {trackerMeasures(id).map(([key, name], index) => {
+        {measures.map(([key, name], index) => {
           const value = result.status === "live" ? result.values[key] : null
           return (
             <div
@@ -292,8 +332,15 @@ export function TrackerCard({
           </Button>
         )
       )}
+      {/* Kept mounted off the Gym page, so a workout draft survives navigation. */}
       {result.status === "live" && id === "health" && (
-        <GymForm refresh={() => void run()} />
+        <div
+          hidden={detail !== "gym"}
+          className="grid gap-4 [&[hidden]]:hidden"
+        >
+          <GymWeek entries={result.gym ?? []} />
+          <GymForm refresh={() => void run()} />
+        </div>
       )}
       {appUrl && <OpenTrackerButton title={title} url={appUrl} />}
       {!editing &&

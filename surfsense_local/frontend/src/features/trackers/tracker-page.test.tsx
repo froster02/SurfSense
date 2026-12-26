@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor } from "@testing-library/react"
+import { act, cleanup, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, expect, it, vi } from "vitest"
 import { render } from "@/test-utils"
@@ -7,42 +7,112 @@ import type { TrackerView } from "./tracker-sources"
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
-// The links are read once and are no tracker.
-const reads = (fetch: ReturnType<typeof vi.fn>) =>
-  fetch.mock.calls.filter(([input]) => !String(input).endsWith("/links")).length
 
 const page = (view: TrackerView, active = true) => (
   <TrackerPage view={view} active={active} onBack={() => {}} />
 )
+// Tracker reads only; the links list is read once and is no tracker.
+const reads = (fetch: ReturnType<typeof vi.fn>) =>
+  fetch.mock.calls
+    .map(([input]) => String(input))
+    .filter((url) => !url.endsWith("/links"))
+const live = {
+  status: "live",
+  updated: "2026-12-26T09:30:00Z",
+  values: { steps: 2010, sessions: 0, minutes: null },
+  gym: [],
+}
+function serve(
+  body: (url: string) => unknown = () => ({ status: "disconnected" })
+) {
+  const fetch = vi.fn(async (input: string) =>
+    Response.json(body(String(input)))
+  )
+  vi.stubGlobal("fetch", fetch)
+  return fetch
+}
+// Lets pending fetch promises and their state updates settle under fake timers.
+async function settle() {
+  for (let i = 0; i < 10; i++) await act(async () => {})
+}
 
 it("refreshes independently, clears failures and never shows raw errors", async () => {
   const user = userEvent.setup()
   let fail = false
-  const fetch = vi.fn(async (input: string) => {
-    if (input.endsWith("/study")) {
+  const fetch = serve((url) => {
+    if (url.endsWith("/study")) {
       if (fail) throw new Error("private diagnostic")
-      return Response.json({
+      return {
         status: "live",
         updated: "2026-12-26T09:30:00Z",
         values: { completed: 17 },
-      })
+      }
     }
-    if (input.endsWith("/expenses"))
-      return Response.json({ status: "unavailable" })
-    return Response.json({ status: "disconnected" })
+    if (url.endsWith("/expenses")) return { status: "unavailable" }
+    return { status: "disconnected" }
   })
-  vi.stubGlobal("fetch", fetch)
   render(page("overview"))
   expect(await screen.findByText("17")).toBeTruthy()
   expect(await screen.findByText("Sync failed")).toBeTruthy()
-  expect(reads(fetch)).toBe(4)
+  expect(reads(fetch)).toHaveLength(4)
   fail = true
   await user.click(screen.getByRole("button", { name: "Refresh all" }))
   await waitFor(() => expect(screen.queryByText("17")).toBeNull())
   expect(screen.queryByText("private diagnostic")).toBeNull()
-  expect(reads(fetch)).toBe(8)
+  expect(reads(fetch)).toHaveLength(8)
+})
+
+it("reads every tracker on the overview but only its own source on a page", async () => {
+  const fetch = serve(() => ({ status: "disconnected" }))
+  const view = render(page("overview"))
+  await waitFor(() => expect(reads(fetch)).toHaveLength(4))
+  view.unmount()
+  cleanup()
+  fetch.mockClear()
+  render(page("study"))
+  await waitFor(() => expect(reads(fetch)).toHaveLength(1))
+  expect(reads(fetch)[0].endsWith("/trackers/study")).toBe(true)
+  await settle()
+  expect(reads(fetch)).toHaveLength(1)
+})
+
+it("reads a single source for the Gym page and shows the logging form only there", async () => {
+  const fetch = serve((url) =>
+    url.endsWith("/health") ? live : { status: "disconnected" }
+  )
+  const view = render(page("gym"))
+  await screen.findByText("Log gym session")
+  expect(reads(fetch).map((u) => u.slice(-7))).toEqual(["/health"])
+  view.rerender(page("health"))
+  expect(screen.queryByRole("button", { name: "Log gym session" })).toBeNull()
+})
+
+it("lists this week's workouts newest first, and says so when there are none", async () => {
+  serve((url) =>
+    url.endsWith("/health")
+      ? {
+          ...live,
+          gym: [
+            { day: "2026-12-22", type: "Strength", minutes: 50 },
+            { day: "2026-12-24", type: "Cardio", minutes: 30 },
+          ],
+        }
+      : { status: "disconnected" }
+  )
+  render(page("gym"))
+  const items = await screen.findAllByRole("listitem")
+  expect(items[0].textContent).toContain("Cardio")
+  expect(items[1].textContent).toContain("Strength")
+})
+
+it("shows an empty state for a week with no workouts", async () => {
+  serve((url) => (url.endsWith("/health") ? live : { status: "disconnected" }))
+  render(page("gym"))
+  expect(await screen.findByText("No workouts logged this week.")).toBeTruthy()
 })
 
 it("only submits a workout after review and confirmation", async () => {
@@ -55,16 +125,11 @@ it("only submits a workout after review and confirmation", async () => {
         writes.push(init)
         return Response.json({ status: "saved" })
       }
-      if (input.endsWith("/health"))
-        return Response.json({
-          status: "live",
-          updated: "2026-12-26T09:30:00Z",
-          values: { steps: 2010, sessions: 0, minutes: null },
-        })
+      if (input.endsWith("/health")) return Response.json(live)
       return Response.json({ status: "disconnected" })
     })
   )
-  render(page("health"))
+  render(page("gym"))
   await user.click(await screen.findByText("Log gym session"))
   await user.click(screen.getByText("Cardio"))
   await user.type(screen.getByLabelText("Minutes"), "34")
@@ -80,45 +145,133 @@ it("only submits a workout after review and confirmation", async () => {
   })
 })
 
-it("pauses reads while its page is not open and hides missing amounts", async () => {
-  const fetch = vi.fn(async () => Response.json({ status: "disconnected" }))
-  vi.stubGlobal("fetch", fetch)
-  const view = render(page("overview"))
-  await waitFor(() =>
-    expect(screen.getAllByText("Not connected")).toHaveLength(4)
-  )
-  expect(screen.queryByText("₹0.00")).toBeNull()
-  document.dispatchEvent(new Event("visibilitychange"))
-  await waitFor(() => expect(reads(fetch)).toBe(8))
-  view.rerender(page("overview", false))
-  document.dispatchEvent(new Event("visibilitychange"))
-  expect(reads(fetch)).toBe(8)
-})
-
-it("keeps a draft and reads nothing again when switching between pages", async () => {
+it("keeps a gym draft and reads nothing again when switching between pages", async () => {
   const user = userEvent.setup()
-  const fetch = vi.fn(async (input: string) =>
-    Response.json(
-      input.endsWith("/health")
-        ? {
-            status: "live",
-            updated: "2026-12-26T09:30:00Z",
-            values: { steps: 2010, sessions: 0, minutes: null },
-          }
-        : { status: "disconnected" }
-    )
+  const fetch = serve((url) =>
+    url.endsWith("/health") ? live : { status: "disconnected" }
   )
-  vi.stubGlobal("fetch", fetch)
-  const view = render(page("health"))
+  const view = render(page("gym"))
   await user.click(await screen.findByText("Log gym session"))
   await user.type(screen.getByLabelText("Minutes"), "34")
   const calls = fetch.mock.calls.length
   view.rerender(page("expenses"))
   expect(screen.queryByRole("region", { name: "Sentry Health" })).toBeNull()
   expect(screen.getByRole("region", { name: "Expense Filer" })).toBeTruthy()
-  view.rerender(page("health"))
+  view.rerender(page("gym"))
   expect(screen.getByLabelText<HTMLInputElement>("Minutes").value).toBe("34")
   expect(fetch.mock.calls.length).toBe(calls)
+})
+
+it("polls only the open page's source, and stops when the page closes", async () => {
+  vi.useFakeTimers()
+  const fetch = serve()
+  const view = render(page("study"))
+  await settle()
+  act(() => vi.advanceTimersByTime(1))
+  await settle()
+  expect(reads(fetch)).toHaveLength(1)
+  act(() => vi.advanceTimersByTime(60000))
+  await settle()
+  expect(reads(fetch)).toHaveLength(2)
+  expect(reads(fetch).every((u) => u.endsWith("/trackers/study"))).toBe(true)
+
+  view.rerender(page("study", false))
+  act(() => vi.advanceTimersByTime(180000))
+  await settle()
+  expect(reads(fetch)).toHaveLength(2)
+  view.unmount()
+  act(() => vi.advanceTimersByTime(180000))
+  await settle()
+  expect(reads(fetch)).toHaveLength(2)
+})
+
+it("refreshes only the open source when the window becomes visible", async () => {
+  const fetch = serve()
+  render(page("study"))
+  await waitFor(() => expect(reads(fetch)).toHaveLength(1))
+  document.dispatchEvent(new Event("visibilitychange"))
+  await waitFor(() => expect(reads(fetch)).toHaveLength(2))
+  expect(reads(fetch).every((u) => u.endsWith("/trackers/study"))).toBe(true)
+})
+
+it("reuses a read made within a minute and reads again after a forced refresh", async () => {
+  const user = userEvent.setup()
+  const fetch = serve()
+  const view = render(page("overview"))
+  await waitFor(() => expect(reads(fetch)).toHaveLength(4))
+  view.rerender(page("overview", false))
+  view.rerender(page("overview"))
+  await settle()
+  expect(reads(fetch)).toHaveLength(4)
+
+  vi.spyOn(Date, "now").mockReturnValue(Date.now() + 61000)
+  view.rerender(page("overview", false))
+  view.rerender(page("overview"))
+  await waitFor(() => expect(reads(fetch)).toHaveLength(8))
+
+  await user.click(screen.getByRole("button", { name: "Refresh all" }))
+  await waitFor(() => expect(reads(fetch)).toHaveLength(12))
+})
+
+it("does not start a second read while one is still in flight", async () => {
+  const user = userEvent.setup()
+  const fetch = vi.fn(() => new Promise<Response>(() => {}))
+  vi.stubGlobal("fetch", fetch)
+  render(page("study"))
+  await waitFor(() => expect(reads(fetch)).toHaveLength(1))
+  // Refresh all replaces the pending read; the card's own refresh then waits for it.
+  await user.click(screen.getByRole("button", { name: "Refresh all" }))
+  await waitFor(() => expect(reads(fetch)).toHaveLength(2))
+  await user.click(screen.getByRole("button", { name: "Refresh Study Sprint" }))
+  await settle()
+  expect(reads(fetch)).toHaveLength(2)
+})
+
+it("clears an unfinished connection form when its page is left, and leaves no credential in the DOM", async () => {
+  const user = userEvent.setup()
+  serve()
+  const view = render(page("study"))
+  await user.click((await screen.findAllByText("Connect"))[0])
+  await user.type(
+    screen.getByLabelText("Publishable or anon key"),
+    "sb_publishable_synthetic"
+  )
+  view.rerender(page("overview"))
+  view.rerender(page("study"))
+  expect(screen.queryByLabelText("Publishable or anon key")).toBeNull()
+  expect(document.querySelector('input[type="password"]')).toBeNull()
+  await user.click((await screen.findAllByText("Connect"))[0])
+  expect(
+    screen.getByLabelText<HTMLInputElement>("Publishable or anon key").value
+  ).toBe("")
+})
+
+it("clears the connection form when the owner returns to chat", async () => {
+  const user = userEvent.setup()
+  serve()
+  const view = render(page("study"))
+  await user.click((await screen.findAllByText("Connect"))[0])
+  await user.type(
+    screen.getByLabelText("Publishable or anon key"),
+    "sb_publishable_synthetic"
+  )
+  view.rerender(page("study", false))
+  expect(document.querySelector('input[type="password"]')).toBeNull()
+  view.rerender(page("study"))
+  expect(document.querySelector('input[type="password"]')).toBeNull()
+})
+
+it("clears the connection form on cancel", async () => {
+  const user = userEvent.setup()
+  serve()
+  render(page("study"))
+  await user.click((await screen.findAllByText("Connect"))[0])
+  await user.type(
+    screen.getByLabelText("Publishable or anon key"),
+    "sb_publishable_synthetic"
+  )
+  await user.click(screen.getByRole("button", { name: "Cancel" }))
+  expect(document.querySelector('input[type="password"]')).toBeNull()
 })
 
 it("opens the selected Supabase sign-in in a browser without persisting credentials", async () => {

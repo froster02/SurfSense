@@ -14,11 +14,33 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Gym logging from the panel | Switched on; waits for the first real session as its live test |
 | A tab for every tracker | PR #5, approved by the owner; running on the owner's Mac |
 | Guide for other LLMs and this log | PR #6, approved by the owner |
-| Native tracker pages in the sidebar | Draft PR from `feature/frostos-native-tracker-nav`, waits for review |
+| Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | PR #7, draft, waits for Codex review |
+| Action-first Overview, detail pages for Study, LeetCode, Health and Expenses | Not started; follow-up PRs |
 
 **Waits for the owner:** compare the panel's totals with the source apps, and log one real gym session.
 
 **Not tested yet:** the full Python suite, the packaged Electron app, a running container and mobile devices.
+
+## 2026-12-26 · Review fixes and Gym page (PR #7)
+
+Codex requested changes on PR #7 at a37f3e2. Changes:
+
+- **Hidden requests (HIGH).** Each card reads and polls only when its page shows it. Opening Study read one source, not four. Overview reads all four. Visibility changes and the one-minute poll refresh only the open source. Returning to chat stops polling. Unmounting stops it too. A read made within the last minute is reused on return; Refresh all always reads; a read still in flight is not duplicated.
+- **Credential retention (HIGH).** A connection form closes whenever the card's scope changes, so the credential input unmounts. This also covers leaving for chat and cancel. Nothing is persisted. Gym drafts are kept across pages.
+- **Gym page.** Added to the sidebar group. It reads the Health connection once. It lists this week's workouts, newest first, and keeps the logging form. Workouts come from the existing check-in data; unknown kinds show as Other. The backend health summary gains a `gym` list. No migration was applied.
+- **Not done, follow-up PRs.** Action-first Overview. Study, LeetCode, Health and Expenses detail pages; each needs adapter work listed in `docs/architecture/trackers.md`. Browser and narrow-window verification. Restoring the selected page after reload.
+
+Checks that ran:
+
+- Desktop `pnpm test`: 179 files, 1698 passed, 32 skipped.
+- Desktop trackers and dashboard: 12 files, 105 passed, 2 skipped.
+- Docker `pnpm test:docker`: 15 files, 32 passed.
+- `pnpm translations:verify`, `tsc -b`, ESLint on the changed folders, Prettier check: all passed.
+- Production build and Docker-mode build: both passed.
+- Backend `pytest tests/unit/trackers`: 11 passed (run in the project's own environment, not the isolated fallback). `ruff check` and `ruff format --check`: passed.
+- `scripts/check_docs.py`: 204 files, 0 problems. `git diff --check`: clean.
+
+Not run: no browser session. The app was not started, because the local launcher uses the owner's private data and sign-in. Responsive widths, light and dark modes and keyboard focus are unverified. No live tracker data was read.
 
 ## 2026-12-26 · Native tracker pages in the sidebar
 
