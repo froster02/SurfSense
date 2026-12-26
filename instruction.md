@@ -16,7 +16,7 @@ GitHub keeps the fork link for history only. Every branch and PR belongs to `fro
 | Local app: API and workers (FastAPI, SQLite) | `surfsense_local/backend/` |
 | Local app: interface (React, Vite) | `surfsense_local/frontend/` |
 | Desktop shell (Electron) | `surfsense_local/electron/` |
-| Trackers interface | `surfsense_local/frontend/src/features/trackers/`: `tracker-page.tsx` (pages), `tracker-card.tsx`, `gym-week.tsx`, `tracker-nav.tsx` (sidebar group), `tracker-sources.ts` (sources and pages). Wired in `features/dashboard/dashboard-page.tsx` and `left-sidebar.tsx` |
+| Trackers interface | `surfsense_local/frontend/src/features/trackers/`: `tracker-page.tsx` (header, which page), `use-tracker-source.ts` (fetching, polling, clearing), `tracker-readings.ts` (typed replies), `tracker-sources.ts` (sources and pages), one folder per page (`overview/`, `study/`, `leetcode/`, `health/`, `gym/`, `expenses/`), `charts/`, `connection/`. Wired in `features/dashboard/dashboard-page.tsx` |
 | Trackers API | `surfsense_local/backend/modules/trackers/`: `routes.py`, `sync.py` (reads), `signin.py` (OAuth), `spending.py` (totals), `links.py` (trackers without an API) |
 | How Trackers behaves, setup, known gaps | `docs/architecture/trackers.md` |
 | Why past choices were made | `docs/adr/` |
@@ -45,7 +45,9 @@ Update this file when the layout, the rules or the way to verify changes. Put st
 - **Expense analytics.** Group account spending by category, day, week and month, using the ordered merchant rules from Expense Filer a4b446c. See docs/architecture/trackers.md for the private include_details contract.
 - **The sources own the data.** Study Sprint owns dossier progress, LeetcodeAgain owns review stages and history, Sentry Health owns workouts and readings, and Expense Filer owns transactions and rules. The panel reads each one independently.
 - **LeetCode.** Request include_details=true only for the private queue. Leave out problems tagged as a friend's. See docs/architecture/trackers.md for allowed fields.
-- **Accuracy.** Missing values stay unknown, never zero. Money is integer paise. Days follow India time.
+- **Accuracy.** Missing values stay unknown, never zero. Money is integer paise (100 paise = ₹1) and is divided once, in `expenses/money.ts`. Days follow India time through `india-time.ts`; never parse a date-only value with the browser's zone.
+- **Browser storage.** Tracker values stay in memory. Only the choice to hide amounts is stored.
+- **No invented insight.** Priorities are fixed rules. Do not add scores, targets, medical claims or AI labels without a source that provides them.
 - **One write only.** An explicitly confirmed gym session is the only tracker write. It calls the `health_append_gym` database function, which comes from the separate Sentry Health repository. Do not replace it with a read and rewrite of the whole check-in, which can lose data.
 - **Health and sleep.** Show seven dates of steps and sleep with source freshness while keeping gym totals on the Monday week. See docs/architecture/trackers.md for the private include_details contract.
 - **Supabase.** Name the `public` schema in every data request. A project can expose another schema first, and the request then returns 404.
@@ -72,4 +74,16 @@ ruff format --check modules/trackers tests/unit/trackers
 python3 scripts/check_docs.py
 ```
 
-Use invented records and mocked HTTP in tests. Tracker fixtures must match the real response, `{status, updated, values}`, with the week's workouts in `values.gym`; `test_routes.py` pins it. Commands for the other parts of the repository are in `AGENTS.md`.
+A new or changed interface text needs all nine other catalogs; `node scripts/check_translations.mjs` from the root checks them. Run one full Vitest suite at a time: several at once overload the machine and tests time out.
+
+Use invented records and mocked HTTP in tests. Tracker fixtures come from `tests/unit/trackers/detail_contract.json`, the real routes' output for invented sources; `tracker-page-harness.tsx` serves it to the page tests. After an intended API change, rewrite it with `UPDATE_TRACKER_CONTRACT=1 python -m pytest tests/unit/trackers/test_detail_contract.py` and review the diff. Set `STUDY_SPRINT_INDEX` to a copy of google-ae-sprint's `index.html` to run the catalogue check too. Commands for the other parts of the repository are in `AGENTS.md`.
+
+## Run it locally
+
+`SURFSENSE_LOCAL_DATA_DIR=<dir> node surfsense_local/headless/main.ts` runs the app on a checkout; `surfsense_local/headless/` and `docs/architecture/overview.md` give the other settings. One process per data directory. The owner's own instance uses port 4929 and private data: do not stop it, reset it or point a test build at its data directory. For a visual check, use an empty data directory, another loopback port and the invented sources in `tests/unit/trackers/synthetic_sources.py`.
+
+## Milestones
+
+Done: tracker connections, gym logging, the four detail endpoints (PRs #8 to #11), native navigation (PR #7), native tracker pages (PR #12, in review).
+
+Not started, each a separate approved piece of work: AI assistant over approved summaries, daily planner, calendar, routines, writing back to the trackers, encrypted offline cache, exercise-level gym log. The pages were kept free of scaffolding for them.
