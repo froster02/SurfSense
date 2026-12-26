@@ -39,7 +39,8 @@ Update this file when the layout, the rules or the way to verify changes. Put st
 
 ## Tracker rules
 
-- **Privacy.** This repository is public. Keep tokens, OAuth URLs, project keys, real records, private exports, personal links and screenshots out of git, tests, issues, PRs and logs. Never supply health or financial data to AI or document indexing. Only aggregates reach the panel.
+- **Study dossier.** Expose topic progress for the 50 questions in nine Study Sprint patterns. IDs are positions in the source page, so run the catalogue check in docs/architecture/trackers.md after the source changes.
+- **Privacy.** This repository is public. Keep tokens, OAuth URLs, project keys, real records, private exports, personal links and screenshots out of git, tests, issues, PRs and logs. Never supply health or financial data to AI or document indexing. Default summaries stay aggregate-only, apart from this week's workouts. A private include_details request adds only the fields listed in docs/architecture/trackers.md.
 - **Single owner.** All workspaces in one installation share the encrypted tracker connections. Never expose an unauthenticated instance or connect another person's account.
 - **Expense analytics.** Group account spending by category, day, week and month, using the ordered merchant rules from Expense Filer a4b446c. See docs/architecture/trackers.md for the private include_details contract.
 - **The sources own the data.** Study Sprint owns dossier progress, LeetcodeAgain owns review stages and history, Sentry Health owns workouts and readings, and Expense Filer owns transactions and rules. The panel reads each one independently.

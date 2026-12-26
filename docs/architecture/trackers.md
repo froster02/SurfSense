@@ -2,6 +2,10 @@
 
 The sidebar's Trackers group opens native pages in the main column: an Overview and one page per tracker. Tracking works without a model. The four sources retain their own business data. This integration polls their APIs. It does not import private documents into SurfSense search or chat.
 
+## Study dossier details
+
+GET /trackers/study?include_details=true adds values.total and values.topics. Each topic has a name, completed count and items with id, title, difficulty, mustDo and completed. Missing cloud progress returns only a null completed count. The mapping follows google-ae-sprint 9a02590 index.html. IDs are positions in that page. Out-of-range IDs fail closed, but a reorder with unchanged IDs cannot be detected from the progress record. After any change to the source page, check the mapping by running the Study tests with STUDY_SPRINT_INDEX set to the path of its index.html. A lasting fix belongs in the source: store progress under a stable question key instead of a position. The default request is unchanged. This is a private, read-only endpoint. No data goes to chat.
+
 ## Connect
 
 Use your own build. The original project's published images lack the Trackers panel. Keep SurfSense sign-in enabled and use a private single-owner instance. Everyone with access to that instance can see the summaries and submit gym sessions. On a remote device use a trusted HTTPS origin.

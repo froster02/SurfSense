@@ -10,6 +10,7 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 
 | Work | State |
 |---|---|
+| Study dossier details | Backend in review. UI and live comparison pending |
 | Trackers panel with four live sources and links to the rest | Merged in PRs #2 to #4 |
 | Expense analytics details | Backend in review. UI and live comparison pending |
 | Gym logging from the panel | Switched on; waits for the first real session as its live test |
@@ -90,6 +91,14 @@ Not run: no browser session. The app was not started, because the local launcher
 - Added the "Now" section and the logging rules above.
 - AGENTS.md now says to commit, push and open a draft PR without being asked, as the owner requested on this date. It said the opposite before. Merging still needs approval.
 - Documentation only. The docs check passed and every path named in instruction.md exists. No app tests were run.
+
+## 2026-12-26 · Study dossier details
+
+- Expose topic progress for the 50 questions in nine Study Sprint patterns. The default summary stays unchanged.
+- 11 isolated tracker tests passed with synthetic data. Ruff passed. No live data, UI checks or full backend suite.
+- Independent review of PR #9 after merging main with PR #7. All nine topics and 50 questions, with order, difficulty and must-do flags, equal the source page at 9a02590, which is still its latest version.
+- Added an opt-in test that compares the mapping with the source page. It passes on the current page and fails when two questions are swapped. It is skipped unless STUDY_SPRINT_INDEX is set. No defect was found in the adapter.
+- 16 tracker tests passed and the opt-in one was skipped, in the project's own environment, with Ruff. The opt-in test passed when run with the page. Live data, UI and the full backend suite were not run.
 
 ## 2026-12-26 · Gym logging switched on
 

@@ -137,6 +137,10 @@ def read(
             for k, v in rows[0]["data"].items()
         ):
             raise ValueError
+        if include_details:
+            from modules.trackers.study import dossier
+
+            return dossier(rows[0]["data"])
         return {"completed": len(rows[0]["data"])}
     if tracker == "health":
         monday = today - timedelta(days=today.weekday())
