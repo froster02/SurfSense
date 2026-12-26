@@ -135,7 +135,8 @@ its lock entry is valid.
 
 ## Boundaries
 
-- Do not commit, push or open a PR unless asked.
+- Commit, push the feature branch and open or update a draft PR without being asked: a standing request from the owner. Log the work in PROGRESS.md in the same PR.
+- Do not merge, deploy, change production data or apply a live migration without explicit approval.
 
 ## Security
 

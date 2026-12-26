@@ -1,5 +1,37 @@
 # Project progress
 
+What is happening now, then the work log. Read "Now" first.
+
+**Keeping it:** update "Now" and add a log entry in the same PR as the work. Each piece of work gets one `## date · topic` section, newest section first; follow-ups go at the end of their section. Write what changed, why, the checks that ran with their real results, what was skipped, and what waits for the owner. Correct a wrong entry with a new one instead of rewriting it. The repository is public: no personal values, keys or private links.
+
+## Now
+
+As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSense/pulls).
+
+| Work | State |
+|---|---|
+| Trackers panel with four live sources and links to the rest | Merged in PRs #2 to #4 |
+| Gym logging from the panel | Switched on; waits for the first real session as its live test |
+| A tab for every tracker | PR #5, open |
+| Guide for other LLMs and this log | In the PR that adds this section |
+
+**Waits for the owner:** compare the panel's totals with the source apps, log one real gym session, and review the open PRs.
+
+**Not tested yet:** the full Python suite, the packaged Electron app, a running container and mobile devices.
+
+## 2026-12-26 · Project guide and work log
+
+- Rewrote instruction.md as a starting point for any LLM: what the project is, a map of the code, how to work, the tracker rules and how to verify. The earlier rules are kept.
+- Added the "Now" section and the logging rules above.
+- AGENTS.md now says to commit, push and open a draft PR without being asked, as the owner requested on this date. It said the opposite before. Merging still needs approval.
+- Documentation only. The docs check passed and every path named in instruction.md exists. No app tests were run.
+
+## 2026-12-26 · Gym logging switched on
+
+- With the owner's approval, the health_append_gym function was installed in the live health database and the companion Sentry Health PR #13 was merged. This replaces the "not installed" and "live database has not been changed" notes below.
+- The function was tested with an invented session that was then rolled back. A retry did not create a duplicate. The panel's button has not been used with a real session yet.
+- No code changed in this repository.
+
 ## 2026-12-26 · Tracker integration
 
 - Reviewed dashboard navigation, network consent, encrypted storage and the four source schemas. Proposal in PR #1. The owner chose independent development here while retaining the fork network and existing PRs.

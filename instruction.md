@@ -1,21 +1,71 @@
-# Working on this independent SurfSense project
+# Start here: guide for any LLM or person new to this project
 
-The owner maintains froster02/SurfSense as an independent personal project. GitHub keeps the fork relationship to preserve history. Every branch and pull request belongs here and targets main. Never submit this work to MODSetter or ask upstream to merge it. Preserve Apache-2.0 and the original notices.
+Read this file, then `AGENTS.md` (code rules), then the top of `PROGRESS.md` (what is happening now). Open other docs only when the task needs them.
 
-## Start here
+## What this is
 
-Read AGENTS.md, this file and PROGRESS.md. Check git status and confirm origin before publishing. Keep unrelated changes intact. Log work and actual test results in PROGRESS.md. Use a feature branch. Push reviewed changes and open or update a PR against froster02/SurfSense only. Do not merge, deploy, change production data or apply a live migration without the owner's explicit approval.
+froster02's independent copy of SurfSense: a private desktop app that answers questions from your own documents, with citations. It runs on your machine. On top of it, this project adds **Trackers**, one panel that brings the owner's study, coding, health and spending trackers together.
 
-## Trackers
+GitHub keeps the fork link for history only. Every branch and PR belongs to `froster02/SurfSense` and targets `main`. Never send this work to MODSetter or ask upstream to merge it. Keep Apache-2.0 and the original notices. `README.md` and its translations still carry the original project's text, so its download links do not contain Trackers.
 
-The app runs from surfsense_local. frontend/src/features/dashboard/dashboard-page.tsx opens frontend/src/features/trackers/trackers-dialog.tsx. The local API registers backend/modules/trackers/routes.py. Read sync.py, signin.py and spending.py before changing data handling. The separate root backend/ is not the local app.
+## Where things are
 
-This is a single-owner workspace. All workspaces in one installation share encrypted tracker connections. Never expose an unauthenticated instance or connect other people's accounts. Keep tokens, OAuth URLs, real records, private exports and screenshots out of git, tests, issue text and logs. Only aggregate counts go to the panel. Never supply health or financial data to AI or document indexing.
+| Need | Look in |
+|---|---|
+| App map: processes, storage, offline rules | `docs/architecture/overview.md` |
+| Local app: API and workers (FastAPI, SQLite) | `surfsense_local/backend/` |
+| Local app: interface (React, Vite) | `surfsense_local/frontend/` |
+| Desktop shell (Electron) | `surfsense_local/electron/` |
+| Trackers interface | `surfsense_local/frontend/src/features/trackers/`, opened from `features/dashboard/dashboard-page.tsx` |
+| Trackers API | `surfsense_local/backend/modules/trackers/`: `routes.py`, `sync.py` (reads), `signin.py` (OAuth), `spending.py` (totals), `links.py` (trackers without an API) |
+| How Trackers behaves, setup, known gaps | `docs/architecture/trackers.md` |
+| Why past choices were made | `docs/adr/` |
+| Website, not the app | `www/` |
+| Original project's servers, not the app's API | root `backend/` |
 
-Study Sprint owns dossier progress. LeetcodeAgain owns review stages and history. Sentry Health owns workouts and readings. Expense Filer owns transactions and rules. Missing values stay unknown. Keep quantities in integer paise and use India time. The panel reads each source independently. Only explicit gym confirmation can write tracker data. The health_append_gym RPC is in the Sentry Health companion PR. Do not replace it with a read-modify-write of the whole check-in.
+## How to work
 
-## Verification
+1. **Start.** Run `git status`, confirm `origin` is `froster02/SurfSense`, and check open PRs so two sessions do not edit the same files. Leave unrelated changes alone.
+2. **Branch** from the latest `main`. One goal per branch.
+3. **Build small.** Follow the ponytail idea: question whether code is needed, reuse what is here, then the standard library or platform, then an installed dependency, and only then write the least new code. Never trim validation, security, error handling, accessibility or tests to get there.
+4. **Report short.** Follow the caveman idea: drop filler, keep every fact, number, path, command, error and warning exact. This is for replies. Docs, commits and PRs stay in normal sentences.
+5. **Log.** Update `PROGRESS.md` in the same PR as the work, by the rules at its top.
+6. **Publish.** Commit, push the feature branch and open or update a draft PR without waiting to be asked. Use the PR template and list the checks that ran.
+7. **Stop for approval.** Merging, deploying, publishing a build, changing production data and applying a live migration each need the owner's explicit yes.
 
-Use the pinned frontend package manager. Run pnpm translations, pnpm translations:verify and pnpm build in surfsense_local/frontend. Run pnpm exec vitest run --project desktop --tags-filter '!docker' src/features/trackers src/features/dashboard and pnpm exec vitest run --project docker src/features/trackers. The Docker-only dashboard tests require --project docker --tags-filter docker.
+Caveman and ponytail are optional agent skills. Load them if your tool has them. If not, steps 3 and 4 are enough. Do not copy skills into this repository.
 
-In surfsense_local/backend use Python 3.12 and the project environment. Run python -m pytest tests/unit/trackers, ruff check modules/trackers tests/unit/trackers and ruff format --check modules/trackers tests/unit/trackers. The focused tests can also run with --noconftest in a minimal environment. Use synthetic fixtures and mocked HTTP. Run python3 scripts/check_docs.py from the root. Record any skipped suites.
+Update this file when the layout, the rules or the way to verify changes. Put status and results in `PROGRESS.md`, not here.
+
+## Tracker rules
+
+- **Privacy.** This repository is public. Keep tokens, OAuth URLs, project keys, real records, private exports, personal links and screenshots out of git, tests, issues, PRs and logs. Never supply health or financial data to AI or document indexing. Only aggregates reach the panel.
+- **Single owner.** All workspaces in one installation share the encrypted tracker connections. Never expose an unauthenticated instance or connect another person's account.
+- **The sources own the data.** Study Sprint owns dossier progress, LeetcodeAgain owns review stages and history, Sentry Health owns workouts and readings, and Expense Filer owns transactions and rules. The panel reads each one independently.
+- **Accuracy.** Missing values stay unknown, never zero. Money is integer paise. Days follow India time.
+- **One write only.** An explicitly confirmed gym session is the only tracker write. It calls the `health_append_gym` database function, which comes from the separate Sentry Health repository. Do not replace it with a read and rewrite of the whole check-in, which can lose data.
+- **Supabase.** Name the `public` schema in every data request. A project can expose another schema first, and the request then returns 404.
+
+## Verify
+
+Run what your change touches and record any suite you skipped.
+
+```bash
+# frontend, with the pinned pnpm
+cd surfsense_local/frontend
+pnpm translations && pnpm translations:verify && pnpm build
+pnpm exec vitest run --project desktop --tags-filter '!docker' src/features/trackers src/features/dashboard
+pnpm exec vitest run --project docker src/features/trackers
+pnpm exec vitest run --project docker --tags-filter docker src/features/dashboard
+
+# backend, Python 3.12 and the project environment
+cd surfsense_local/backend
+python -m pytest tests/unit/trackers      # add --noconftest in a minimal environment
+ruff check modules/trackers tests/unit/trackers
+ruff format --check modules/trackers tests/unit/trackers
+
+# docs, from the repository root
+python3 scripts/check_docs.py
+```
+
+Use invented records and mocked HTTP in tests. Commands for the other parts of the repository are in `AGENTS.md`.
