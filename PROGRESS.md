@@ -14,6 +14,7 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Expense analytics details | Backend in review. UI and live comparison pending |
 | Gym logging from the panel | Switched on; waits for the first real session as its live test |
 | A tab for every tracker | PR #5, approved by the owner; running on the owner's Mac |
+| LeetCode due queue | Read-only API in review. UI and live verification pending |
 | Guide for other LLMs and this log | PR #6, approved by the owner |
 | Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | Merged in PR #7 |
 | Action-first Overview, detail pages for Study, LeetCode, Health and Expenses | Not started; follow-up PRs |
@@ -111,6 +112,16 @@ Not run: no browser session. The app was not started, because the local launcher
 - Added a confirmation step for gym sessions. The companion health branch adds a retry-safe database function and workout logging. All 123 Sentry app tests and 57 server tests passed. The live database has not been changed.
 - Eight isolated tracker API and adapter tests passed with synthetic data and mocked HTTP. No account sessions, production records or external AI calls were used.
 - Pending owner setup includes Supabase OAuth redirects, individual sign-ins, LeetcodeAgain credentials and review of the optional gym migration. Live personal totals remain unverified.
+
+### LeetCode due queue
+
+- Added opt-in due problem details to the existing authenticated read. Overview counts and review schedules stay unchanged.
+- Eleven isolated tracker tests passed with synthetic responses, including nested queue data, India dates and privacy. Ruff passed. No live account reads, UI changes or full backend suite.
+- Standardized the unmerged request flag on include_details=true across the four source PRs.
+- Independent review of PR #8 against LeetcodeAgain 380231b, after merging main with PR #7. Both route tests from the merge conflict are kept.
+- Fixed: problems tagged as a friend's were counted and queued as the owner's (HIGH). LeetcodeAgain leaves them out of its due list, emails and progress. This also corrects the default summary, so its counts can drop.
+- Fixed: problems due on the same day were ordered by name, so the first three could differ from LeetcodeAgain (MEDIUM). They now follow the due time.
+- 24 tracker tests passed in the project's own environment, with Ruff. The two new behaviour tests failed before the fixes. Live data, UI and the full backend suite were not run.
 
 ### Panel verification
 

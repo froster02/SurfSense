@@ -44,20 +44,45 @@ def read(
         )
         rows = response.raise_for_status().json()["reviews"]
         seen = set()
-        due = mastered = 0
+        queue = []
+        reviews = due = mastered = 0
         for row in rows:
             slug = row["titleSlug"]
             if not slug or slug in seen or not isinstance(row["mastered"], bool):
                 raise ValueError
             seen.add(slug)
+            # The source keeps a friend's problems out of the owner's numbers.
+            if row.get("owner") == "friend":
+                continue
+            reviews += 1
             if row["mastered"]:
                 mastered += 1
             else:
                 timestamp = datetime.fromisoformat(row["nextReviewAt"])
                 if timestamp.tzinfo is None:
                     raise ValueError
-                due += timestamp.astimezone(IST).date() <= today
-        return {"reviews": len(seen), "due": due, "mastered": mastered}
+                day = timestamp.astimezone(IST).date()
+                if day > today:
+                    continue
+                due += 1
+                if include_details:
+                    title = row["problemName"]
+                    if (
+                        not re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug)
+                        or not isinstance(title, str)
+                        or not title.strip()
+                    ):
+                        raise ValueError
+                    item = {"slug": slug, "title": title, "dueDate": day.isoformat()}
+                    queue.append((timestamp, slug, item))
+        summary: dict[str, int | list[dict[str, str]] | None] = {
+            "reviews": reviews,
+            "due": due,
+            "mastered": mastered,
+        }
+        if include_details:
+            summary["queue"] = [item for _, _, item in sorted(queue)]
+        return summary
     headers = rest_headers(account)
     if tracker == "study":
         rows = (

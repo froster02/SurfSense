@@ -249,3 +249,58 @@ def test_health_envelope_puts_this_weeks_workouts_under_values(app):
             {"day": today.isoformat(), "type": "Strength", "minutes": 45},
         ],
     }
+
+
+def test_owner_can_request_only_due_leetcode_problems(app):
+    """Keep the overview aggregate-only and never expose notes or source URLs."""
+    rows = [
+        {
+            "titleSlug": slug,
+            "problemName": slug.title(),
+            "mastered": False,
+            "nextReviewAt": f"2001-01-0{day}T18:30:00Z",
+            "note": "private",
+            "lcNote": "private",
+            "owner": "private",
+            "url": "https://private.invalid",
+        }
+        for slug, day in [("four", 4), ("two", 2), ("one", 1), ("three", 3)]
+    ]
+    rows.extend(
+        [
+            {
+                "titleSlug": "later",
+                "mastered": False,
+                "nextReviewAt": "2099-01-01T00:00:00Z",
+            },
+            {"titleSlug": "done", "mastered": True, "nextReviewAt": None},
+        ]
+    )
+    calls = []
+
+    def serve(req):
+        calls.append(req.url.path)
+        return httpx.Response(200, json={"reviews": rows})
+
+    app.dependency_overrides[network] = lambda: httpx.Client(
+        transport=httpx.MockTransport(serve)
+    )
+    client = TestClient(app)
+    url = "/trackers/leetcode"
+    detail = url + "?include_details=true"
+    assert client.get(detail).json() == {"status": "disconnected"}
+    with app.state.session_factory.begin() as session:
+        service.set_enabled(session, "host:leetcodeagain.vercel.app", True)
+    connected = client.post(url, json={"key": "lcg_" + "b" * 64})
+    assert "queue" not in connected.text
+    assert client.get(url).json()["values"] == {"reviews": 6, "mastered": 1, "due": 4}
+    result = client.get(detail)
+    assert calls == ["/api/reviews"] * 3
+    assert "no-store" in result.headers["cache-control"]
+    assert result.json()["values"]["queue"] == [
+        {"slug": slug, "title": slug.title(), "dueDate": f"2001-01-0{i}"}
+        for i, slug in enumerate(["one", "two", "three", "four"], 2)
+    ]
+    assert "private" not in result.text
+    rows[0]["titleSlug"] = "../unsafe"
+    assert client.get(detail).json() == {"status": "unavailable"}
