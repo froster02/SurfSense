@@ -71,7 +71,7 @@ afterSign: ./scripts/opencode/after-sign.mjs
 # signs its release*.yml (ADR 0091).
 publish:
   provider: github
-  owner: MODSetter
+  owner: froster02
   repo: SurfSense
   channel: stable
   # Written into app-update.yml whatever signs the build, so NsisUpdater always
@@ -161,7 +161,7 @@ snapcraft:
   base: core24
   publish:
     provider: github
-    owner: MODSetter
+    owner: froster02
     repo: SurfSense
     channel: stable
   core24:

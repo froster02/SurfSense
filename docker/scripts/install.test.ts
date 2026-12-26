@@ -24,7 +24,7 @@ case "$*" in
   ps\\ -aq\\ *) flag found && echo c0ffee; exit 0 ;;
   ps\\ *) cat "$here/found" 2>/dev/null; exit 0 ;;
   "inspect c0ffee") printf '[{"Config":{"Labels":{"com.docker.compose.project.working_dir":"%s"}}}]' "$(cat "$here/found")" ;;
-  "compose config --images") echo ghcr.io/modsetter/surfsense:latest ;;
+  "compose config --images") cat "$here/image" 2>/dev/null || echo example.invalid/test:latest ;;
   image\\ inspect\\ *) flag image-id && cat "$here/image-id" || exit 1 ;;
   "compose pull") flag pull-fails && exit 1; flag next-id && cp "$here/next-id" "$here/image-id"; exit 0 ;;
   compose\\ up\\ *) flag up-fails && exit 1; exit 0 ;;
@@ -100,7 +100,16 @@ function runIn(command: string, args: string[], cwd: string, path: string): Run 
 for (const installer of INSTALLERS) {
   describe(installer.name, { skip: !installer.available && "pwsh is not installed" }, () => {
     const run = (cwd = join(work, "cwd")): Run => installer.run(cwd, `${bin}${delimiter}${process.env.PATH}`)
-    const install = (): string => join(work, "cwd", "surfsense")
+    const install = (): string => join(work, "cwd", "froster02-surfsense")
+
+    test("the personal build never pulls an image", () => {
+      set("image", "froster02/surfsense:local")
+      assert.notEqual(run().status, 0)
+      set("image-id", "sha256:local")
+      assert.equal(run().status, 0)
+      assert.ok(!calls().some((call) => call.endsWith(":: compose pull")))
+      assert.ok(calls().some((call) => call.includes("--pull never")))
+    })
 
     test("a first run installs into ./surfsense, starts it and says a password comes next", () => {
       const { status, out } = run()
@@ -164,11 +173,11 @@ for (const installer of INSTALLERS) {
       mkdirSync(elsewhere)
       const { status, out } = run(elsewhere)
       assert.equal(status, 0, out)
-      assert.ok(!existsSync(join(elsewhere, "surfsense")))
+      assert.ok(!existsSync(join(elsewhere, "froster02-surfsense")))
       assert.match(out, /already up to date|updated/)
     })
 
-    test("a ./surfsense holding something else is left alone", () => {
+    test("a ./froster02-surfsense holding something else is left alone", () => {
       mkdirSync(install())
       writeFileSync(join(install(), "docker-compose.yml"), LEGACY_COMPOSE)
       writeFileSync(join(install(), ".env"), "SURFSENSE_VARIANT=cuda\n")

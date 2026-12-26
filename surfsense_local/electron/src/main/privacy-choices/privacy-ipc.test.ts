@@ -43,7 +43,7 @@ function mainProcess(
     writeUpdatePrefs: (next) => (prefs = next),
     updates: { host: "github.com", mirror: false },
     lastRequest: () => ({
-      url: "https://github.com/MODSetter/SurfSense/releases/latest/download/release-linux.yml",
+      url: "https://github.com/froster02/SurfSense/releases/latest/download/release-linux.yml",
       headers: { "User-Agent": "SurfSense" },
     }),
     usageHost: "usage.surfsense.com",
@@ -103,7 +103,7 @@ test("the state says where each switch sends, what was sent, and that nothing wa
       mirror: false,
       lastCheckedAt: null,
       lastRequest: {
-        url: "https://github.com/MODSetter/SurfSense/releases/latest/download/release-linux.yml",
+        url: "https://github.com/froster02/SurfSense/releases/latest/download/release-linux.yml",
         headers: { "User-Agent": "SurfSense" },
       },
     },

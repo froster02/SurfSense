@@ -1448,7 +1448,7 @@ describe("plugins settings", () => {
 
     const opened = new URL(String(openExternal.mock.calls[0]?.[0]))
     expect(opened.origin + opened.pathname).toBe(
-      "https://github.com/MODSetter/SurfSense/issues/new"
+      "https://github.com/froster02/SurfSense/issues/new"
     )
     expect(Object.fromEntries(opened.searchParams)).toEqual({
       template: "plugin-submit.yml",

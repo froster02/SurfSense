@@ -1,7 +1,7 @@
 import type { Plugin } from "../api"
 
 // The registry's submission form; GitHub fills a question from the query by its id.
-const SUBMISSION_FORM = "https://github.com/MODSetter/SurfSense/issues/new"
+const SUBMISSION_FORM = "https://github.com/froster02/SurfSense/issues/new"
 
 /** A custom plugin, already tried here, offered to everyone through the registry. */
 export function registrySubmissionUrl(plugin: Plugin): string {

@@ -2,7 +2,7 @@
 // Latest release, or an admin policy's mirror. Installers download from the
 // release the manifest's version names.
 
-const RELEASES = "https://github.com/MODSetter/SurfSense/releases"
+const RELEASES = "https://github.com/froster02/SurfSense/releases"
 
 /** It moves only when a release is published. */
 export const GITHUB_LATEST_DOWNLOAD = `${RELEASES}/latest/download/`

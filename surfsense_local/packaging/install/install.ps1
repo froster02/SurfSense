@@ -25,8 +25,8 @@
     # Invoke-WebRequest's progress bar slows a 1 GB download to a crawl on 5.1.
     $ProgressPreference = 'SilentlyContinue'
 
-    $Repo = 'https://github.com/MODSetter/SurfSense'
-    $DownloadsPage = 'https://www.surfsense.com/downloads'
+    $Repo = 'https://github.com/froster02/SurfSense'
+    $DownloadsPage = 'https://github.com/froster02/SurfSense/releases'
     $Installer = 'SurfSense-Setup.exe'
     # electron-builder's NSIS key, named by the UUID v5 of the appId com.surfsense.app.
     $InstallKey = 'Software\9a7516bd-33e2-5724-857c-bd937d1ea1f8'

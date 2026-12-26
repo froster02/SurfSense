@@ -1,9 +1,3 @@
 # Security
 
-Do not file public issues for vulnerabilities.
-
-Report them with [GitHub private vulnerability reporting](https://github.com/MODSetter/SurfSense/security/advisories/new). If that is unavailable, email `vermarohanfinal@gmail.com` (same address as [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)).
-
-Include the tree (`surfsense_local`, `backend`, `www`, or the self-hosted stack on the `legacy` branch), a reproduction, and impact.
-
-We will acknowledge the report and fix before any public disclosure.
+Do not post vulnerabilities or personal records in public issues. Use [private reporting](https://github.com/froster02/SurfSense/security/advisories/new) when enabled or contact this repository's owner privately. Include the affected revision and a reproduction with invented data. Redact credentials, exports, URLs containing secrets, and account details.

@@ -61,7 +61,7 @@ describe("AboutSettings", () => {
     await user.click(await screen.findByRole("link", { name: "Release notes" }))
 
     expect(bridge.openExternal).toHaveBeenCalledWith(
-      "https://github.com/MODSetter/SurfSense/releases/tag/v2.0.2"
+      "https://github.com/froster02/SurfSense/releases/tag/v2.0.2"
     )
   })
 
@@ -80,7 +80,7 @@ describe("AboutSettings", () => {
       [
         "https://www.surfsense.com/docs?utm_source=desktop&utm_medium=app&utm_content=about_docs&app_version=2.0.2",
       ],
-      ["https://github.com/MODSetter/SurfSense"],
+      ["https://github.com/froster02/SurfSense"],
     ])
   })
 
@@ -111,6 +111,6 @@ describe("AboutSettings in the Docker image", { tags: ["docker"] }, () => {
     expect(await screen.findByText("Version 2.0.3")).toBeTruthy()
     expect(
       screen.getByRole("link", { name: "Release notes" }).getAttribute("href")
-    ).toBe("https://github.com/MODSetter/SurfSense/releases/tag/v2.0.3")
+    ).toBe("https://github.com/froster02/SurfSense/releases/tag/v2.0.3")
   })
 })

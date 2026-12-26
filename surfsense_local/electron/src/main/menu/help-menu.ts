@@ -4,7 +4,7 @@ import type { MenuItemConstructorOptions } from "electron"
 const DOCS_URL = "https://www.surfsense.com/docs"
 // Mirrors frontend/src/features/guides/guide-links.ts.
 const GUIDES_URL = "https://www.surfsense.com/docs/v2/guides"
-const GITHUB_URL = "https://github.com/MODSetter/SurfSense"
+const GITHUB_URL = "https://github.com/froster02/SurfSense"
 const RELEASES_URL = `${GITHUB_URL}/releases/tag`
 
 // Says which app version a docs visit came from; surfsense.com only, never GitHub.

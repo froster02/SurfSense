@@ -6,8 +6,8 @@ import type { ManifestRequest, UpdateFeed } from "./latest-manifest.ts"
 import { signManifest } from "./manifest-signature.ts"
 import { surfSenseFeedOptions } from "./surfsense-feed-provider.ts"
 
-const GITHUB_FEED = "https://github.com/MODSetter/SurfSense/releases/latest/download/release.yml"
-const RELEASE = "https://github.com/MODSetter/SurfSense/releases/download/v2.5.0/"
+const GITHUB_FEED = "https://github.com/froster02/SurfSense/releases/latest/download/release.yml"
+const RELEASE = "https://github.com/froster02/SurfSense/releases/download/v2.5.0/"
 const MIRROR = "https://updates.corp.example/surfsense/"
 const MIRROR_HEADERS = {
   "X-SurfSense-Version": "2.4.0",
@@ -72,7 +72,7 @@ function network(answers: Record<string, Answer>) {
 function provider(feed: Partial<UpdateFeed> & Pick<UpdateFeed, "fetch">) {
   const seen: ManifestRequest[] = []
   const options = surfSenseFeedOptions({
-    base: "https://github.com/MODSetter/SurfSense/releases/latest/download/",
+    base: "https://github.com/froster02/SurfSense/releases/latest/download/",
     mirror: false,
     channelFile: "release.yml",
     headers: {},
@@ -171,7 +171,7 @@ test("a release that carries an earlier Windows build's manifest points at that 
 
   assert.deepEqual(
     feed.resolveFiles(info).map((file) => file.url.href),
-    ["https://github.com/MODSetter/SurfSense/releases/download/v2.4.0/SurfSense-Setup.exe"]
+    ["https://github.com/froster02/SurfSense/releases/download/v2.4.0/SurfSense-Setup.exe"]
   )
 })
 
@@ -258,7 +258,7 @@ test("differential updates ask GitHub's CDN for one range at a time", () => {
   // AppUpdater builds every provider with multi-range requests on
   // (createProviderRuntimeOptions); the release CDN answers those with 501.
   const options = surfSenseFeedOptions({
-    base: "https://github.com/MODSetter/SurfSense/releases/latest/download/",
+    base: "https://github.com/froster02/SurfSense/releases/latest/download/",
     mirror: false,
     channelFile: "release.yml",
     headers: {},
