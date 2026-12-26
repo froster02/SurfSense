@@ -20,13 +20,29 @@ function serve(links: unknown) {
   return fetch
 }
 
+it("opens a live tracker's own app from its card", async () => {
+  const opener = vi.fn()
+  vi.stubGlobal("open", opener)
+  serve([{ title: "Study", url: "https://example.com/study", source: "study" }])
+  await userEvent
+    .setup()
+    .click(await screen.findByRole("button", { name: "Open Study Sprint" }))
+  expect(opener).toHaveBeenCalledWith(
+    "https://example.com/study",
+    "_blank",
+    "noopener,noreferrer"
+  )
+  expect(screen.queryByText("Opens in its own app")).toBeNull()
+  expect(screen.queryByRole("tab", { name: "Study" })).toBeNull()
+})
+
 it("opens a tracker that has no data to read in its own app", async () => {
   const opener = vi.fn()
   vi.stubGlobal("open", opener)
   serve([{ title: "Synthetic plan", url: "https://example.com/plan" }])
   await userEvent
     .setup()
-    .click(await screen.findByRole("button", { name: "Synthetic plan" }))
+    .click(await screen.findByRole("button", { name: "Open Synthetic plan" }))
   expect(opener).toHaveBeenCalledWith(
     "https://example.com/plan",
     "_blank",
