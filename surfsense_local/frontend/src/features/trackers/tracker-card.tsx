@@ -1,37 +1,26 @@
 import { useEffect, useState, useRef, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog"
-import {
-  Cards01Icon,
-  ChartHistogramIcon,
-  NotebookTextIcon,
-  ClockIcon,
-  RefreshCwIcon,
-} from "@/components/ui/icons"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { RefreshCwIcon } from "@/components/ui/icons"
 import { intl } from "@/i18n/intl"
 import { requestJson } from "@/lib/api"
 import { openConfirmedLink } from "@/features/external-links/open-confirmed-link"
 import { GymForm } from "./gym-form"
-import { OpenTrackerButton, TrackerLinks } from "./tracker-links"
-import { useTrackerLinks } from "./use-tracker-links"
+import { GymWeek, type GymEntry } from "./gym-week"
+import { OpenTrackerButton } from "./tracker-links"
+import {
+  trackerMeasures,
+  type TrackerSource,
+  type TrackerView,
+} from "./tracker-sources"
 
-const sources = [
-  { id: "study", title: "Study Sprint", icon: NotebookTextIcon },
-  { id: "leetcode", title: "LeetcodeAgain", icon: ChartHistogramIcon },
-  { id: "health", title: "Sentry Health", icon: ClockIcon },
-  { id: "expenses", title: "Expense Filer", icon: Cards01Icon },
-] as const
-type Source = (typeof sources)[number]
+// The API nests the week's workouts in `values` beside the numbers.
 type Result =
-  | { status: "live"; updated: string; values: Record<string, number | null> }
+  | {
+      status: "live"
+      updated: string
+      values: Record<string, number | null | GymEntry[]>
+    }
   | { status: "pending"; url: string; callback: string }
   | {
       status: "disconnected" | "expired" | "unavailable" | "invalid" | "loading"
@@ -41,108 +30,59 @@ const currency = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
 })
+// The poll interval: a page reopened within it shows the read it already has.
+const FRESH_MS = 60000
 
-function measures(id: Source["id"]) {
-  switch (id) {
-    case "study":
-      return [
-        [
-          "completed",
-          intl.formatMessage({
-            id: "trackers_study_completed_label",
-            defaultMessage: "Dossier items completed",
-          }),
-        ],
-      ]
-    case "leetcode":
-      return [
-        [
-          "due",
-          intl.formatMessage({
-            id: "trackers_reviews_due_label",
-            defaultMessage: "Due today or overdue",
-          }),
-        ],
-        [
-          "mastered",
-          intl.formatMessage({
-            id: "trackers_reviews_mastered_label",
-            defaultMessage: "Mastered",
-          }),
-        ],
-        [
-          "reviews",
-          intl.formatMessage({
-            id: "trackers_reviews_total_label",
-            defaultMessage: "Tracked",
-          }),
-        ],
-      ]
-    case "health":
-      return [
-        [
-          "steps",
-          intl.formatMessage({
-            id: "trackers_health_steps_label",
-            defaultMessage: "Steps today",
-          }),
-        ],
-        [
-          "minutes",
-          intl.formatMessage({
-            id: "trackers_health_duration_label",
-            defaultMessage: "Gym minutes this week",
-          }),
-        ],
-        [
-          "sessions",
-          intl.formatMessage({
-            id: "trackers_health_sessions_label",
-            defaultMessage: "Sessions",
-          }),
-        ],
-      ]
-    case "expenses":
-      return [
-        [
-          "spent",
-          intl.formatMessage({
-            id: "trackers_expenses_month_label",
-            defaultMessage: "Spent this month",
-          }),
-        ],
-        [
-          "purchases",
-          intl.formatMessage({
-            id: "trackers_expenses_count_label",
-            defaultMessage: "Counted debits",
-          }),
-        ],
-      ]
-  }
-}
-
-function TrackerCard({
+/**
+ * Reads only while `active`: a card on a page the owner is not viewing makes no
+ * request and no timer, and reads again when its page opens.
+ */
+export function TrackerCard({
   source,
   revision,
+  active,
   hidden,
+  page,
+  detail = "summary",
   appUrl,
 }: {
-  source: Source
+  source: TrackerSource
   revision: number
+  active: boolean
+  // Out of the page's scope: stays mounted so a draft survives navigation.
   hidden: boolean
+  // The page being shown, so a form is cleared when any page change happens.
+  page: TrackerView
+  // "gym" shows this week's workouts and the logging form on the Gym page.
+  detail?: "summary" | "gym"
   appUrl?: string
 }) {
   const { id, title, icon: Icon } = source
   const [result, set] = useState<Result>({ status: "loading" })
-  const [editing, edit] = useState(false)
+  // A connection form closes when the card's scope changes (another page, or
+  // chat), so its credential input unmounts and nothing is kept.
+  const scope = active ? page : null
+  const [editingPage, editOn] = useState<TrackerView | null>(null)
+  const [lastScope, setLastScope] = useState(scope)
+  if (lastScope !== scope) {
+    setLastScope(scope)
+    editOn(null)
+  }
+  const editing = editingPage !== null
+  const edit = (on: boolean) => editOn(on ? page : null)
   const [busy, loading] = useState(false)
-  const request = useRef<AbortController | null>(null)
+  const request = useRef<{
+    controller: AbortController
+    method: Method
+  } | null>(null)
+  const seen = useRef(revision)
+  const readAt = useRef<{ at: number; revision: number } | null>(null)
+  const [saves, countSave] = useState(0)
   const run = useCallback(
     async (method: Method = "GET", body?: FormData) => {
       if (request.current) return
       const controller = new AbortController()
-      request.current = controller
+      request.current = { controller, method }
       loading(true)
       try {
         const response = await requestJson<Result>("/trackers/" + id, {
@@ -158,38 +98,55 @@ function TrackerCard({
         })
         if (controller.signal.aborted) return
         set(response)
-        if (method !== "GET" && response.status !== "invalid") edit(false)
+        readAt.current = { at: Date.now(), revision: seen.current }
+        if (method !== "GET" && response.status !== "invalid") editOn(null)
       } catch {
         if (!controller.signal.aborted) set({ status: "unavailable" })
       } finally {
-        if (request.current === controller) {
-          request.current = null
-          loading(false)
-        }
+        if (request.current?.controller === controller) request.current = null
+        loading(request.current !== null)
       }
     },
     [id]
   )
   useEffect(() => {
-    const first = window.setTimeout(() => void run(), 0)
+    seen.current = revision
+  }, [revision])
+  useEffect(() => {
+    if (!active) return
+    const last = readAt.current
+    const fresh =
+      last && last.revision === revision && Date.now() - last.at < FRESH_MS
+    const first = fresh ? undefined : window.setTimeout(() => void run(), 0)
+    // Also after a reused read: a later refresh still has to be cancelled.
     return () => {
       clearTimeout(first)
-      request.current?.abort()
-      request.current = null
+      // Only reads are cancelled. A save or disconnect already sent still
+      // settles, so its result is kept and the server is not left out of sync.
+      if (request.current?.method === "GET") {
+        request.current.controller.abort()
+        request.current = null
+      }
     }
-  }, [run, revision])
+  }, [run, revision, active, saves])
+  // A saved workout outdates every earlier read. The effect above drops one in
+  // flight and reads again, now if the card is showing, else when it next is.
+  const workoutSaved = () => {
+    readAt.current = null
+    countSave((n) => n + 1)
+  }
   useEffect(() => {
-    if (editing || result.status === "pending") return
+    if (!active || editing || result.status === "pending") return
     const refresh = () => {
       if (!document.hidden) void run()
     }
-    const timer = window.setInterval(refresh, 60000)
+    const timer = window.setInterval(refresh, FRESH_MS)
     document.addEventListener("visibilitychange", refresh)
     return () => {
       clearInterval(timer)
       document.removeEventListener("visibilitychange", refresh)
     }
-  }, [editing, result.status, run])
+  }, [active, editing, result.status, run])
   const label = {
     loading: intl.formatMessage({
       id: "trackers_sync_loading_status",
@@ -228,6 +185,13 @@ function TrackerCard({
     id: "trackers_sync_refresh_button",
     defaultMessage: "Refresh",
   })
+  const gym =
+    result.status === "live" && Array.isArray(result.values.gym)
+      ? result.values.gym
+      : []
+  const measures = trackerMeasures(id).filter(
+    ([key]) => detail !== "gym" || key !== "steps"
+  )
   return (
     <section
       aria-label={title}
@@ -251,8 +215,9 @@ function TrackerCard({
         </Button>
       </div>
       <dl className="grid gap-1">
-        {measures(id).map(([key, name], index) => {
-          const value = result.status === "live" ? result.values[key] : null
+        {measures.map(([key, name], index) => {
+          const raw = result.status === "live" ? result.values[key] : null
+          const value = typeof raw === "number" ? raw : null
           return (
             <div
               className="flex items-baseline justify-between gap-2"
@@ -385,8 +350,15 @@ function TrackerCard({
           </Button>
         )
       )}
+      {/* Kept mounted off the Gym page, so a workout draft survives navigation. */}
       {result.status === "live" && id === "health" && (
-        <GymForm refresh={() => void run()} />
+        <div
+          hidden={detail !== "gym"}
+          className="grid gap-4 [&[hidden]]:hidden"
+        >
+          <GymWeek entries={gym} />
+          <GymForm onSaved={workoutSaved} />
+        </div>
       )}
       {appUrl && <OpenTrackerButton title={title} url={appUrl} />}
       {!editing &&
@@ -406,104 +378,5 @@ function TrackerCard({
           </Button>
         )}
     </section>
-  )
-}
-
-export function TrackersDialog({
-  open,
-  onOpenChange,
-}: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}) {
-  const [revision, refresh] = useState(0)
-  const [picked, pick] = useState("all")
-  const links = useTrackerLinks(open)
-  const others = links.filter((link) => !link.source)
-  const all = intl.formatMessage({
-    id: "trackers_tabs_all_label",
-    defaultMessage: "All",
-  })
-  const tabs = [
-    { id: "all", title: all },
-    ...sources,
-    ...others.map((link) => ({ id: link.url, title: link.title })),
-  ]
-  // A link can leave the owner's file while its tab is picked.
-  const active = tabs.find((tab) => tab.id === picked) ?? tabs[0]
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="top-[5dvh] max-h-[90dvh] translate-y-0 gap-5 overflow-y-auto p-5 sm:max-w-3xl sm:p-6">
-        <DialogHeader className="pr-6">
-          <DialogTitle className="text-xl">
-            {intl.formatMessage({
-              id: "trackers_dialog_title",
-              defaultMessage: "Trackers",
-            })}
-          </DialogTitle>
-          <DialogDescription>
-            {intl.formatMessage({
-              id: "trackers_dialog_sync_body",
-              defaultMessage:
-                "Refreshes every minute while visible. Private summaries stay out of chat.",
-            })}
-          </DialogDescription>
-        </DialogHeader>
-        <Tabs value={active.id} onValueChange={(id) => pick(String(id))}>
-          <TabsList variant="pill" className="flex-wrap justify-start">
-            {tabs.map((tab) => (
-              <TabsTrigger key={tab.id} value={tab.id}>
-                {tab.title}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-        {/* One panel: cards hide instead of unmounting, so drafts and values survive a switch. */}
-        <div role="tabpanel" aria-label={active.title} className="grid gap-5">
-          <div
-            className={
-              active.id === "all"
-                ? "grid items-stretch gap-3 sm:grid-cols-2"
-                : "grid"
-            }
-          >
-            {open &&
-              sources.map((source) => (
-                <TrackerCard
-                  source={source}
-                  revision={revision}
-                  hidden={active.id !== "all" && active.id !== source.id}
-                  appUrl={links.find((link) => link.source === source.id)?.url}
-                  key={source.id}
-                />
-              ))}
-          </div>
-          <TrackerLinks
-            links={others.filter(
-              (link) => active.id === "all" || active.id === link.url
-            )}
-          />
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-muted-foreground">
-            {intl.formatMessage({
-              id: "trackers_dialog_time_body",
-              defaultMessage: "India time · Week starts Monday",
-            })}
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => refresh((n) => n + 1)}
-          >
-            <RefreshCwIcon data-icon="inline-start" />
-            {intl.formatMessage({
-              id: "trackers_dialog_refresh_button",
-              defaultMessage: "Refresh all",
-            })}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
   )
 }
