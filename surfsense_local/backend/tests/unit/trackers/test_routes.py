@@ -129,6 +129,7 @@ def test_gym_requires_confirmation_and_same_day(app):
 
     def serve(req):
         assert req.url.path == "/rest/v1/rpc/health_append_gym"
+        assert req.headers["content-profile"] == "public"
         writes.append(json.loads(req.content))
         return httpx.Response(204)
 

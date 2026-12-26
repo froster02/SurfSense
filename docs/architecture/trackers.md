@@ -22,7 +22,7 @@ Use your own build. The original project's published images lack the Trackers pa
 
 ## Boundaries
 
-The local API exposes GET /trackers/{source} for a summary, POST to connect and DELETE to forget. Sources are study, leetcode, health and expenses. The browser callback is /trackers/oauth/finish. It needs no SurfSense session, because the redirect from Supabase is cross-site and the session cookie is SameSite=Strict. The pending PKCE verifier guards it. POST /trackers/health/gym requires an explicit confirmation flag, today's date and a retry ID. Docker prefixes the routes with /api. All upstream targets are fixed or constrained to Supabase project hosts. The backend checks network consent, rejects third-party redirects and keeps source payloads out of response errors. Tests use invented records.
+The local API exposes GET /trackers/{source} for a summary, POST to connect and DELETE to forget. Sources are study, leetcode, health and expenses. The browser callback is /trackers/oauth/finish. It needs no SurfSense session, because the redirect from Supabase is cross-site and the session cookie is SameSite=Strict. The pending PKCE verifier guards it. POST /trackers/health/gym requires an explicit confirmation flag, today's date and a retry ID. Docker prefixes the routes with /api. All upstream targets are fixed or constrained to Supabase project hosts. Data requests name the public schema, because a project may expose others first. The backend checks network consent, rejects third-party redirects and keeps source payloads out of response errors. Tests use invented records.
 
 ## Known gaps
 

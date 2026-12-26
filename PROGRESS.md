@@ -23,4 +23,5 @@ Desktop dashboard and tracker tests passed 89 cases with two Docker-only cases e
 
 - With a SurfSense password set, the access service answered 401 to /api/trackers/oauth/finish. The return from Supabase is cross-site, so the Strict session cookie is absent and no GitHub sign-in could finish. The callback now passes without a session, like the plugin and ChatGPT callbacks. Every other tracker route still needs one.
 - Checked the live Supabase projects read-only: the functions, row policies and stored shapes match what the study, health and expense adapters expect. No personal values were read. The health_append_gym function is not installed, so gym logging reports a missing migration.
-- Live sign-ins and totals are still unverified.
+- Live GitHub sign-ins now finish for all three Supabase cards, and Expense Filer loads. Study and Health got 404 (PGRST205, PGRST202): that project exposes an api schema besides public and requests without a profile header go to the first exposed schema. Every Supabase data request now names public. Nine tracker tests pass in a minimal environment, and four of them fail without the change.
+- Totals still need the owner's comparison with the source apps.

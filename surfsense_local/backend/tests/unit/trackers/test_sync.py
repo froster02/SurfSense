@@ -19,6 +19,9 @@ def source(data, tracker):
         )
         if tracker != "leetcode":
             assert request.headers["authorization"] == "Bearer owner"
+            # A project may expose other schemas first; PostgREST then defaults there.
+            assert request.headers["accept-profile"] == "public"
+            assert request.headers["content-profile"] == "public"
         return httpx.Response(200, json=data)
 
     with httpx.Client(transport=httpx.MockTransport(serve)) as client:

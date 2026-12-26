@@ -18,6 +18,16 @@ def origin(tracker: Tracker, account: dict) -> str:
     return f"https://{account['project']}.supabase.co"
 
 
+def rest_headers(account: dict) -> dict[str, str]:
+    # Name the schema: PostgREST defaults to the first exposed one, not public.
+    return {
+        "apikey": account["key"],
+        "Authorization": "Bearer " + account["access"],
+        "Accept-Profile": "public",
+        "Content-Profile": "public",
+    }
+
+
 def read(
     client: httpx.Client, tracker: Tracker, account: dict, today: date
 ) -> dict[str, int | None]:
@@ -42,7 +52,7 @@ def read(
                     raise ValueError
                 due += timestamp.astimezone(IST).date() <= today
         return {"reviews": len(seen), "due": due, "mastered": mastered}
-    headers = {"apikey": account["key"], "Authorization": "Bearer " + account["access"]}
+    headers = rest_headers(account)
     if tracker == "study":
         rows = (
             client.get(
