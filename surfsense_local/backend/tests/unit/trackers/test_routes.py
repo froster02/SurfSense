@@ -1,0 +1,165 @@
+import httpx
+import pytest
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+from modules.egress import service
+from modules.egress.models import EgressDestination
+from modules.trackers.routes import network, router
+
+
+@pytest.fixture
+def app(tmp_path, monkeypatch):
+    """Exercise the actual router against an isolated egress table."""
+    from shared.config import get_storage_settings
+
+    monkeypatch.setattr(get_storage_settings(), "data_dir", tmp_path)
+    monkeypatch.setenv("SURFSENSE_LOCAL_SECRET", "synthetic-only")
+    api = FastAPI()
+    api.include_router(router)
+    engine = create_engine("sqlite:///" + str(tmp_path / "test.db"))
+    EgressDestination.__table__.create(engine)
+    api.state.session_factory = sessionmaker(engine)
+    api.add_exception_handler(
+        service.EgressDeniedError, lambda req, e: JSONResponse({}, status_code=403)
+    )
+    return api
+
+
+def test_key_is_encrypted_and_egress_is_required(app, tmp_path):
+    """Never call an unapproved host or return credentials in a summary."""
+    calls = []
+
+    def serve(request):
+        calls.append(request.url.path)
+        return httpx.Response(200, json={"reviews": []})
+
+    app.dependency_overrides[network] = lambda: httpx.Client(
+        transport=httpx.MockTransport(serve)
+    )
+    client = TestClient(app)
+    path = "/trackers/leetcode"
+    key = "lcg_" + "a" * 64
+    assert client.get(path).json()["status"] == "disconnected"
+    assert client.post(path, json={"key": key}).status_code == 403
+    assert not calls
+    with app.state.session_factory.begin() as session:
+        service.set_enabled(session, "host:leetcodeagain.vercel.app", True)
+    result = client.post(path, json={"key": key})
+    assert result.json()["status"] == "live"
+    assert client.get(path).json()["values"]["due"] == 0
+    assert calls == ["/api/reviews"] * 2
+    assert key not in result.text
+    assert all(
+        key.encode() not in f.read_bytes() for f in tmp_path.rglob("*") if f.is_file()
+    )
+    assert client.delete(path).status_code == 200
+    assert client.get(path).json()["status"] == "disconnected"
+
+
+def test_sign_in_refresh_and_revoke(app):
+    """Consume the OAuth code once and refresh before reading owner data."""
+    from urllib.parse import parse_qs, urlsplit
+
+    calls = []
+
+    def serve(req):
+        calls.append(req.url.path)
+        if req.url.path.endswith("/token"):
+            return httpx.Response(
+                200,
+                json={
+                    "access_token": "synthetic",
+                    "refresh_token": "rotate",
+                    "expires_in": 1 if len(calls) == 1 else 3600,
+                },
+            )
+        assert req.url.params.get("page") == "eq.dossier"
+        return httpx.Response(200, json=[{"data": {"12": 1}}])
+
+    app.dependency_overrides[network] = lambda: httpx.Client(
+        transport=httpx.MockTransport(serve)
+    )
+    client = TestClient(app)
+    ref = "a" * 20
+    with app.state.session_factory.begin() as session:
+        service.set_enabled(session, "host:" + ref + ".supabase.co", True)
+    body = {"project": ref, "key": "sb_publishable_" + "A" * 25}
+    assert (
+        client.post(
+            "/trackers/study", json=dict(body, project="invalid.example")
+        ).json()["status"]
+        == "invalid"
+    )
+    assert (
+        client.post("/trackers/study", json=dict(body, key="sb_secret_invalid")).json()[
+            "status"
+        ]
+        == "invalid"
+    )
+    result = client.post("/trackers/study", json=body).json()
+    params = parse_qs(urlsplit(result["url"]).query)
+    assert params["code_challenge_method"] == ["s256"]
+    assert "verifier" not in result["url"]
+    assert client.get("/trackers/oauth/finish?code=synthetic").status_code == 200
+    assert client.get("/trackers/oauth/finish?code=synthetic").status_code == 400
+    data = client.get("/trackers/study")
+    assert data.json()["values"] == {"completed": 1}
+    assert "synthetic" not in data.text
+    assert "no-store" in data.headers["cache-control"]
+    assert calls == ["/auth/v1/token", "/auth/v1/token", "/rest/v1/user_progress"]
+    with app.state.session_factory.begin() as session:
+        service.set_enabled(session, "host:" + ref + ".supabase.co", False)
+    assert client.get("/trackers/study").status_code == 403
+    assert len(calls) == 3
+
+
+def test_gym_requires_confirmation_and_same_day(app):
+    """Require confirmation before issuing one idempotent workout request."""
+    import json
+    from datetime import datetime
+
+    from modules.trackers.routes import save
+    from modules.trackers.sync import IST
+
+    writes = []
+
+    def serve(req):
+        assert req.url.path == "/rest/v1/rpc/health_append_gym"
+        writes.append(json.loads(req.content))
+        return httpx.Response(204)
+
+    app.dependency_overrides[network] = lambda: httpx.Client(
+        transport=httpx.MockTransport(serve)
+    )
+    client = TestClient(app)
+    ref = "a" * 20
+    with app.state.session_factory.begin() as session:
+        service.set_enabled(session, "host:" + ref + ".supabase.co", True)
+    save(
+        "health",
+        {"project": ref, "key": "synthetic", "access": "owner", "expires": 9999999999},
+    )
+    body = {
+        "day": datetime.now(IST).date().isoformat(),
+        "id": "00000000-0000-4000-8000-000000000001",
+        "minutes": 45,
+        "type": "Mixed",
+    }
+    url = "/trackers/health/gym"
+    assert client.post(url, json=body).status_code == 422
+    assert not writes
+    assert (
+        client.post(url, json={**body, "confirmed": True}).json()["status"] == "saved"
+    )
+    assert len(writes) == 1 and writes[0]["p_id"] == body["id"]
+
+
+def test_untrusted_webpage_cannot_read_or_change_trackers(app):
+    """Block unrelated browser origins even when desktop CORS is permissive."""
+    client = TestClient(app, headers={"origin": "https://foreign.example"})
+    assert client.get("/trackers/health").status_code == 403
+    assert client.delete("/trackers/health").status_code == 403
