@@ -93,7 +93,9 @@ export function SourceFacts({
               key={fact.ref}
               className={cn(
                 "min-w-0",
-                typeof fact.value === "object" && "sm:col-span-2"
+                fact.value !== null &&
+                  typeof fact.value === "object" &&
+                  "sm:col-span-2"
               )}
             >
               <dt className="text-xs text-muted-foreground">

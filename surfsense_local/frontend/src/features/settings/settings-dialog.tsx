@@ -422,8 +422,9 @@ export function SettingsDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid h-full min-h-0 grid-cols-[auto_minmax(0,1fr)]">
-          <aside className="min-h-0 w-50 overflow-y-auto overscroll-contain border-r bg-sidebar p-3 text-sidebar-foreground">
+        {/* On a phone the list of pages goes above the page: beside it, the page would be 140px wide. */}
+        <div className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] sm:grid-cols-[auto_minmax(0,1fr)] sm:grid-rows-1">
+          <aside className="max-h-44 min-h-0 overflow-y-auto overscroll-contain border-b bg-sidebar p-3 text-sidebar-foreground sm:max-h-none sm:w-50 sm:border-r sm:border-b-0">
             {(Object.keys(GROUP_LABELS) as SettingsNavItem["group"][]).map(
               (group, index) => (
                 <div key={group} className={cn(index > 0 && "mt-3")}>
