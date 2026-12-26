@@ -32,10 +32,6 @@ A tracker with no API to poll gets a tab with a button that opens it in its own 
 
 The local API exposes GET /trackers/{source} for a summary, POST to connect and DELETE to forget. Sources are study, leetcode, health and expenses. The browser callback is /trackers/oauth/finish. It needs no SurfSense session, because the redirect from Supabase is cross-site and the session cookie is SameSite=Strict. The pending PKCE verifier guards it. GET /trackers/links returns the links. POST /trackers/health/gym requires an explicit confirmation flag, today's date and a retry ID. Docker prefixes the routes with /api. All upstream targets are fixed or constrained to Supabase project hosts. Data requests name the public schema, because a project may expose others first. The backend checks network consent, rejects third-party redirects and keeps source payloads out of response errors. Tests use invented records.
 
-## Known gaps
-
-Full personal account verification, historical reconciliation and mobile device testing are pending. Source applications still handle study edits, LeetCode submissions and transaction entry. No general background daemon or shared-login migration is included.
-
 ## LeetCode due queue
 
 The detail view can request `GET /trackers/leetcode?include_queue=true` through the existing private API. Docker prefixes the path with `/api`. Use this request instead of fetching the summary twice. A live response adds `values.queue` beside the existing counts. A row looks like this.
@@ -45,3 +41,7 @@ The detail view can request `GET /trackers/leetcode?include_queue=true` through 
 ```
 
 The queue includes all unmastered problems due through today in India, sorted by oldest due date and then slug. Show the first three and let the owner expand the rest. An empty list means nothing is due. A missing list means detail was not requested or is unsupported. No notes, owner fields, source URLs or credentials are returned. Reading the queue never advances a review. The UI is a separate change.
+
+## Known gaps
+
+Full personal account verification, historical reconciliation and mobile device testing are pending. Source applications still handle study edits, LeetCode submissions and transaction entry. No general background daemon or shared-login migration is included.

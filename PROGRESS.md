@@ -20,17 +20,17 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 
 **Not tested yet:** the full Python suite, the packaged Electron app, a running container and mobile devices.
 
-## 2026-12-26 · LeetCode due queue
-
-- Added opt-in due problem details to the existing authenticated read. Overview counts and review schedules stay unchanged.
-- Eleven isolated tracker tests passed with synthetic responses, including nested queue data, India dates and privacy. Ruff passed. No live account reads, UI changes or full backend suite.
-
 ## 2026-12-26 · Project guide and work log
 
 - Rewrote instruction.md as a starting point for any LLM: what the project is, a map of the code, how to work, the tracker rules and how to verify. The earlier rules are kept.
 - Added the "Now" section and the logging rules above.
 - AGENTS.md now says to commit, push and open a draft PR without being asked, as the owner requested on this date. It said the opposite before. Merging still needs approval.
 - Documentation only. The docs check passed and every path named in instruction.md exists. No app tests were run.
+
+## 2026-12-26 · LeetCode due queue
+
+- Added opt-in due problem details to the existing authenticated read. Overview counts and review schedules stay unchanged.
+- Eleven isolated tracker tests passed with synthetic responses, including nested queue data, India dates and privacy. Ruff passed. No live account reads, UI changes or full backend suite.
 
 ## 2026-12-26 · Gym logging switched on
 
