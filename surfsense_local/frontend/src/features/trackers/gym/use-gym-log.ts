@@ -49,7 +49,12 @@ export function useGymLog(health: TrackerFeed<"health">) {
   const change = (next: Partial<Entry>) =>
     setEntry((now) => (now.account === account ? { ...now, ...next } : now))
   const today = reading && indiaDay(reading.updated)
-  const { draft } = entry
+  const outdated =
+    !saving &&
+    entry.draft !== null &&
+    today !== null &&
+    entry.draft.day !== today
+  const draft = outdated ? null : entry.draft
 
   const save = async () => {
     if (!draft || sending.current) return
@@ -88,7 +93,7 @@ export function useGymLog(health: TrackerFeed<"health">) {
     type: entry.type,
     minutes: entry.minutes,
     draft,
-    outcome: entry.outcome,
+    outcome: outdated ? "invalid" : entry.outcome,
     saving,
     start: () => change({ open: true, outcome: null }),
     setType: (type: WorkoutType) => change({ type }),

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { askEgressFor } from "@/features/egress/ask-egress"
 import { ApiError, requestJson } from "@/lib/api"
+import { indiaDay } from "./india-time"
 import {
   MalformedReading,
   readReply,
@@ -183,8 +184,11 @@ export function useTrackerSource<S extends Id>(
             owner,
             account: now.owner === owner ? now.account : now.account + 1,
           }))
-          // Connecting answers with a summary; the page needs the details.
+          // Connecting answers with a summary; the page needs the details. And a
+          // server still on another day has not read this one's yet.
           if (method === "POST") outdate()
+          else if (indiaDay(reading.updated) !== indiaDay(checkedAt))
+            answer.current = null
         } else {
           const signIn = status === "pending" ? reply.signIn : null
           set((now) => ended(now, { status, signIn, checkedAt, viewing }))

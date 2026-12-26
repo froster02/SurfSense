@@ -2,6 +2,7 @@ import { act, cleanup, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, expect, it, vi } from "vitest"
 import { render } from "@/test-utils"
+import { indiaDay } from "../india-time"
 import {
   contract,
   deferred,
@@ -147,4 +148,42 @@ it("shows no result of the last account's save to the next one", async () => {
   await act(async () => {})
   expect(document.body.textContent).not.toMatch(/not confirmed/)
   expect(confirm()).toBeNull()
+})
+
+it("asks for a new review after midnight in India and keeps what was typed", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  vi.setSystemTime(new Date("2026-12-26T23:59:50+05:30"))
+  const bodies: Record<string, unknown>[] = []
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/health/gym")) {
+        bodies.push(JSON.parse(String(init?.body)))
+        return Response.json({ status: "saved" })
+      }
+      if (sourceOf(url) !== "health") return Response.json({ links: [] })
+      const day = indiaDay(Date.now())
+      return Response.json({
+        ...reply("health", {
+          sessions: 0,
+          minutes: null,
+          gym: [],
+          days: [{ day, steps: null, sleepStatus: "missing" }],
+        }),
+        updated: new Date().toISOString(),
+      })
+    })
+  )
+  render(page("gym"))
+  const user = await draft(
+    userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+  )
+  await act(() => vi.advanceTimersByTimeAsync(12_000))
+  expect(confirm()).toBeNull()
+  expect(minutes()?.value).toBe("34")
+  expect(screen.getByRole("alert").textContent).toContain("the day changed")
+  await user.click(screen.getByRole("button", { name: "Review" }))
+  await user.click(confirm()!)
+  await waitFor(() => expect(bodies).toHaveLength(1))
+  expect(bodies[0].day).toBe("2026-12-27")
 })
