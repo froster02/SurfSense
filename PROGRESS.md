@@ -12,10 +12,10 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 |---|---|
 | Trackers panel with four live sources and links to the rest | Merged in PRs #2 to #4 |
 | Gym logging from the panel | Switched on; waits for the first real session as its live test |
-| A tab for every tracker | PR #5, open |
-| Guide for other LLMs and this log | In the PR that adds this section |
+| A tab for every tracker | PR #5, approved by the owner; running on the owner's Mac |
+| Guide for other LLMs and this log | PR #6, approved by the owner |
 
-**Waits for the owner:** compare the panel's totals with the source apps, log one real gym session, and review the open PRs.
+**Waits for the owner:** compare the panel's totals with the source apps, and log one real gym session.
 
 **Not tested yet:** the full Python suite, the packaged Electron app, a running container and mobile devices.
 
