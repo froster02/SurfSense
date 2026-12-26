@@ -16,7 +16,8 @@ GitHub keeps the fork link for history only. Every branch and PR belongs to `fro
 | Local app: API and workers (FastAPI, SQLite) | `surfsense_local/backend/` |
 | Local app: interface (React, Vite) | `surfsense_local/frontend/` |
 | Desktop shell (Electron) | `surfsense_local/electron/` |
-| Trackers interface | `surfsense_local/frontend/src/features/trackers/`: `tracker-page.tsx` (header, which page), `use-tracker-source.ts` (fetching, polling, clearing), `tracker-readings.ts` (typed replies), `tracker-sources.ts` (sources and pages), one folder per page (`overview/`, `study/`, `leetcode/`, `health/`, `gym/`, `expenses/`), `charts/`, `connection/`. Wired in `features/dashboard/dashboard-page.tsx` |
+| Trackers interface | `surfsense_local/frontend/src/features/trackers/`: `tracker-page.tsx` (header, which page), `use-viewing.ts` (how long a read may be shown), `use-tracker-source.ts` (fetching, polling, clearing), `tracker-readings.ts` (typed replies), `tracker-sources.ts` (sources and pages), one folder per page (`overview/`, `study/`, `leetcode/`, `health/`, `gym/`, `expenses/`), `charts/`, `connection/`. Wired in `features/dashboard/dashboard-page.tsx` |
+| Docker sign-in and the lock after a 401 | `surfsense_local/frontend/src/features/access/`, `docs/architecture/docker-access.md` |
 | Trackers API | `surfsense_local/backend/modules/trackers/`: `routes.py`, `sync.py` (reads), `signin.py` (OAuth), `spending.py` (totals), `links.py` (trackers without an API) |
 | How Trackers behaves, setup, known gaps | `docs/architecture/trackers.md` |
 | Why past choices were made | `docs/adr/` |
@@ -46,6 +47,8 @@ Update this file when the layout, the rules or the way to verify changes. Put st
 - **The sources own the data.** Study Sprint owns dossier progress, LeetcodeAgain owns review stages and history, Sentry Health owns workouts and readings, and Expense Filer owns transactions and rules. The panel reads each one independently.
 - **LeetCode.** Request include_details=true only for the private queue. Leave out problems tagged as a friend's. See docs/architecture/trackers.md for allowed fields.
 - **Accuracy.** Missing values stay unknown, never zero. Money is integer paise (100 paise = ₹1) and is divided once, in `expenses/money.ts`. Days follow India time through `india-time.ts`; never parse a date-only value with the browser's zone.
+- **What was read expires with the look.** Going to the chat, hiding the tab, midnight in India and a change of network access end it, and nothing from before may render until the source answers again. Key anything typed for an account by the feed's `account`. Never show a value because it was right a moment ago.
+- **The lock covers everything private.** In Docker, a new dialog, toast or app-wide reader belongs inside `AccessGate` in `App.tsx`, and private requests go through `lib/api.ts`, which reports a 401.
 - **Browser storage.** Tracker values stay in memory. Only the choice to hide amounts is stored.
 - **No invented insight.** Priorities are fixed rules. Do not add scores, targets, medical claims or AI labels without a source that provides them.
 - **One write only.** An explicitly confirmed gym session is the only tracker write. It calls the `health_append_gym` database function, which comes from the separate Sentry Health repository. Do not replace it with a read and rewrite of the whole check-in, which can lose data.
@@ -62,7 +65,7 @@ cd surfsense_local/frontend
 pnpm translations && pnpm translations:verify && pnpm build
 pnpm exec vitest run --project desktop --tags-filter '!docker' src/features/trackers src/features/dashboard
 pnpm exec vitest run --project docker src/features/trackers
-pnpm exec vitest run --project docker --tags-filter docker src/features/dashboard
+pnpm exec vitest run --project docker --tags-filter docker src/App.test.tsx src/features/access src/features/dashboard
 
 # backend, Python 3.12 and the project environment
 cd surfsense_local/backend

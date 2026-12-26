@@ -129,14 +129,35 @@ five wrong tries from one client within a minute ──► 429 with Retry-After
 
 [`access-gate.tsx`](../../surfsense_local/frontend/src/features/access/access-gate.tsx) reads the state before the app: sign-in off or signed in opens the app; a password shows the sign-in; no password shows Set up SurfSense. Each password field is typed once, with an eye that shows it ([`password-field.tsx`](../../surfsense_local/frontend/src/features/access/password-field.tsx)), and asks the browser to generate and save a new one (`autocomplete="new-password"`). Settings › Access shows the change form, the locked note, or the sign-in-off note, with Sign out unless sign-in is off.
 
+## When a request is refused
+
+Caddy answers a request without a session with 401. [`watch-access.ts`](../../surfsense_local/frontend/src/features/access/watch-access.ts) then locks the app before it asks anything:
+
+| State | On the page | Leaves it when |
+|---|---|---|
+| starting | nothing | the access service answers, or fails to: see below |
+| open | the app | the API answers 401 to a request of this opening |
+| checking | a spinner | the access service answers `/access/state` |
+| sign-in, setup | that screen | the password is accepted |
+| unverified | Retry, and Sign in where a password is known to exist | the owner chooses |
+
+- **Only a newer yes opens it.** The service has to answer within ten seconds, with status 200 and the agreed fields. Another 401 during the check means asking once more. Any other answer is unverified, never open.
+- **A 401 belongs to the opening its request was sent in**, so a late one cannot end a new session, and twenty at once cause one question. The app reopens by itself once; if the API still refuses, it waits for Retry instead of asking in circles.
+- **The lock takes everything.** Pages, dialogs, toasts and the installs feed are inside the gate ([`App.tsx`](../../surfsense_local/frontend/src/App.tsx)) and leave the page, cached query results are dropped, and tracker requests are cancelled. What is saved stays: documents, chats, credentials. A message not sent yet is lost, because privacy goes first.
+- **Startup is the exception.** If the first question fails, nothing was refused and nothing is loaded, so the app opens and the API still guards itself: its first 401 locks the app.
+- **With sign-in off** the service says so and the app reopens. The desktop app has no gate, and none of this runs there.
+
 ## Tests
 
 - [`access.test.ts`](../../surfsense_local/headless/access/access.test.ts): the rules, the first password, ownership and the handover, sign-in off, rebinding, guessing, sessions.
 - [`main.test.ts`](../../surfsense_local/headless/main.test.ts): `SURFSENSE_PASSWORD` as `setup`, the log while no password exists, `SURFSENSE_AUTH`.
 - [`image.test.ts`](../../surfsense_local/headless/image.test.ts): through Caddy, a fresh image asks to be set up; one with `SURFSENSE_PASSWORD` signs in, refuses another host and refuses a change from the app.
 - `access-gate.test.tsx`, `access-settings.test.tsx`: each screen, tagged `docker`.
+- `access-lock.test.tsx`, `App.test.tsx`: a refused request, tagged `docker`: outages, malformed answers, many 401s, answers out of order, another person signing in, the trackers, dialogs and toasts.
 
 ## Known gaps
 
 - A new instance reachable by others before its password exists can be set up by them first; `SURFSENSE_PASSWORD` is the guard, and nothing else is.
 - `SURFSENSE_AUTH=none` with `SURFSENSE_ALLOWED_HOSTS` empty answers any name, so a rebinding page reaches an instance with no sign-in; the docs say to name the hosts.
+- The Studio file viewers and the PDF viewer fetch files without `lib/api.ts`, so a 401 there shows an error in the viewer. The next API request locks the app.
+- A session that ends while no request is made is noticed by the next one.

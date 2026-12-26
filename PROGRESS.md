@@ -16,11 +16,42 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Detail endpoints for Study, LeetCode, Expenses and Health | Merged in PRs #8 to #11. Live comparison pending |
 | Guide for other LLMs and this log | PR #6, approved by the owner |
 | Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | Merged in PR #7 |
-| Action-first Overview and native Study, LeetCode, Health, Gym and Expenses pages | Draft PR #12, waiting for independent review |
+| Action-first Overview and native Study, LeetCode, Health, Gym and Expenses pages | Draft PR #12. The four findings of the first review are fixed; waiting for the second review |
 
 **Waits for the owner:** compare the panel's totals with the source apps, and log one real gym session.
 
 **Not tested yet:** the full Python suite, the packaged Electron app, a running container, real mobile devices, and the new pages with real accounts.
+
+## 2026-12-26 · First review fixes (PR #12)
+
+Codex reviewed 5e1af73, confirmed the pages and found four defects. Each was reproduced, then covered by a test that failed on the old code. The design did not change. The rules now in force are in `docs/architecture/trackers.md` and `docs/architecture/docker-access.md`.
+
+| Finding | Root cause | Correction |
+|---|---|---|
+| **1, HIGH.** Tracker data survived a disconnect made elsewhere | A read was trusted for a minute, whoever was connected by then, and a reply did not say which connection it came from | What was read belongs to one unbroken look at the trackers. Going to the chat, hiding the tab or changing network access ends it, and nothing renders before the source answers again. Drafts, searches, filters and the sidebar count go with the account |
+| **2, HIGH.** A failed session check opened the app | The gate treated "cannot ask" after a 401 the same as "cannot ask" at startup | The 401 itself takes the app off the page. Only a readable, newer yes brings it back; otherwise a recovery screen offers Retry |
+| **3, MEDIUM.** Yesterday shown as today after midnight in India | Freshness was sixty seconds, whatever the date | The India day is part of the look and checked every second. An answer asked for before midnight is discarded |
+| **4, MEDIUM.** Malformed replies accepted | Only types were checked | Whole non-negative paise and counts, real dates, Monday weeks, times with an offset, sleep status against minutes, and the totals the API guarantees |
+
+**Decisions**
+
+- One small API addition, `connection`: a random id per connection on live replies, which a workout sends back. Only the server knows at the moment of saving which account is connected. It is optional both ways and needs no migration.
+- No polling was added, and no signal between tabs. An outside change shows at the next look, or within a minute on a page that stays open.
+- Within one look, a failed refresh still keeps the last values with their time. They are never restored after a look ends.
+- Dialogs, toasts and the installs feed moved inside the gate. They were mounted beside it, so an open one stayed on top of the lock.
+- An unsent chat message is lost when the app locks. Saved documents, chats and credentials are not touched.
+
+**Also corrected.** A LeetCode fixture with five due reviews among zero reviews, which the stricter reader refuses. Four existing tests now hide the tab or return from the chat as a browser does, and expect the new read.
+
+**Failed before.** The final tests, run on the source of 5e1af73: disconnection 19 of 24 tests, gym drafts 8 of 9, midnight 33 of 35, reply reader 30 of 42, malformed pages 4 of 17, lock 18 of 19. Dialogs and toasts (1 of 1) failed with them mounted beside the gate as before, and the connection id (4 of 4) before the API change. The rest of each set were guards that already held.
+
+**Checks on the final code.** Desktop suite: 200 files passed, 6 skipped; 1919 tests passed, 55 skipped. Docker-tagged: 55 passed. Tracker tests in the Docker project: 237 passed. Backend trackers with the public Study page: 45 passed, none skipped. The independent acceptance suite passes unchanged; on 5e1af73 it reported five failures. Type check, ESLint, Prettier on `src` and `translations`, translation verify (2,443 keys, ten languages), Ruff, `scripts/check_docs.py`, and the desktop and Docker-mode builds passed.
+
+**A test that is not reliable.** "shows a plugin call's inputs on the step it asks about" in `features/agent/agent-thread.test.tsx` fails when the machine is busy: it reads the inputs at once, and they arrive up to 32 ms after the approval. It failed in both runs of two shards together, and in 4 of 10 busy runs on 5e1af73 too. It was left alone, because this PR does not touch that feature.
+
+**Browser check.** Chromium with the real API over invented sources in separate data directories. New: 84 checks of an account disconnected by another client, a lost session with the access service failing or unreachable at 375, 390, 768, 1024, 1280 and 1440 px in light and dark, and midnight into a Monday and into a new year in four time zones. Every change to the page was recorded, and none showed old values. The earlier checks of layout, languages, zoom, contrast, keyboard and hidden amounts were repeated without a problem.
+
+**Not done.** No real account, workout, screen reader, phone, packaged app or container. The website's own tests did not run, as its packages are not installed here; one paragraph of its Docker access page changed.
 
 ## 2026-12-26 · Native tracker pages (PR #12)
 
