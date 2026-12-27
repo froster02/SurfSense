@@ -1,7 +1,8 @@
 ---
-status: accepted
+status: in-progress
 code:
   - scripts/check_parity.py
+  - docker/frostos/
   - surfsense_local/backend/modules/trackers/
   - surfsense_local/backend/modules/personal_intelligence/
   - surfsense_local/frontend/src/features/trackers/
@@ -83,11 +84,11 @@ They merge in this order, each retargeted to `main` after the one before it. The
 
 ## Decisions the next items need
 
-Each needs an architecture decision record in the pull request that makes the change. Until then the current rule holds.
+Each needs an architecture decision record in the pull request that makes the change. Until then the current rule holds. The scope of PostgreSQL is settled: migrated trackers only ([ADR 0098](../../adr/0098-postgresql-holds-migrated-trackers-and-backups-leave-encrypted.md)).
 
 | Needed by | Question | Today |
 |---|---|---|
-| 02 | Does PostgreSQL hold only the migrated trackers, or replace SQLite for the whole app? | The app uses SQLite, which the desktop build also needs. See [data model](../../architecture/data-model.md) |
+| 02 | Is the emulated amd64 image good enough on the owner's Apple silicon Mac, or does it need an arm64 build, with or without local models? | amd64 only. See [FrostOS stack](../../architecture/frostos-stack.md) |
 | 03 | Does GitHub sign-in replace the Docker password, or sit behind it? | One password per installation. See [Docker access](../../architecture/docker-access.md) |
 | 04 | Which tracker records may be stored in a browser, and how is their key kept and recovered? | Tracker values stay in memory. See [trackers](../../architecture/trackers.md) |
 | 05 | Which tracker writes are allowed after each switch? | A confirmed gym session is the only one |
