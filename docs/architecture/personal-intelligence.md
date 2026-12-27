@@ -1,6 +1,6 @@
 # Personal intelligence
 
-Typed facts from the [trackers](trackers.md), worked out in SurfSense's own backend when the owner asks. Off by default. Why it is built this way, and what it may not do: [ADR 0096](../adr/0096-tracker-facts-are-worked-out-locally-under-a-permission-per-account.md). There is no briefing, planner, calendar or model yet.
+Typed facts from the [trackers](trackers.md), worked out in SurfSense's own backend when the owner asks. Off by default. Why it is built this way, and what it may not do: [ADR 0096](../adr/0096-tracker-facts-are-worked-out-locally-under-a-permission-per-account.md). Today combines authorized facts locally. Planning, Calendar and model calls remain out of scope.
 
 ## Permission
 
@@ -66,6 +66,14 @@ A month the source has no row for is unknown, and one with rows but no spending 
 [`features/personal-intelligence/`](../../surfsense_local/frontend/src/features/personal-intelligence/) has the switches, what each tracker's facts use, and Show facts. Opening Settings, or this page, contacts no tracker. Show facts reads one tracker once. Nothing is read again until asked.
 
 Facts live in the component that shows them, not in the query cache or browser storage. Taking it off the page is what clears them, and that happens on Clear facts, on closing Settings, when a switch is turned off (at once, before the backend answers), when a [look](trackers.md#pages) ends, and when the [app locks](docker-access.md#when-a-request-is-refused). While facts are showing, the page checks its settings every ten seconds, from SurfSense alone, and drops them if the permission is another one, the host was switched off, or the check fails. Money follows the trackers' choice to hide amounts.
+
+## Today
+
+Open Trackers › Today. Personal intelligence opens the existing Settings section. The page waits for a fresh settings read, then requests authorized Study, LeetCode and Health facts independently. Expense Filer requires explicit selection on this page and visible amounts. A source checkbox controls this view only. It cannot grant access. A single Health response supplies both sleep and Gym. Refresh all repeats selected reads. A failed source can retry on its own.
+
+The [selector](../../surfsense_local/frontend/src/features/personal-intelligence/today/compose.ts) returns action kinds and evidence references. It checks the source, connection, grant revision and India day before using a live reply. Due reviews come before unfinished Study work and optional spending review. Why shows the first three reviews in source order, with the full queue available on LeetCode. If both workloads exist and measured or corrected sleep falls below a target the owner entered, a pacing suggestion comes first. No target is assumed. Missing sleep never falls back to an earlier night. Gym counts are history only.
+
+Today retains the target and selections only for the current view. Closing it, hiding the tab, entering Settings or crossing midnight starts a new view. The page rechecks settings every ten seconds without polling the external trackers. Changes in another window can take that long to be noticed. Nothing is written to a tracker, model, chat, calendar or planner.
 
 ## Tests
 

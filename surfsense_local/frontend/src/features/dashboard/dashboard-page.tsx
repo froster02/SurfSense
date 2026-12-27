@@ -114,6 +114,7 @@ function WorkspaceDashboard({
   providerAvailable,
   modelIssue,
   needsConsent,
+  settingsOpen,
   onModelIssueSettings,
   onAllowModelIssue,
   onModelRequired,
@@ -133,6 +134,7 @@ function WorkspaceDashboard({
   modelIssue: ModelIssue | null
   onModelCheck: () => void
   needsConsent: boolean
+  settingsOpen?: boolean
   onModelIssueSettings: () => void
   onAllowModelIssue: () => void
   onModelRequired: () => void
@@ -597,7 +599,10 @@ function WorkspaceDashboard({
             {trackersVisited ? (
               <TrackerPage
                 view={trackerView ?? "overview"}
-                active={trackersOpen}
+                onPrivacy={() => openModelSettings("personal-intelligence")}
+                active={
+                  trackersOpen && !(trackerView === "today" && settingsOpen)
+                }
                 headerStart={
                   IN_CONTAINER && !sidebarOpen && !narrow ? (
                     <CornerToggleSlot className="-ml-2" />
@@ -995,6 +1000,7 @@ export function DashboardPage({
           onOpenLicense={() => openSettings("license")}
           onOpenAudioSettings={() => openSettings("audio-models")}
           onOpenSpeechSettings={() => openSettings("speech-models")}
+          settingsOpen={settingsOpen}
           onOpenModelSettings={openSettings}
           onOpenOfficeSupport={openOfficeSupport}
           onOpenPlugins={openPlugins}

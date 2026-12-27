@@ -1,3 +1,4 @@
+import { Today } from "@/features/personal-intelligence/today/today"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { ArrowLeftIcon, RefreshCwIcon } from "@/components/ui/icons"
@@ -45,6 +46,7 @@ export function TrackerPage({
   headerStart,
   onSelect,
   onBack,
+  onPrivacy,
   onDue,
 }: {
   view: TrackerView
@@ -54,6 +56,7 @@ export function TrackerPage({
   onSelect: (view: TrackerView) => void
   onBack: () => void
   /** The due reviews already loaded for a page, for the sidebar. Null is unknown. */
+  onPrivacy?: () => void
   onDue?: (due: number | null) => void
 }) {
   const [revision, refreshAll] = useState(0)
@@ -101,10 +104,26 @@ export function TrackerPage({
   const overview = view === "overview"
   const title = trackerPageTitle(view)
   const today = lastChecked(feeds)
-  const id = view === "overview" ? null : view === "gym" ? "health" : view
+  const id =
+    view === "overview" || view === "today"
+      ? null
+      : view === "gym"
+        ? "health"
+        : view
   const feed = id && feeds[id]
   const page = (() => {
     switch (view) {
+      case "today":
+        return viewing ? (
+          <Today
+            key={viewing}
+            hidden={hidden}
+            refresh={revision}
+            onOpen={open}
+          />
+        ) : (
+          <></>
+        )
       case "overview":
         return (
           today && (
@@ -219,7 +238,15 @@ export function TrackerPage({
             ) : null
           }
         >
-          {overview || view === "expenses" ? (
+          {view === "today" && onPrivacy && (
+            <Button size="sm" variant="ghost" onClick={onPrivacy}>
+              {intl.formatMessage({
+                id: "personal_intelligence_settings_title",
+                defaultMessage: "Personal intelligence",
+              })}
+            </Button>
+          )}
+          {overview || view === "today" || view === "expenses" ? (
             <AmountsToggle hidden={hidden} onToggle={toggleHidden} />
           ) : null}
           {feed ? (
