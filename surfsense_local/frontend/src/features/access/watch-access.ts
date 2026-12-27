@@ -1,5 +1,7 @@
 import { setSignedOutHandler } from "@/lib/api"
 
+import { settleSignOut, signOutOwed } from "@/features/offline/sign-out-owed"
+
 import { getAccessState, type AccessState } from "./api"
 
 export type Access =
@@ -48,6 +50,8 @@ export function watchAccess(show: (access: Access, signsIn: boolean) => void) {
   }
   const ask = async (): Promise<Access> => {
     try {
+      // A sign-out made offline ends the session before it opens anything.
+      await settleSignOut()
       const state = await getAccessState()
       signsIn = (state.password || state.github === true) && !state.signInOff
       screen = state.github ? "github" : "sign-in"
@@ -86,7 +90,7 @@ export function watchAccess(show: (access: Access, signsIn: boolean) => void) {
       if (mine !== period) return
       // Nothing was refused and nothing is loaded. The service is part of the
       // image; without it the API still refuses, and that locks the app.
-      if (next === "unverified") open()
+      if (next === "unverified" && !signOutOwed()) open()
       else set(next)
     },
     stop: () => {

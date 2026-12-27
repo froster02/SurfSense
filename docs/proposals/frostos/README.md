@@ -3,6 +3,7 @@ status: in-progress
 code:
   - scripts/check_parity.py
   - docker/frostos/
+  - surfsense_local/frontend/src/features/offline/
   - surfsense_local/backend/modules/trackers/
   - surfsense_local/backend/modules/personal_intelligence/
   - surfsense_local/frontend/src/features/trackers/
@@ -90,7 +91,7 @@ Decided on 2026-12-27: Study is migrated from Brave on the Mac and from Supabase
 
 | Needed by | Question | Today |
 |---|---|---|
-| 04 | Which tracker records may be stored in a browser, and how is their key kept and recovered? | Tracker values stay in memory. See [trackers](../../architecture/trackers.md) |
+| 07 | Which tracker records may be stored in a browser? How their key is kept is settled ([ADR 0100](../../adr/0100-a-device-key-from-the-server-opens-the-offline-copy.md)) | None before the [device check](../../architecture/offline-copy.md#check-a-device) passes on the iPhone. Tracker values stay in memory. See [trackers](../../architecture/trackers.md) |
 | 05 | Which tracker writes are allowed after each switch? | A confirmed gym session is the only one |
 | 11 | Which facts may reach a local or cloud model? | None. See [ADR 0096](../../adr/0096-tracker-facts-are-worked-out-locally-under-a-permission-per-account.md) |
 

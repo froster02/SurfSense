@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/field"
 import { LockPasswordIcon } from "@/components/ui/icons"
 import { Spinner } from "@/components/ui/spinner"
+import { leaveDevice } from "@/features/offline/leave-device"
 import { SettingsSection } from "@/features/settings/settings-section"
 import { intl } from "@/i18n/intl"
 
@@ -172,7 +173,7 @@ export function AccessSettings() {
 
   const leave = async () => {
     setSigningOut(true)
-    await signOut().catch(() => undefined)
+    await (state?.github ? leaveDevice() : signOut()).catch(() => undefined)
     window.location.reload()
   }
 

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- The proof of the offline copy (ADR 0100), run by hand on each device. Not part of the app. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="manifest" href="/src/features/offline/check/check.webmanifest" />
+    <link rel="stylesheet" href="/src/features/offline/check/check.css" />
+    <title>Offline check</title>
+  </head>
+  <body>
+    <main>
+      <h1>Offline check</h1>
+      <p>
+        This tests how this device keeps an encrypted copy. It uses invented
+        records only. Do not type anything private.
+      </p>
+      <p id="message" role="status"></p>
+      <dl id="facts"></dl>
+
+      <section data-when="new locked">
+        <h2>Sign in</h2>
+        <p>Opens the copy again for the owner’s GitHub account.</p>
+        <button id="sign-in">Continue with GitHub</button>
+        <button id="trust">I am signed in, open the copy</button>
+      </section>
+
+      <section data-when="open">
+        <h2>Download</h2>
+        <p>Stores 200 invented records, then reads each one back.</p>
+        <button id="download">Download</button>
+      </section>
+
+      <section data-when="open">
+        <h2>Edit</h2>
+        <label for="note">Invented note</label>
+        <textarea id="note" rows="2"></textarea>
+        <button id="save">Save on this device</button>
+        <ol id="edits"></ol>
+        <p>
+          Sending is a rehearsal. It asks the server whether this session still
+          holds, then clears the notes from this device. Nothing is stored on
+          the server.
+        </p>
+        <button id="send">Rehearse sending</button>
+      </section>
+
+      <section data-when="open">
+        <h2>Lock</h2>
+        <button id="short">End this session in two minutes</button>
+        <button id="sign-out">Sign out</button>
+      </section>
+
+      <button id="copy">Copy the results</button>
+    </main>
+    <script type="module" src="/src/features/offline/check/main.ts"></script>
+  </body>
+</html>

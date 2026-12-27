@@ -6,6 +6,7 @@ import { defineConfig, type Plugin } from "vite"
 import type {} from "vitest/config"
 
 import { devTabIdentity } from "./vite-plugins/dev-tab-identity.ts"
+import { offlineShell } from "./vite-plugins/offline-shell.ts"
 import { wasmDataUrl } from "./vite-plugins/wasm-data-url.ts"
 import { woff2OnlyFonts } from "./vite-plugins/woff2-only-fonts.ts"
 
@@ -24,6 +25,9 @@ function snapshotPageReachesDevServer(): Plugin {
   }
 }
 
+// The offline proof needs the image's sign-in, so the desktop build leaves it out.
+const IN_DOCKER = process.env.VITE_SURFSENSE_RUNTIME === "docker"
+
 // https://vite.dev/config/
 export default defineConfig({
   // Relative asset paths so the packaged SPA loads over file:// (Electron loadFile).
@@ -41,6 +45,7 @@ export default defineConfig({
     woff2OnlyFonts(),
     snapshotPageReachesDevServer(),
     devTabIdentity(),
+    ...(IN_DOCKER ? [offlineShell("offline-check.html")] : []),
   ],
   resolve: {
     alias: {
@@ -59,6 +64,11 @@ export default defineConfig({
         "docx-snapshot": fileURLToPath(
           new URL("./docx-snapshot.html", import.meta.url)
         ),
+        ...(IN_DOCKER && {
+          "offline-check": fileURLToPath(
+            new URL("./offline-check.html", import.meta.url)
+          ),
+        }),
       },
     },
   },

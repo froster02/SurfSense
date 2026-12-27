@@ -24,12 +24,22 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Google Calendar availability | API #17 stacked on #16. Planner controls stacked on #17. Live OAuth setup pending |
 | FrostOS item 01: baseline and feature inventory | Draft stacked on #18, waiting for Codex's review. No tracker can retire yet |
 | FrostOS item 03: GitHub sign-in and ownership | Draft stacked on item 02. Review fix for sessions after a recovery pushed. Tested against a stand-in GitHub; needs the owner's OAuth app |
+| FrostOS item 04: encrypted offline copy | Draft stacked on item 03. A proof with invented records, tested in Chromium; the iPhone check waits for the owner |
 | FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-27 · FrostOS item 04: encrypted offline copy
+
+- **Where.** Branch `feature/frostos-04-offline-recovery`, stacked on item 03 (PR #21) at `0e1fde65`.
+- **Added.** `/access/device-key`, which gives a live GitHub session the key for this device, the same one after every sign-in. In the browser, an encrypted store for records and unsent edits, a lock on sign-out, expiry, a clock set back or a damaged authorization, a session check before each edit is sent, and a versioned cache of the page's own files. `/offline-check.html` proves it with invented records and is what the owner runs on real devices. ADR 0100 and `docs/architecture/offline-copy.md`.
+- **Changed.** Signing out works without a connection: the copy locks at once, and the server's session ends before the app opens again.
+- **Found.** Chromium reports the same free storage whatever the device has left, so a warning based on it would never come. A download sets 5 MB aside instead, which an edit on a full device takes.
+- **Checks.** Counts are in the pull request. Chromium through real Caddy with a stand-in GitHub passed: restart without a server, two tabs, back navigation, no readable text in the browser's files, another account, revocation from another device, a frozen page past its session, the process killed while writing, a full disk quota, and an incomplete and a complete update. That script is not in the repository, because it needs a Caddy binary and Playwright.
+- **Not run.** An iPhone, Safari, Brave, Tailscale, GitHub itself, a real nearly full device. The app itself does not open offline yet, and no tracker record is stored in a browser.
 
 ## 2026-12-27 · FrostOS item 03: GitHub sign-in and ownership
 

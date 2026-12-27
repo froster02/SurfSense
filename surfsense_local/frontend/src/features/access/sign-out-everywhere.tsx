@@ -1,6 +1,7 @@
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { lockDevice } from "@/features/offline/leave-device"
 import { intl } from "@/i18n/intl"
 
 import { signOutEverywhere } from "./api"
@@ -15,6 +16,7 @@ export function SignOutEverywhere() {
     setFailed(false)
     try {
       await signOutEverywhere()
+      await lockDevice().catch(() => undefined)
       window.location.reload()
     } catch {
       setBusy(false)

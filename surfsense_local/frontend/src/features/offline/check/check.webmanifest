@@ -1,0 +1,8 @@
+{
+  "id": "/offline-check.html",
+  "name": "SurfSense offline check",
+  "short_name": "Offline check",
+  "start_url": "/offline-check.html",
+  "scope": "/",
+  "display": "standalone"
+}

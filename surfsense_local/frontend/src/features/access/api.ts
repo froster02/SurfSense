@@ -66,9 +66,9 @@ export async function signIn(password: string): Promise<SignInResult> {
   return { status: "failed" }
 }
 
-/** Where to send the browser to sign in with GitHub. */
-export async function startGitHubSignIn(): Promise<string> {
-  const response = await post("/access/github/start")
+/** Where to send the browser to sign in with GitHub, and then back to `page`. */
+export async function startGitHubSignIn(page?: string): Promise<string> {
+  const response = await post("/access/github/start", page && { page })
   if (!response.ok) throw new Error(`github start: ${response.status}`)
   const { url } = (await response.json()) as { url: string }
   return url

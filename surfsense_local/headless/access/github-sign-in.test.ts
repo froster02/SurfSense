@@ -96,8 +96,12 @@ async function serve(t: TestContext, { dataDir, userId = OWNER }: { dataDir?: st
     (await ask("/verify", { host, headers: { "X-Forwarded-Uri": "/api/documents", Cookie: cookie } })).status
 
   /** Presses the button and approves on GitHub: the address GitHub sends the browser back to. */
-  async function approve(code = "code-1") {
-    const started = await ask("/access/github/start", { method: "POST", headers: { Origin: ORIGIN } })
+  async function approve(code = "code-1", body?: unknown) {
+    const started = await ask("/access/github/start", {
+      method: "POST",
+      headers: { Origin: ORIGIN },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
     assert.equal(started.status, 200)
     const url = new URL(((await started.json()) as { url: string }).url)
     github.challenges.set(code, url.searchParams.get("code_challenge") ?? "")
@@ -156,6 +160,20 @@ test("another account is refused, whatever name and email it shows", async (t) =
     assert.equal(session, "")
   }
   assert.equal(await verify(), 401)
+})
+
+test("the offline check gets its sign-in back, and no other page can be named", async (t) => {
+  const { approve, ask, github } = await serve(t)
+  const land = async (code: string, page: unknown) => {
+    const { back, cookie } = await approve(code, { page })
+    return (await ask(back, { headers: { Cookie: cookie } })).headers.get("location")
+  }
+  assert.equal(await land("code-1", "/offline-check.html"), "/offline-check.html")
+  for (const [index, page] of ["https://evil.example/", "//evil.example", "/api/documents", 7].entries()) {
+    assert.equal(await land(`code-x${index}`, page), "/")
+  }
+  github.who = account(2002)
+  assert.equal(await land("code-2", "/offline-check.html"), "/offline-check.html?sign-in=refused")
 })
 
 test("a forged, missing or replayed return is refused before GitHub is asked", async (t) => {

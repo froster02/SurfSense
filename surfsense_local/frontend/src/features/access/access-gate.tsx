@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
 import { Spinner } from "@/components/ui/spinner"
+import { lockDevice } from "@/features/offline/leave-device"
 import { queryClient } from "@/lib/query-client"
 
 import { GitHubSignInScreen } from "./github-sign-in-screen"
@@ -34,6 +35,8 @@ export function AccessGate({ children }: { children: ReactNode }) {
   // it had read; nothing saved is touched.
   useEffect(() => {
     if (access !== "open") queryClient.clear()
+    // The server says the session is over, so the offline copy closes with it.
+    if (access === "github") void lockDevice().catch(() => undefined)
   }, [access])
 
   switch (access) {
