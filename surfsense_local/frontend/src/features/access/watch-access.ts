@@ -90,7 +90,9 @@ export function watchAccess(show: (access: Access, signsIn: boolean) => void) {
       if (mine !== period) return
       // Nothing was refused and nothing is loaded. The service is part of the
       // image; without it the API still refuses, and that locks the app.
-      if (next === "unverified" && !signOutOwed()) open()
+      const owed = next === "unverified" && (await signOutOwed())
+      if (mine !== period) return
+      if (next === "unverified" && !owed) open()
       else set(next)
     },
     stop: () => {

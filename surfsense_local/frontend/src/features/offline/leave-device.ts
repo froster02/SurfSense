@@ -1,5 +1,6 @@
 import { deviceStore } from "./device-store"
-import { oweSignOut, settleSignOut } from "./sign-out-owed"
+import { noteSignOut } from "./sign-out-note"
+import { settleSignOut } from "./sign-out-owed"
 
 /** Locks this browser's offline copy in every tab. Waiting edits stay, encrypted. */
 export async function lockDevice(): Promise<void> {
@@ -13,10 +14,12 @@ export async function lockDevice(): Promise<void> {
 
 /** Signs this browser out, now here and as soon as it can on the server. */
 export async function leaveDevice(): Promise<void> {
-  oweSignOut()
+  noteSignOut()
+  const store = deviceStore()
   try {
-    await lockDevice()
+    await store.leave()
   } finally {
+    await store.close()
     await settleSignOut()
   }
 }

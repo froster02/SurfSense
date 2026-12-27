@@ -10,7 +10,8 @@ How a browser keeps an encrypted copy and unsent edits while the Mac cannot be r
 ```
 signed in ──► POST /access/device-key {device} ──► key, owner, seconds left
           ──► key kept non-exportable + sealed authorization ──► open, also offline
-sign-out, session over, clock set back, anything missing or altered
+sign-out, session over, refused by the server, another owner or key,
+clock set back, anything missing or altered
           ──► key and authorization deleted in every tab ──► locked, edits still encrypted
 same owner signs in again ──► the same key ──► open, every edit there
 ```
@@ -22,10 +23,15 @@ same owner signs in again ──► the same key ──► open, every edit ther
 | 404 | The install does not use GitHub sign-in |
 | 422 | The device number is malformed |
 
+The device takes 401, 403 and 404 as a refusal and locks every tab. No connection, a timeout, a 5xx or a reply in another form says nothing about the session, and the copy stays as it was.
+
 - **Checked at every use.** [`device-store.ts`](../../surfsense_local/frontend/src/features/offline/device-store.ts) reads the key and the authorization from disk each time and holds neither.
 - **Sleep.** A timer may not run while a device sleeps, so the page hides what it shows when it is put away and checks again when it comes back.
-- **Signing out offline** leaves a note in `localStorage`. [`AccessGate`](../../surfsense_local/frontend/src/features/access/access-gate.tsx) and the device key both end the server's session first, before anything opens.
-- **Revoked elsewhere.** A disconnected device cannot be reached. It locks when it next asks the server, and at the latest when its session ends.
+- **Coming back.** [`watch-session.ts`](../../surfsense_local/frontend/src/features/offline/watch-session.ts) asks the server when the page opens, the connection returns or the page is looked at again, and every minute while it is visible. It never opens a locked copy and never moves its end.
+- **Another owner or another installation's key** locks an open copy too, and keeps its edits for the right owner.
+- **Signing out offline** is noted twice: in `localStorage`, and in the device store by a deletion, which needs no room. Either one is enough to lock the copy and to keep it locked. [`AccessGate`](../../surfsense_local/frontend/src/features/access/access-gate.tsx) and the device key both end the server's session first, before anything opens.
+- **On screen.** A lock from any cause and any tab also empties a note still being typed. A page put away shows nothing until it was checked again.
+- **Revoked elsewhere.** A disconnected device cannot be reached. It locks when it next reaches the server, and at the latest when its session ends.
 
 ## Records and edits
 
@@ -38,6 +44,17 @@ same owner signs in again ──► the same key ──► open, every edit ther
 
 The build writes `offline-check-worker.js`, a service worker for that one page. It holds the page's own files and never a reply from `/api` or `/access`. A new version is taken whole or not at all, and starts once the page was closed.
 
+## Check it in Chromium
+
+[`surfsense_local/acceptance/`](../../surfsense_local/acceptance/) drives the built page against the real access service, with invented accounts. `frostos-offline.yml` runs it on pull requests.
+
+```bash
+(cd surfsense_local/frontend && pnpm install && VITE_API_BASE=/api VITE_SURFSENSE_RUNTIME=docker VITE_SURFSENSE_VERSION="$(cat ../VERSION)" pnpm build)
+(cd surfsense_local/acceptance && pnpm install && pnpm run browser && pnpm test)
+```
+
+`FROSTOS_DIST` points it at another build.
+
 ## Check a device
 
 Needs FrostOS running behind [Tailscale](frostos-stack.md#tailscale) and [GitHub sign-in](frostos-stack.md#github-sign-in). Use invented notes only. After each step press Copy the results and keep the text: it holds the browser and the state, never a note.
@@ -49,7 +66,7 @@ Needs FrostOS running behind [Tailscale](frostos-stack.md#tailscale) and [GitHub
 5. Press End this session in two minutes while online, go offline, lock the phone for three minutes and open the app. It must be locked, with two edits waiting.
 6. Go online, sign in with another GitHub account: refused. Sign in as the owner: both notes are back.
 7. Offline, press Sign out. Everything must be gone from the page. Online again, it must ask for GitHub.
-8. Sign in, then on the Mac use Settings › Access › Sign out everywhere. On the iPhone press Rehearse sending: nothing is sent and it locks.
+8. Sign in, then on the Mac use Settings › Access › Sign out everywhere. The iPhone must lock by itself within a minute of being looked at.
 9. Leave the iPhone unused for eight days, then open it offline. The notes must still be there.
 10. After an update of FrostOS, open it twice. The notes must still be there.
 

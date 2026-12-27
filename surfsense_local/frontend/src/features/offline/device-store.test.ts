@@ -116,10 +116,10 @@ test("signing out locks every tab at once and keeps the edits encrypted", async 
   await one.unlock(session())
   await one.save({ note: NOTE }, NOTE)
   expect(await two.read("note")).toBe(NOTE)
-  const told = new Promise<void>((resolve) => two.onChange(resolve))
+  const told = new Promise((resolve) => two.onChange(resolve))
 
   await one.lock()
-  await told
+  expect(await told).toBe("locked")
   for (const store of [one, two, tab()]) {
     expect(await store.status()).toEqual({ state: "locked", waiting: 1 })
     await expect(store.read("note")).rejects.toThrow(DeviceLockedError)
@@ -234,6 +234,58 @@ test("another owner or another installation cannot open it or replace it", async
   expect(await store.status()).toEqual({ state: "locked", waiting: 1 })
   expect(await store.unlock(session())).toBe("open")
   expect((await store.edits()).map((edit) => edit.value)).toEqual([NOTE])
+})
+
+test.each([
+  ["another owner", { owner: 2002 }, "other-owner"],
+  ["another installation's key", { key: keys.wrong }, "other-key"],
+] as const)(
+  "%s locks an open copy in every tab and keeps its edits",
+  async (_, given, answer) => {
+    const [one, two] = [tab(), tab()]
+    await one.unlock(session())
+    await one.save({ note: NOTE }, NOTE)
+    for (const prove of [one.renew, one.unlock]) {
+      const told = new Promise((resolve) =>
+        two.onChange((change) => change === "locked" && resolve(change))
+      )
+      expect(await prove(session(given))).toBe(answer)
+      expect(await told).toBe("locked")
+      expect(await two.status()).toEqual({ state: "locked", waiting: 1 })
+      expect((await onDisk()).key).toBeUndefined()
+      expect(await one.unlock(session())).toBe("open")
+    }
+    expect((await two.edits()).map((edit) => edit.value)).toEqual([NOTE])
+  }
+)
+
+test("a refusal locks every tab, no answer locks none", async () => {
+  const [one, two] = [tab(), tab()]
+  await one.unlock(session())
+  const unreachable = async () => {
+    throw new TypeError("offline")
+  }
+  await expect(one.renew(unreachable)).rejects.toThrow("offline")
+  expect((await two.status()).state).toBe("open")
+  const refused = async () => {
+    throw new SignedOutError()
+  }
+  await expect(one.renew(refused)).rejects.toThrow(SignedOutError)
+  expect((await two.status()).state).toBe("locked")
+})
+
+test("asking again neither opens a locked copy nor moves its end", async () => {
+  const store = tab()
+  await store.unlock(session({ expiresInSeconds: 120 }))
+  expect(await store.renew(session())).toBe("open")
+  expect((await store.status()).expiresAt).toBe(START + 120_000)
+  const meanwhile = store.renew(async () => {
+    await store.lock()
+    return session()()
+  })
+  expect(await meanwhile).toBe("locked-meanwhile")
+  await expect(store.renew(session())).rejects.toThrow(DeviceLockedError)
+  expect((await store.status()).state).toBe("locked")
 })
 
 test("a sign-out while the server answers wins over the unlock", async () => {
@@ -355,7 +407,18 @@ test("an unlock that turns out to be another owner's sends nothing", async () =>
   const send = vi.fn(async () => {})
   expect(await replay(store, session({ owner: 2002 }), send)).toBe("refused")
   expect(send).not.toHaveBeenCalled()
-  expect((await store.status()).waiting).toBe(1)
+  expect(await store.status()).toEqual({ state: "locked", waiting: 1 })
+})
+
+test("a lock while an edit is being sent stops the next one", async () => {
+  const store = tab()
+  await store.unlock(session())
+  await store.save({}, "one")
+  await store.save({}, "two")
+  const send = vi.fn(() => store.lock())
+  expect(await replay(store, session(), send)).toBe("signed-out")
+  expect(send).toHaveBeenCalledTimes(1)
+  expect(await store.status()).toEqual({ state: "locked", waiting: 2 })
 })
 
 test("a sign-out during a save or a read wins over it", async () => {

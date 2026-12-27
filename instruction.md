@@ -13,12 +13,11 @@ GitHub keeps the fork link for history only. Every branch and PR belongs to `fro
 Updated 2026-12-27. Check GitHub before relying on any state here.
 
 - **Goal.** Replace the four source apps through 20 ordered draft PRs. Read `docs/proposals/frostos/README.md` first. Claude implements, Codex reviews, the owner approves merges.
-- **Approved by Codex, not merged.** Item 01, baseline and inventory: PR #19, branch `feature/frostos-01-baseline`, stacked on #18. Item 02, PostgreSQL and encrypted backups: PR #20, branch `feature/frostos-02-mac-docker`, stacked on #19. Keep both open.
+- **Approved by Codex, not merged.** Item 01, baseline and inventory: PR #19, branch `feature/frostos-01-baseline`, stacked on #18. Item 02, PostgreSQL and encrypted backups: PR #20, branch `feature/frostos-02-mac-docker`, stacked on #19. Item 03, sign-in with one GitHub account and proof of ownership: PR #21, branch `feature/frostos-03-github-sign-in`, stacked on #20; it still needs the owner's GitHub OAuth app and a try against GitHub itself. Keep all three open.
 - **Item 02 still needs the owner's devices.** Build and run the app image on the Mac, connect Google Drive, set up Tailscale, and test sleep and an iPhone on mobile data. The steps are in `docs/architecture/frostos-stack.md`. Offline launch and edits belong to items 04, 05 and 07 to 10.
-- **Item 03 in re-review.** Sign-in with one GitHub account, and proof of ownership for tracker accounts: PR #21, branch `feature/frostos-03-github-sign-in`, stacked on item 02. A recovery now ends every earlier session, as Codex asked. It still needs the owner's GitHub OAuth app and a try against GitHub itself.
 - **Decided.** PostgreSQL holds only migrated trackers (ADR 0098). The amd64 image runs emulated on the Mac, after a smoke test. Study comes from Brave on the Mac and Supabase only. GitHub sign-in replaces the Docker password in FrostOS, with no way round it (ADR 0099). Other installs keep the password. Open decisions are listed in the FrostOS document.
-- **Item 04 in review.** The encrypted offline copy, proved on its own page with invented records: branch `feature/frostos-04-offline-recovery`, stacked on item 03 (ADR 0100). It needs the device check in `docs/architecture/offline-copy.md` on the owner's iPhone and Mac before anyone calls it ready.
-- **Next.** Wait for Codex's review of items 03 and 04. The owner asked that no later item starts before the review of the one before it. Then item 05, the sync engine: operation numbers, the last known version, conflicts.
+- **Item 04 in re-review.** The encrypted offline copy, proved on its own page with invented records: PR #22, branch `feature/frostos-04-offline-recovery`, stacked on item 03 (ADR 0100). Codex's four findings are fixed. It needs the device check in `docs/architecture/offline-copy.md` on the owner's iPhone and Mac before anyone calls it ready.
+- **Next.** Item 05, the sync engine, may be built in its own stacked draft with invented data while item 04 is in re-review. No other later item starts before the review of the one before it.
 - **Do not.** Merge, deploy, migrate, retire a source app or touch the owner's instance on port 4929 without explicit approval.
 
 ## Where things are
@@ -97,6 +96,9 @@ cd surfsense_local/backend
 python -m pytest tests/unit/trackers tests/unit/personal_intelligence
 ruff check modules/trackers modules/personal_intelligence tests/unit/trackers tests/unit/personal_intelligence
 ruff format --check modules/trackers modules/personal_intelligence tests/unit/trackers tests/unit/personal_intelligence
+
+# the offline copy in Chromium, on the frontend built in Docker mode (docs/architecture/offline-copy.md)
+(cd surfsense_local/acceptance && pnpm install && pnpm test)
 
 # docs and the FrostOS inventory, from the repository root
 python3 scripts/check_docs.py

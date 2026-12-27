@@ -1,0 +1,51 @@
+name: FrostOS Offline
+
+# The encrypted offline copy in a real Chromium (docs/architecture/offline-copy.md):
+# the page as the image builds it, the real access service, invented records.
+
+on:
+  pull_request:
+    paths:
+      - 'surfsense_local/acceptance/**'
+      - 'surfsense_local/frontend/offline-check.html'
+      - 'surfsense_local/frontend/src/features/offline/**'
+      - 'surfsense_local/frontend/src/features/access/**'
+      - 'surfsense_local/frontend/vite-plugins/offline-shell*'
+      - 'surfsense_local/headless/access/**'
+      - '.github/workflows/frostos-offline.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Offline copy in Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: corepack enable
+      - name: Build the page as the image does
+        working-directory: surfsense_local/frontend
+        env:
+          VITE_API_BASE: /api
+          VITE_SURFSENSE_RUNTIME: docker
+        run: |
+          pnpm install --frozen-lockfile
+          VITE_SURFSENSE_VERSION="$(cat ../VERSION)" pnpm build
+      - name: Unit tests
+        working-directory: surfsense_local/frontend
+        run: pnpm exec vitest run --project desktop src/features/offline
+      - name: Chromium
+        working-directory: surfsense_local/acceptance
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run browser
+          pnpm typecheck
+          pnpm test

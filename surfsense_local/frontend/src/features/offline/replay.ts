@@ -5,6 +5,7 @@ export type Replayed =
   | "sent"
   // The session ended here or elsewhere: nothing more was sent, and the device is locked.
   | "signed-out"
+  // Another owner or another installation answered: the device is locked.
   | "refused"
   | "offline"
 
@@ -20,17 +21,16 @@ export async function replay(
 ): Promise<Replayed> {
   try {
     for (const edit of await store.edits()) {
-      if ((await store.unlock(ask)) !== "open") return "refused"
+      const renewed = await store.renew(ask)
+      if (renewed === "locked-meanwhile") return "signed-out"
+      if (renewed !== "open") return "refused"
       await send(edit)
       await store.settle(edit.id)
     }
     return "sent"
   } catch (error) {
-    if (error instanceof DeviceLockedError) return "signed-out"
-    if (error instanceof SignedOutError) {
-      await store.lock()
+    if (error instanceof DeviceLockedError || error instanceof SignedOutError)
       return "signed-out"
-    }
     return "offline"
   }
 }

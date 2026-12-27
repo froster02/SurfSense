@@ -6,6 +6,8 @@ import { DeviceLockedError, deviceStore, type Unlocked } from "../device-store"
 import { download, readyCopy } from "../download"
 import { leaveDevice } from "../leave-device"
 import { replay } from "../replay"
+import { settleSignOut } from "../sign-out-owed"
+import { watchSession } from "../watch-session"
 
 const PAGE = "/offline-check.html"
 const RECORDS = 200
@@ -33,6 +35,19 @@ function hide() {
   element("edits").replaceChildren()
 }
 
+/** A locked copy leaves nothing behind, not even a note still being typed. */
+function clear() {
+  hide()
+  element<HTMLTextAreaElement>("note").value = ""
+}
+
+/** Put away, the page keeps the draft but shows none of it until it was checked. */
+function conceal() {
+  hide()
+  for (const section of document.querySelectorAll<HTMLElement>("[data-when]"))
+    section.hidden = true
+}
+
 async function shell(): Promise<string> {
   const registration = await navigator.serviceWorker?.getRegistration(PAGE)
   if (registration?.waiting) return "a newer version waits for a restart"
@@ -51,6 +66,7 @@ async function draw() {
     navigator.storage.persisted().catch(() => false),
   ])
   if (mine !== look) return
+  if (status.state !== "open") clear()
   facts = {
     Copy: status.state,
     "Opens until": status.expiresAt
@@ -104,7 +120,10 @@ function show() {
   draw().catch((error: unknown) => {
     // Locked between two of its reads: draw it as it is now.
     if (error instanceof DeviceLockedError) show()
-    else say(`This device cannot keep a copy: ${String(error)}`)
+    else {
+      clear()
+      say(`This device cannot keep a copy: ${String(error)}`)
+    }
   })
 }
 
@@ -124,7 +143,6 @@ function press(id: string, act: () => Promise<string>) {
     try {
       say(await act())
     } catch (error) {
-      if (error instanceof SignedOutError) await store.lock()
       say(problem(error))
     }
     button.disabled = false
@@ -143,6 +161,8 @@ const invented = function* () {
 }
 
 press("sign-in", async () => {
+  // Paid afterwards, it would end the session about to begin.
+  await settleSignOut()
   window.location.assign(await startGitHubSignIn(PAGE))
   return "Opening GitHub…"
 })
@@ -179,7 +199,7 @@ press("short", async () => {
   return "This copy locks in two minutes, online or not."
 })
 press("sign-out", async () => {
-  hide()
+  clear()
   await leaveDevice()
   return "Signed out."
 })
@@ -192,14 +212,17 @@ press("copy", async () => {
   return "Copied. It holds no note."
 })
 
-store.onChange(show)
+store.onChange((change) => {
+  if (change === "locked") clear()
+  show()
+})
 // A page put away or left asleep may come back after the session ended.
-window.addEventListener("pagehide", hide)
+window.addEventListener("pagehide", conceal)
 window.addEventListener("pageshow", show)
 window.addEventListener("online", show)
 window.addEventListener("offline", show)
 document.addEventListener("visibilitychange", () =>
-  document.visibilityState === "visible" ? show() : hide()
+  document.visibilityState === "visible" ? show() : conceal()
 )
 
 const outcome = new URLSearchParams(window.location.search).get("sign-in")
@@ -215,3 +238,4 @@ navigator.serviceWorker
   })
   .catch(() => say("This page could not be kept for offline use."))
 show()
+watchSession(store, askDeviceKey)

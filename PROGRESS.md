@@ -23,8 +23,8 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Daily planner | Draft stacked on #15. Routine-only scheduling and explicit manual saves |
 | Google Calendar availability | API #17 stacked on #16. Planner controls stacked on #17. Live OAuth setup pending |
 | FrostOS item 01: baseline and feature inventory | Draft stacked on #18, waiting for Codex's review. No tracker can retire yet |
-| FrostOS item 03: GitHub sign-in and ownership | Draft stacked on item 02. Review fix for sessions after a recovery pushed. Tested against a stand-in GitHub; needs the owner's OAuth app |
-| FrostOS item 04: encrypted offline copy | Draft stacked on item 03. A proof with invented records, tested in Chromium; the iPhone check waits for the owner |
+| FrostOS item 03: GitHub sign-in and ownership | PR #21 approved by Codex at `0e1fde65`, not merged. Tested against a stand-in GitHub; needs the owner's OAuth app |
+| FrostOS item 04: encrypted offline copy | Draft PR #22 stacked on item 03. Codex's four findings fixed, waiting for the re-review. The iPhone check waits for the owner |
 | FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
@@ -40,6 +40,15 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 - **Found.** Chromium reports the same free storage whatever the device has left, so a warning based on it would never come. A download sets 5 MB aside instead, which an edit on a full device takes.
 - **Checks.** Counts are in the pull request. Chromium through real Caddy with a stand-in GitHub passed: restart without a server, two tabs, back navigation, no readable text in the browser's files, another account, revocation from another device, a frozen page past its session, the process killed while writing, a full disk quota, and an incomplete and a complete update. That script is not in the repository, because it needs a Caddy binary and Playwright.
 - **Not run.** An iPhone, Safari, Brave, Tailscale, GitHub itself, a real nearly full device. The app itself does not open offline yet, and no tracker record is stored in a browser.
+
+**Follow-up, Codex's review of `232e9b96`.** Four findings, all reproduced first with Codex's own script `review22.mjs`: 4 of its 5 cases failed on the old build and all 5 pass on the new one, script unchanged.
+
+- **Revoked while away.** The page redrew on reconnect without asking the server. It now asks when it opens, reconnects or is looked at, and every minute. A refusal locks every tab; no answer or a 5xx does not.
+- **Another owner or key** was refused but left the copy open. It now locks every tab and keeps the encrypted edits.
+- **Sign-out with a full localStorage** stopped before the lock. The lock now always runs, and the sign-out still owed is kept in the device store as well, by a deletion that needs no room.
+- **An unsaved note** stayed in other tabs after a lock. Every lock now empties it.
+- **Also found.** Sending edits could open a copy again that another tab had just locked. Asking again now never opens a locked copy or moves its end. A sign-in pressed while a sign-out was owed would have been ended by it; the debt is paid first.
+- **Added.** `surfsense_local/acceptance/`, ten Chromium tests against the real access service, and the workflow that runs them. Nine of the ten fail on the old build.
 
 ## 2026-12-27 · FrostOS item 03: GitHub sign-in and ownership
 

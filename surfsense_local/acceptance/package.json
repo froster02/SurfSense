@@ -1,0 +1,16 @@
+{
+  "name": "surfsense-local-acceptance",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.27.1",
+  "scripts": {
+    "browser": "playwright install --with-deps chromium",
+    "test": "node --test --test-concurrency=1 \"*.test.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "playwright": "1.63.0",
+    "typescript": "~6"
+  }
+}

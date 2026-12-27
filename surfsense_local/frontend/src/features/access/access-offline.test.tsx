@@ -61,7 +61,7 @@ describe("sign-in and the offline copy", { tags: ["docker"] }, () => {
     await userEvent.setup().click(button)
     await waitFor(() => expect(window.location.reload).toHaveBeenCalled())
     expect(await store.status()).toEqual({ state: "locked", waiting: 1 })
-    expect(signOutOwed()).toBe(true)
+    expect(await signOutOwed()).toBe(true)
     view.unmount()
 
     // The page again, its cookie still good.
