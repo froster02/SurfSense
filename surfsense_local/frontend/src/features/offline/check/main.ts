@@ -6,7 +6,7 @@ import { DeviceLockedError, deviceStore, type Unlocked } from "../device-store"
 import { download, readyCopy } from "../download"
 import { leaveDevice } from "../leave-device"
 import { settleSignOut } from "../sign-out-owed"
-import { createRecord } from "../sync/change-record"
+import { createRecord, EditTooLongError } from "../sync/change-record"
 import { sync, type Synced } from "../sync/sync"
 import { readRecords } from "../sync/synced-records"
 import { watchSession } from "../watch-session"
@@ -30,6 +30,7 @@ const SYNCED: Record<Synced, string> = {
   mismatch: "The server’s answer does not fit this copy. Nothing was sent.",
   "other-history":
     "The server’s notes are not the ones this device knows. Nothing was mixed.",
+  full: "There is too little storage to sync. The notes are still here.",
   offline: "The server could not be reached. The notes are still here.",
 }
 
@@ -149,6 +150,8 @@ function problem(error: unknown): string {
   if (error instanceof SignedOutError) return "The session has ended. Sign in."
   if (error instanceof StorageFullError)
     return "There is too little storage on this device. Earlier edits are safe."
+  if (error instanceof EditTooLongError)
+    return "This note is too long to sync, so it was not saved."
   if (error instanceof DeviceLockedError) return "The copy is locked. Sign in."
   return "The server could not be reached."
 }

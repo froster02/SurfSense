@@ -16,6 +16,8 @@ on:
       - 'surfsense_local/backend/modules/sync/**'
       - 'surfsense_local/backend/shared/secrets.py'
       - 'surfsense_local/backend/tests/unit/sync/**'
+      - 'docker/frostos/backup/**'
+      - 'docker/frostos/test_restored_sync.py'
       - '.github/workflows/frostos-offline.yml'
   workflow_dispatch:
 
@@ -43,6 +45,8 @@ jobs:
           python -m pip install -r surfsense_local/acceptance/requirements.txt pytest pytest-asyncio httpx
           cd surfsense_local/backend
           python -m pytest tests/unit/sync --noconftest
+      - name: No device mixes a recovered store with its own
+        run: python docker/frostos/test_restored_sync.py
       - name: Build the page as the image does
         working-directory: surfsense_local/frontend
         env:

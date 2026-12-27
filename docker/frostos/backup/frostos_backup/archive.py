@@ -11,7 +11,7 @@ from pathlib import Path
 DUMP = "trackers.dump"
 FILES = "data"
 # Downloaded again on demand, or copies of what is already here.
-LEFT_OUT = {"models", "embeddings", "runtime", "backups", "tmp"}
+LEFT_OUT = {"models", "embeddings", "runtime", "backups", "tmp", "exercises"}
 _SQLITE = b"SQLite format 3\x00"
 
 

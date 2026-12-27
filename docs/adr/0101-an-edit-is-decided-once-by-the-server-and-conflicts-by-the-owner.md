@@ -28,7 +28,7 @@ A tracker gets its own store with its roadmap item, in PostgreSQL ([ADR 0098](00
 - Receipts are kept for good. One is a few hundred bytes.
 - Proving the session before each edit costs a request per edit.
 - Record names, versions and times are readable in the file, contents are not. Names must say nothing private.
-- A restore must give the store a new identity. Until recovery does that, a restored store that has already grown past the device's place is not noticed.
+- A restore gives the store a new identity. Otherwise a restored store that had already grown past the device's place would not be noticed.
 
 ## Rejected
 

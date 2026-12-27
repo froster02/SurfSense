@@ -52,7 +52,7 @@ This permission is separate from Calendar and Gmail. The token stays in `~/.fros
 
 ## Backups
 
-One archive holds a `pg_dump` of the tracker database, a consistent snapshot of every SQLite file, and the app's other files, its secret included. Model weights, embedding models, the Office runtime, temporary files and the app's own migration backups are left out.
+One archive holds a `pg_dump` of the tracker database, a consistent snapshot of every SQLite file, and the app's other files, its secret included. Model weights, embedding models, the 3D files of exercises, the Office runtime, temporary files and the app's own migration backups are left out.
 
 - **Encryption.** age encrypts each archive to the recovery key's public half. The Mac holds only that half, so the service cannot read its own backups.
 - **Schedule.** A backup is due six hours after the last one, by the wall clock. A Mac that slept through several intervals makes one on waking. A failed backup or upload is tried again after 15 minutes. If the clock is set back, backups dated in its future are kept but count for nothing until the clock reaches them, and a new one is made at once.

@@ -27,12 +27,27 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | FrostOS item 04: encrypted offline copy | Draft PR #22 stacked on item 03. Codex's four findings fixed, waiting for the re-review. The iPhone check waits for the owner |
 | FrostOS item 05: offline sync engine | Draft stacked on item 04, invented notes only, waiting for Codex's review. No tracker uses it |
 | Exercise suggestions with a 3D view on the Gym page | Draft stacked on item 05, waiting for Codex's review |
+| Review of PRs #22 to #24 in Codex's place, with fixes | Draft stacked on the exercises. Not Codex's approval; the owner decides whether item 06 may start on it |
 | FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-27 · Review of PRs #22, #23 and #24 in Codex's place
+
+- **Why.** Codex ran out of tokens, and the owner asked Claude to take over its open tasks. A different Claude session wrote the code under review. It is the same model, so this is weaker than Codex's independent review.
+- **Where.** Branch `claude/project-thread-3ao7lp`, stacked on #24 at `27db81e0`. The three reviewed branches are unchanged.
+- **#22 at `08e9bbc8`.** Codex's four findings are closed: its script `review22.mjs`, unmodified, passes 5 of 5 on a fresh build. One new finding, MEDIUM: a tab left open blocked the next version of the device database, and with it a sign-out made in another tab.
+- **#23 at `8def4c8f`.** Retries, lost answers, kills, two tabs, two devices, revocation and deletions held. Three findings, all MEDIUM for a rehearsal:
+  - A recovered store that had grown past a device's place was not noticed, so the device silently missed records. A recovery now gives the store a new identity.
+  - A full device could not take in the server's answer although room was set aside, and it said the server could not be reached.
+  - A note too long for the server was saved, refused at every sync and held up its record for good. It is now refused before it is kept.
+- **#24 at `27db81e0`.** One HIGH finding: "my knee is sore", "tendonitis", "fracture" and others still got exercises, against ADR 0102. Two MEDIUM: "without machines or cables" asked for cables, and every six-hour backup held the downloaded 3D files, up to 300 MB. One LOW: "push ups" did not find Push Up.
+- **Checks.** Each fix has a test that failed first, except leaving the 3D files out of backups, which only the container test covers. Sync, exercises, egress and trackers in the backend: 144 passed, 1 skipped. Offline interface: 62 passed. Chromium: 21 passed. Access service: 70 passed, before the fixes, which do not touch it. Backup units 20, recovered sessions 7, recovered sync 2 passed.
+- **Not run.** iPhone, Safari, Brave, Tailscale, real GitHub sign-in, the packaged desktop app, the full desktop suite.
+- **Before a tracker uses the sync (item 08).** A device must be able to join a recovered store with its waiting edits, and long notes need more than 48 KB.
 
 ## 2026-12-27 · Exercise suggestions
 

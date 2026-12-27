@@ -93,9 +93,22 @@ def test_nothing_at_hand_means_nothing_needed(ask):
 
 
 def test_what_was_ruled_out_stays_out():
-    """A Smith machine is a machine too."""
-    for exercise in answer("12 chest exercises without machines or cables").exercises:
-        assert not {"machine", "smith machine"} & set(exercise.equipment)
+    """A Smith machine is a machine too, and what follows "or" is ruled out as well."""
+    for ask in (
+        "12 chest exercises without machines or cables",
+        "12 chest exercises, no cables and no machines",
+        "12 chest exercises with no barbell or machines or a cable",
+    ):
+        found = answer(ask).exercises
+        assert found
+        for exercise in found:
+            assert not {"machine", "smith machine", "cable"} & set(exercise.equipment)
+
+
+def test_what_is_wanted_after_something_ruled_out_is_still_wanted():
+    """Only a list goes on being ruled out."""
+    wish = read_wish("chest, no barbell, dumbbells only")
+    assert (wish.equipment, wish.without) == (["dumbbell"], ["barbell"])
 
 
 @pytest.mark.parametrize(
@@ -106,6 +119,7 @@ def test_what_was_ruled_out_stays_out():
         ("leg press", "machine-leg-press"),
         ("deadlifts", "barbell-deadlift"),
         ("pull-ups", "pull-ups"),
+        ("push ups", "push-up"),
     ],
 )
 def test_a_movement_is_found_by_its_name(ask, first):
@@ -115,12 +129,33 @@ def test_a_movement_is_found_by_its_name(ask, first):
 
 @pytest.mark.parametrize(
     "ask",
-    ["legs but my knee hurts", "back pain", "chest after surgery", "injured wrist"],
+    [
+        "legs but my knee hurts",
+        "back pain",
+        "chest after surgery",
+        "injured wrist",
+        "leg exercises, my knee is sore",
+        "legs, I have a bad knee",
+        "back pains, leg day",
+        "shoulder exercises with tendonitis",
+        "chest, muscle strain",
+        "legs after a fracture",
+        "back exercises with sciatica",
+        "core with a bulging disc",
+        "postpartum core",
+        "cardio with a heart condition",
+    ],
 )
 def test_an_injury_gets_no_exercises(ask):
     """How hard a muscle works says nothing about what is safe."""
     assert read_wish(ask).injury
     assert ids(ask) == []
+
+
+def test_no_exercise_is_named_like_an_injury():
+    """Its own name would then bring nothing back."""
+    named = [e.name for e in catalogue().exercises if read_wish(e.name).injury]
+    assert named == []
 
 
 def test_words_that_were_not_understood_are_named():

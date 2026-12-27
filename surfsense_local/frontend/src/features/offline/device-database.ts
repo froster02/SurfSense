@@ -69,5 +69,9 @@ export function openDatabase(name: string): Promise<IDBDatabase> {
       edits.createIndex("id", "id", { unique: true })
     }
   }
-  return answer(request)
+  return answer(request).then((database) => {
+    // A tab left open must not hold up a newer version, nor a sign-out in it.
+    database.onversionchange = () => database.close()
+    return database
+  })
 }

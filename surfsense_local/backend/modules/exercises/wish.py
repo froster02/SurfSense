@@ -60,6 +60,7 @@ _EQUIPMENT = {
     # A bench press is a movement, not a piece of furniture.
     r"bench(?! (press|dip))(es)?": "bench",
 }
+_ANY_EQUIPMENT = "|".join(_EQUIPMENT)
 _NOTHING = r"body-?weight|(no|without( any)?) (equipment|weights?|gear)|calisthenics"
 _HOME = r"at home|home workout"
 _KINDS = {
@@ -68,9 +69,17 @@ _KINDS = {
     r"power|explosive|plyometrics?|jumps?": "power",
 }
 _COUNT = r"\b(\d{1,2})\b(?! ?(?:min|sec|kg|lb|reps?|sets?|x\b))(?: [a-z-]+){0,3}? (?:exercises?|moves|movements)\b"
+# Too many rather than too few: a miss gives exercises to someone who is hurt.
 _INJURY = (
-    r"pain(ful)?|hurts?|hurting|injur(y|ies|ed)|aches?|aching|surgery|pregnan(t|cy)"
-    r"|hernia(ted)?|sprain(ed)?|rehab(ilitation)?|slipped dis[ck]|torn"
+    r"pain(s|ful)?|hurts?|hurting|injur(y|ies|ed)|aches?|aching|sore(ness)?|discomfort"
+    r"|surgery|post-?op(erative)?|rehab(ilitation)?|physio(therapy)?|recover(ing|y) from"
+    r"|pregnan(t|cy)|prenatal|post-?(partum|natal)|c-section"
+    r"|hernia(ted|s)?|(slipped|bulging|bulged) dis[ck]s?|sciatica|impingement"
+    r"|sprain(ed|s)?|strain(ed|s)?|torn|tear|ruptured?|pulled (a )?muscle"
+    r"|fractur(e|es|ed)|broken|broke|dislocat(ed|ion)|swollen|swelling|inflam(ed|mation)"
+    r"|tend[io]nitis|tendinopathy|bursitis|arthriti[cs]|osteoporosis|numb(ness)?|tingling"
+    r"|(bad|weak|dodgy|stiff) (knee|back|shoulder|hip|ankle|wrist|elbow|neck)s?"
+    r"|(heart|medical|health) (condition|problem|disease|attack)s?|high blood pressure"
 )
 _FILLER = {
     "a",
@@ -176,7 +185,7 @@ class Wish:
 
 def singular(word: str) -> str:
     return (
-        word[:-1] if len(word) > 3 and word.endswith("s") and word[-2] != "s" else word
+        word[:-1] if len(word) > 2 and word.endswith("s") and word[-2] != "s" else word
     )
 
 
@@ -205,6 +214,13 @@ def read_wish(ask: str) -> Wish:
     only = bool(re.search(r"\b(only|just)\b", text))
     nothing = take(_NOTHING)
     home = take(_HOME)
+    # "No cables or machines" rules out both.
+    listed = (
+        rf"\b((?:no|without|not|except) (?:a |an |any |the )?(?:{_ANY_EQUIPMENT}))"
+        rf" (?:or|nor|and) (?=(?:a |an |any |the )?(?:{_ANY_EQUIPMENT})\b)"
+    )
+    while (spelt_out := re.sub(listed, r"\1 without ", text)) != text:
+        text = spelt_out
     without = [
         name
         for pattern, name in _EQUIPMENT.items()

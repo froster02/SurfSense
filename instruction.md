@@ -12,14 +12,15 @@ GitHub keeps the fork link for history only. Every branch and PR belongs to `fro
 
 Updated 2026-12-27. Check GitHub before relying on any state here.
 
-- **Goal.** Replace the four source apps through 20 ordered draft PRs. Read `docs/proposals/frostos/README.md` first. Claude implements, Codex reviews, the owner approves merges.
+- **Goal.** Replace the four source apps through 20 ordered draft PRs. Read `docs/proposals/frostos/README.md` first. Claude implements, Codex reviews, the owner approves merges. On 2026-12-27 Codex ran out of tokens and the owner asked Claude to take over its open tasks.
 - **Approved by Codex, not merged.** Item 01, baseline and inventory: PR #19, branch `feature/frostos-01-baseline`, stacked on #18. Item 02, PostgreSQL and encrypted backups: PR #20, branch `feature/frostos-02-mac-docker`, stacked on #19. Item 03, sign-in with one GitHub account and proof of ownership: PR #21, branch `feature/frostos-03-github-sign-in`, stacked on #20; it still needs the owner's GitHub OAuth app and a try against GitHub itself. Keep all three open.
 - **Item 02 still needs the owner's devices.** Build and run the app image on the Mac, connect Google Drive, set up Tailscale, and test sleep and an iPhone on mobile data. The steps are in `docs/architecture/frostos-stack.md`. Offline launch and edits belong to items 04, 05 and 07 to 10.
 - **Decided.** PostgreSQL holds only migrated trackers (ADR 0098). The amd64 image runs emulated on the Mac, after a smoke test. Study comes from Brave on the Mac and Supabase only. GitHub sign-in replaces the Docker password in FrostOS, with no way round it (ADR 0099). Other installs keep the password. Open decisions are listed in the FrostOS document.
 - **Item 04 in re-review.** The encrypted offline copy, proved on its own page with invented records: PR #22, branch `feature/frostos-04-offline-recovery`, stacked on item 03 (ADR 0100). Codex's four findings are fixed. It needs the device check in `docs/architecture/offline-copy.md` on the owner's iPhone and Mac before anyone calls it ready.
 - **Item 05 in review.** The sync engine, rehearsed with invented notes on the same page: branch `claude/project-thread-uwersl`, stacked on item 04 (ADR 0101). It writes only its own file, `sync/rehearsal.db`. No tracker uses it.
 - **Exercises in review.** Suggestions for what the owner types, with a 3D view, on the Gym page: branch `claude/project-thread-uwersl-exercises`, stacked on item 05 (ADR 0102). It is not a roadmap item and touches no tracker record.
-- **Next.** Item 06 starts only after Codex's review of items 04 and 05.
+- **Items 04, 05 and exercises reviewed by Claude in Codex's place.** The fixes are on branch `claude/project-thread-3ao7lp`, stacked on the exercises. `PROGRESS.md` lists the findings. This is not Codex's approval.
+- **Next.** Item 06, once the owner accepts that review or Codex gives its own. Before a tracker uses the sync (item 08): a way for a device to join a recovered store, and room for long notes.
 - **Do not.** Merge, deploy, migrate, retire a source app or touch the owner's instance on port 4929 without explicit approval.
 
 ## Where things are

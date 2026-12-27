@@ -299,7 +299,7 @@ test("a sign-out while the server answers wins over the unlock", async () => {
 })
 
 /** A device with no room for the next `times` edits, once the record is written. */
-async function fullFor(times: number) {
+async function fullFor(times: number, method: "add" | "put" = "add") {
   const database = await new Promise<IDBDatabase>((resolve) => {
     const request = indexedDB.open("device-test")
     request.onsuccess = () => resolve(request.result)
@@ -309,18 +309,20 @@ async function fullFor(times: number) {
     .objectStore("rehearsal-edits")
   database.close()
   const prototype = Object.getPrototypeOf(edits) as IDBObjectStore
-  const add = prototype.add
-  const spy = vi.spyOn(prototype, "add").mockImplementation(function (
+  const write = prototype[method]
+  const spy = vi.spyOn(prototype, method).mockImplementation(function (
     this: IDBObjectStore,
     ...given
   ) {
-    if (times-- <= 0) return add.apply(this, given)
+    if (!this.name.startsWith("rehearsal-") || times-- <= 0)
+      return write.apply(this, given)
     const { transaction } = this
     Object.defineProperty(transaction, "error", {
       get: () => new DOMException("full", "QuotaExceededError"),
     })
-    transaction.abort()
-    return undefined as never
+    // As a browser does it: the write is taken, and fails a moment later.
+    queueMicrotask(() => transaction.abort())
+    return write.apply(this, given)
   })
   return () => spy.mockRestore()
 }
@@ -415,4 +417,28 @@ test("an edit is settled with its record in one write, and only once", async () 
   await one.unlock(session())
   expect(await one.read("r")).toBe(1)
   expect(await one.edits()).toHaveLength(1)
+})
+
+test("the answer to an edit takes that room too, so a full device can still send", async () => {
+  const store = tab()
+  await store.unlock(session())
+  await download(store, "v1", [{ a: 1 }])
+  const id = await store.save({}, "waiting")
+  const free = await fullFor(1, "put")
+  expect(await store.settle(id!, { note: "decided" })).toBe(true)
+  free()
+  expect(await store.read("note")).toBe("decided")
+  expect(await store.edits()).toEqual([])
+  expect(await store.hasReserve()).toBe(false)
+})
+
+test("a copy left open does not hold up a newer version of the database", async () => {
+  const store = tab()
+  await store.unlock(session())
+  const newer = await new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open("device-test", 99)
+    request.onsuccess = () => resolve(request.result)
+    request.onblocked = () => reject(new Error("the open copy blocks it"))
+  })
+  newer.close()
 })

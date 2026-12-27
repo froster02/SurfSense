@@ -24,6 +24,7 @@ It runs when the page opens or comes back, when the connection returns, every mi
 |---|---|
 | `done` | Nothing waits |
 | `undecided` | Some edits wait for the owner or were refused. The rest went through |
+| `full` | No room on the device for what the server says. The edits stay, and are sent again |
 | `offline` | No answer, or one in another form. Everything stays as it was |
 | `signed-out`, `mismatch` | The session, the owner or the installation is not the one of this copy. The device locks |
 | `other-history` | The server's store is not a continuation of this copy. Nothing is mixed |
@@ -58,7 +59,7 @@ Records are shown as the server's last word with the waiting edits on top ([`syn
 
 ## Where it is kept
 
-`<data folder>/sync/rehearsal.db`, one SQLite file apart from the app's database. Contents are encrypted with the install's secret. An answer is given only after the write reached the disk. To end the rehearsal, stop FrostOS and delete the `sync` folder.
+`<data folder>/sync/rehearsal.db`, one SQLite file apart from the app's database. Contents are encrypted with the install's secret. An answer is given only after the write reached the disk. A [recovery](frostos-stack.md#recovery) gives the store a new identity, so a device that synced after the backup notices. To end the rehearsal, stop FrostOS and delete the `sync` folder.
 
 ## Check it
 
@@ -66,6 +67,7 @@ Records are shown as the server's last word with the waiting edits on top ([`syn
 (cd surfsense_local/backend && python -m pytest tests/unit/sync)
 (cd surfsense_local/frontend && pnpm exec vitest run --project desktop src/features/offline)
 (cd surfsense_local/acceptance && pnpm test)
+python3 docker/frostos/test_restored_sync.py   # with the same packages
 ```
 
 The last one needs the [Docker-mode build](offline-copy.md#check-it-in-chromium) and a Python with [`requirements.txt`](../../surfsense_local/acceptance/requirements.txt): the backend's environment, or the one `FROSTOS_PYTHON` names. It kills the browser and the server while they work, drops requests and answers, and runs two tabs and two devices.
@@ -73,8 +75,9 @@ The last one needs the [Docker-mode build](offline-copy.md#check-it-in-chromium)
 ## Known gaps
 
 - Only the rehearsal exists. The PostgreSQL store of a tracker comes with that tracker's roadmap item.
-- Recovery does not yet give a store a new identity. A restored store that has grown past a device's place is not noticed.
+- After a recovery every device reports `other-history` and keeps its waiting edits. It cannot join the recovered store yet. A tracker needs that before it uses this.
 - The check page asks about a whole edit. The engine can take a choice per field.
+- An edit of more than 48 KB is refused before it is kept. A tracker with long notes needs a larger limit on both sides.
 - An edit the server refuses (409, 422) stays on the device and is tried again at the next sync. The page cannot remove it.
 - Receipts are never cleaned up.
 - Tried in Chromium only. See [Check a device](offline-copy.md#check-a-device).

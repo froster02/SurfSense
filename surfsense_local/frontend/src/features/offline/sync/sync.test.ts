@@ -2,12 +2,14 @@ import "fake-indexeddb/auto"
 import { IDBFactory } from "fake-indexeddb"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
+import { StorageFullError } from "../device-database"
 import { SignedOutError, type DeviceKey } from "../device-key"
 import { deviceStore, type DeviceStore } from "../device-store"
 import {
   createRecord,
   deleteRecord,
   editRecord,
+  EditTooLongError,
   resolveConflict,
 } from "./change-record"
 import type { Operation, ServerRecord } from "./operation"
@@ -337,4 +339,29 @@ describe("a deletion", () => {
       { kind: "delete", base: 2, was: now.fields },
     ])
   })
+})
+
+test("a device too full to keep the answer says so, and keeps the edit", async () => {
+  await createRecord(store, { title: "a" })
+  answers = [applied(record())]
+  const full = {
+    ...store,
+    settle: () => Promise.reject(new StorageFullError()),
+  }
+  expect(await sync(full, session())).toBe("full")
+  expect(await waiting()).toHaveLength(1)
+})
+
+test("a change too long for the server is refused before it is kept", async () => {
+  const seen = await known()
+  const title = "x".repeat(60_000)
+  await expect(createRecord(store, { title })).rejects.toThrow(EditTooLongError)
+  await expect(editRecord(store, seen, { title })).rejects.toThrow(
+    EditTooLongError
+  )
+  expect(await waiting()).toEqual([])
+  // Counted in bytes, as the server does.
+  await expect(
+    createRecord(store, { title: "ह".repeat(20_000) })
+  ).rejects.toThrow(EditTooLongError)
 })

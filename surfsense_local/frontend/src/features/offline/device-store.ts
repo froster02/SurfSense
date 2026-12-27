@@ -351,18 +351,21 @@ export function deviceStore(
     })
   }
 
-  async function queue(
-    edit: Edit,
-    records: Record<string, unknown> = {}
-  ): Promise<void> {
+  /** Tries again in the reserve's place on a full device. */
+  async function withReserve(work: () => Promise<void>): Promise<void> {
     try {
-      await write(records, edit)
+      await work()
     } catch (error) {
       const full = error instanceof StorageFullError
       if (!full || !(await giveUpReserve())) throw error
-      await write(records, edit)
+      await work()
     }
   }
+
+  const queue = (
+    edit: Edit,
+    records: Record<string, unknown> = {}
+  ): Promise<void> => withReserve(() => write(records, edit))
 
   return {
     /** Called for a lock or an unlock, here or in another tab. */
@@ -535,14 +538,16 @@ export function deviceStore(
         next && sealEdit(current, next),
       ])
       let found = false
-      await commit(current, async (kept, edits) => {
-        const at = await answer(edits.index("id").getKey(id))
-        if (at === undefined) return
-        found = true
-        for (const [name, value] of sealed) kept.put(value, name)
-        if (follower) edits.put(follower, at)
-        else edits.delete(at)
-      })
+      const write = () =>
+        commit(current, async (kept, edits) => {
+          const at = await answer(edits.index("id").getKey(id))
+          if (at === undefined) return
+          found = true
+          for (const [name, value] of sealed) kept.put(value, name)
+          if (follower) edits.put(follower, at)
+          else edits.delete(at)
+        })
+      await withReserve(write)
       return found
     },
 

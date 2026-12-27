@@ -5,14 +5,26 @@ import type { Conflict, ShownRecord } from "./synced-records"
 /** What the form was opened with, not what the record became meanwhile. */
 export type Seen = Pick<ShownRecord, "id" | "version" | "fields">
 
-function queue(
+/** The server would never take it, and it would hold up the record for good. */
+export class EditTooLongError extends Error {}
+
+// What fits the 64 KiB of base64 in modules/sync/routes.py, less the seal's 16 bytes.
+const MOST_BYTES = 48 * 1024 - 16
+
+function fitting(operation: Operation): Operation {
+  const { length } = new TextEncoder().encode(JSON.stringify(operation))
+  if (length > MOST_BYTES) throw new EditTooLongError()
+  return operation
+}
+
+async function queue(
   store: DeviceStore,
   operation: Omit<Operation, "id">,
   seen: Fields
 ): Promise<void> {
   const id = crypto.randomUUID()
   const local: LocalNote = { seen }
-  return store.queue({ id, value: { id, ...operation }, local })
+  await store.queue({ id, value: fitting({ id, ...operation }), local })
 }
 
 export async function createRecord(
@@ -85,7 +97,7 @@ export async function resolveConflict(
     if (!next) return store.settle(operation.id)
     const id = crypto.randomUUID()
     const base = theirs.version
-    const value: Operation = { id, record: operation.record, base, ...next }
+    const value = fitting({ id, record: operation.record, base, ...next })
     const local: LocalNote = { seen: theirs.deleted ? seen : theirs.fields }
     return store.settle(operation.id, {}, { id, value, local })
   }

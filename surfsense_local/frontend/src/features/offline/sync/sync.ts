@@ -1,3 +1,4 @@
+import { StorageFullError } from "../device-database"
 import { SignedOutError, type DeviceKey } from "../device-key"
 import { DeviceLockedError, type DeviceStore } from "../device-store"
 import type { LocalNote, Operation, ServerRecord } from "./operation"
@@ -19,6 +20,8 @@ export type Synced =
   | "mismatch"
   // The server's records are not a continuation of these. Nothing was mixed.
   | "other-history"
+  // No room to keep what the server says. The edits stay, and are sent again.
+  | "full"
   | "offline"
 
 const PLACE = "sync"
@@ -55,6 +58,7 @@ export async function sync(
       return "signed-out"
     }
     if (error instanceof OtherHistoryError) return "other-history"
+    if (error instanceof StorageFullError) return "full"
     return "offline"
   }
 }
