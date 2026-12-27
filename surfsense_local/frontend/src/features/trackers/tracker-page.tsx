@@ -12,6 +12,7 @@ import { AmountsToggle } from "./expenses/amount"
 import { useAmountsHidden } from "./expenses/amounts-visibility"
 import { ExpensesPage } from "./expenses/expenses-page"
 import { GymPage } from "./gym/gym-page"
+import { ExercisePanel } from "@/features/exercises/exercise-panel"
 import { useGymLog } from "./gym/use-gym-log"
 import { HealthPage } from "./health/health-page"
 import { formatClock, formatLongDay, indiaDay } from "./india-time"
@@ -284,6 +285,12 @@ export function TrackerPage({
               <PageSkeleton />
             ))}
         </PanelBoundary>
+        {/* Needs no tracker: it works while Health is away or not connected. */}
+        {view === "gym" ? (
+          <PanelBoundary>
+            <ExercisePanel active={active} />
+          </PanelBoundary>
+        ) : null}
         {feed && (feed.reading || feed.status !== "loading") ? (
           <ConnectionFooter
             feed={feed}

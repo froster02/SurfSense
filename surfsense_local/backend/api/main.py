@@ -46,6 +46,7 @@ from modules.embedding.huggingface.router import (
 from modules.embedding.router import router as embedding_router
 from modules.events.broker import EventBroker
 from modules.events.router import router as events_router
+from modules.exercises.routes import router as exercises_router
 from modules.folders.finish_deletes import finish_interrupted_deletes
 from modules.folders.router import router as folders_router
 from modules.health.router import router as health_router
@@ -300,6 +301,7 @@ def create_app() -> FastAPI:
     app.include_router(job_pack_delivery_router)
     app.include_router(egress_router)
     app.include_router(embedding_router)
+    app.include_router(exercises_router)
     app.include_router(embedding_huggingface_router)
     app.include_router(resource_usage_router)
     if usage_statistics_kept():

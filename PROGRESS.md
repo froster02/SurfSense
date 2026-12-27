@@ -26,12 +26,23 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | FrostOS item 03: GitHub sign-in and ownership | PR #21 approved by Codex at `0e1fde65`, not merged. Tested against a stand-in GitHub; needs the owner's OAuth app |
 | FrostOS item 04: encrypted offline copy | Draft PR #22 stacked on item 03. Codex's four findings fixed, waiting for the re-review. The iPhone check waits for the owner |
 | FrostOS item 05: offline sync engine | Draft stacked on item 04, invented notes only, waiting for Codex's review. No tracker uses it |
+| Exercise suggestions with a 3D view on the Gym page | Draft stacked on item 05, waiting for Codex's review |
 | FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-27 · Exercise suggestions
+
+- **Where.** Branch `claude/project-thread-uwersl-exercises`, stacked on item 05. ADR 0102 and `docs/architecture/exercises.md`. The owner asked for it; it is not a roadmap item.
+- **Added.** On the Gym page the owner types what to train, such as "5 chest exercises with dumbbells", and gets exercises from a list of 680, taken from talktofit-3d-exercises at commit `bb23e63e`. Each opens in 3D with the working muscles coloured and common mistakes to try. Nine translations.
+- **Rules.** Fixed rules read the ask, no model. Words that were not used are shown. An ask about pain or an injury gets no exercises. No tracker record is read or written.
+- **Network.** The list ships with the app. A 3D file is downloaded from GitHub on first opening, after consent, at that fixed commit, and kept. The first one took about 2.6 MB.
+- **Checks.** 43 new backend tests; with the tracker, intelligence, egress and sync tests 257 passed, 1 skipped. Bundling 12 passed. Desktop interface tests of exercises, trackers, egress and settings: 342 passed, 2 skipped. Docker mode 246 passed. Types, lint, formatting and docs passed.
+- **Seen working.** In Chromium on the Docker-mode build with the real backend and the real download: suggestion, consent, both figures, desktop and phone width.
+- **Not run.** The packaged desktop app, Safari, an iPhone, the full image. The ask is read in English only, and the equipment is partly derived.
 
 ## 2026-12-27 · FrostOS item 05: offline sync engine
 

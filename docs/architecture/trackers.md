@@ -27,7 +27,7 @@ The Trackers group in the sidebar lists Overview, Study Sprint, LeetCode, Health
 | Study Sprint | Progress, the next three questions, every topic with search and filters. Read-only: progress is marked in Study Sprint |
 | LeetCode | The first three due problems in the server's order, the whole queue with search, filter and sort, mastery |
 | Health & Sleep | Latest sleep with its date, seven days of sleep and steps, sleep, steps and workouts by date |
-| Gym | This week Monday to Sunday, by day and by type, and the logging form. It is a page over the Health connection |
+| Gym | This week Monday to Sunday, by day and by type, and the logging form. It is a page over the Health connection. Below it, [exercise suggestions](exercises.md), which need no connection |
 | Expenses | This month, days, categories, weeks, up to six months. Amounts can be hidden |
 
 **Priorities are fixed rules, not AI** ([`priorities.ts`](../../surfsense_local/frontend/src/features/trackers/overview/priorities.ts)): expired sign-ins, due reviews, the next question, a workout if none is recorded today, the latest sleep, this month's spending. Each gives its reason and opens a native page. The next question is a pending must-do, then one in a topic already begun, then source order.

@@ -115,6 +115,15 @@ def api_inputs() -> tuple[list, list, list]:
         )
     )
 
+    # Read by path, so the analyser cannot see it. Without it a frozen build knows no
+    # exercise. The licences beside the list have to travel with it.
+    datas.append(
+        (
+            str(BACKEND / "modules" / "exercises" / "catalogue"),
+            "modules/exercises/catalogue",
+        )
+    )
+
     # shared/app_version.py reads the release version from the package's metadata,
     # which a frozen build has only if copied. Without it no registry entry with a
     # minimum app version is listed.

@@ -130,3 +130,4 @@ The Date is the day the decision was first written down. Source links are permal
 | 0099 | [One GitHub account can replace the Docker password](0099-one-github-account-can-replace-the-docker-password.md) | Accepted |
 | 0100 | [A device key from the server opens the offline copy](0100-a-device-key-from-the-server-opens-the-offline-copy.md) | Accepted |
 | 0101 | [The server decides an edit once, and the owner decides a conflict](0101-an-edit-is-decided-once-by-the-server-and-conflicts-by-the-owner.md) | Accepted |
+| 0102 | [Exercises come from a pinned catalogue and fixed rules](0102-exercises-come-from-a-pinned-catalogue-and-fixed-rules.md) | Accepted |
