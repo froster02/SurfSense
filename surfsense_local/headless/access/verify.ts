@@ -12,6 +12,7 @@ const PRIVATE = /^\/api\//
 // A tracker's GitHub sign-in returns from Supabase, a cross-site redirect that
 // never carries the Strict cookie. Its pending PKCE verifier guards it.
 const TRACKER_CALLBACK = "/api/trackers/oauth/finish"
+const CALENDAR_CALLBACK = "/api/trackers/intelligence/calendar/oauth/finish"
 const INTERNAL = /^\/api\/internal(\/|$)/
 
 // Caddy routes /api/* on the decoded path, case-blind, with slashes merged and
@@ -28,7 +29,7 @@ function routedPath(uri: string): string | null {
 
 export function isPublicPath(uri: string): boolean {
   const path = routedPath(uri)
-  return path !== null && (path === "/api/health" || path === TRACKER_CALLBACK || !PRIVATE.test(path))
+  return path !== null && (path === "/api/health" || path === TRACKER_CALLBACK || path === CALENDAR_CALLBACK || !PRIVATE.test(path))
 }
 
 export function allowedHost(host: string | undefined, allowedHosts: string[]): boolean {
