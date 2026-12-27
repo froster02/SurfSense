@@ -25,12 +25,22 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | FrostOS item 01: baseline and feature inventory | Draft stacked on #18, waiting for Codex's review. No tracker can retire yet |
 | FrostOS item 03: GitHub sign-in and ownership | PR #21 approved by Codex at `0e1fde65`, not merged. Tested against a stand-in GitHub; needs the owner's OAuth app |
 | FrostOS item 04: encrypted offline copy | Draft PR #22 stacked on item 03. Codex's four findings fixed, waiting for the re-review. The iPhone check waits for the owner |
+| FrostOS item 05: offline sync engine | Draft stacked on item 04, invented notes only, waiting for Codex's review. No tracker uses it |
 | FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-27 · FrostOS item 05: offline sync engine
+
+- **Where.** Branch `claude/project-thread-uwersl`, stacked on item 04 (PR #22) at `08e9bbc8`. ADR 0101 and `docs/architecture/offline-sync.md`.
+- **Added.** A rehearsal of the sync on `/offline-check.html`. The device writes an edit and its numbered, sealed operation at once. The server proves owner and device by opening the seal, then changes the record and keeps a receipt in one transaction, so a retry changes nothing. Edits of different fields merge. Edits of the same field, and an edit against a deletion, wait for the owner.
+- **Kept apart.** Its own routes, its own file `sync/rehearsal.db` with encrypted contents, and its own stores in the browser. The store's name is part of the seal. No tracker, no PostgreSQL and no real record is touched.
+- **Changed.** `replay.ts` is gone; the sync took over its rules and tests. The browser database moved to version 2 and drops the invented notes of version 1.
+- **Checks.** 31 tests of the rules and routes, 58 of the browser side, and 11 more in Chromium with the real access service and the real routes: lost requests and answers, the server killed three times during 30 notes, the browser killed before it noted an answer, two tabs with and without Web Locks, two devices, a deletion against a late edit, and a sign-out everywhere in the middle. The ten tests of item 04 and Codex's unchanged `review22.mjs` pass on this build. Removing the receipt, its content check, the write lock, the version check or the deletion rule each made a backend test fail.
+- **Not run.** An iPhone, Safari, Brave, Tailscale, the full image. The committed suite has no Caddy in it. Known gaps are listed in the architecture doc; the main one is that a recovery does not yet give a store a new identity.
 
 ## 2026-12-27 · FrostOS item 04: encrypted offline copy
 

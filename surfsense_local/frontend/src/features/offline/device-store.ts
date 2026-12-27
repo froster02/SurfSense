@@ -5,6 +5,7 @@ import {
   StorageFullError,
   openDatabase,
   type Device,
+  type Space,
   type StoredEdit,
 } from "./device-database"
 import { SignedOutError, type DeviceKey } from "./device-key"
@@ -26,7 +27,8 @@ export type Unlocked =
   // The device was locked while the server was answering.
   | "locked-meanwhile"
 
-export type Edit = { id: string; value: unknown }
+export type Edit = { id: string; value: unknown; local?: unknown }
+export type WaitingEdit = Edit & { sealed: Sealed }
 
 /** Thrown for any look at the copy while this device may not open it. */
 export class DeviceLockedError extends Error {}
@@ -66,7 +68,11 @@ async function lockMark(store: IDBObjectStore): Promise<string> {
  * The key is read for every use and never held here, so a lock in one tab
  * stops them all. Record names are not encrypted: give them no private words.
  */
-export function deviceStore(name = "surfsense-device") {
+export function deviceStore(
+  name = "surfsense-device",
+  space: Space = "rehearsal"
+) {
+  const [RECORDS, EDITS] = [`${space}-records`, `${space}-edits`]
   let database: Promise<IDBDatabase> | undefined
   const connect = () => (database ??= openDatabase(name))
   const channel = new BroadcastChannel(name)
@@ -284,23 +290,34 @@ export function deviceStore(name = "surfsense-device") {
     return true
   }
 
-  async function write(
-    records: Record<string, unknown>,
-    edit?: unknown
-  ): Promise<string | undefined> {
-    const { key, owner, locks } = await opened()
-    const sealed = await Promise.all(
+  const sealRecords = (
+    { key, owner }: Open,
+    records: Record<string, unknown>
+  ) =>
+    Promise.all(
       Object.entries(records).map(
         async ([id, value]) =>
-          [id, await seal(key, place(owner, "records", id), value)] as const
+          [id, await seal(key, place(owner, RECORDS, id), value)] as const
       )
     )
-    const id = edit === undefined ? undefined : crypto.randomUUID()
-    const waiting: StoredEdit | undefined = id
-      ? { id, sealed: await seal(key, place(owner, "edits", id), edit) }
-      : undefined
+
+  async function sealEdit(
+    { key, owner }: Open,
+    { id, value, local }: Edit
+  ): Promise<StoredEdit> {
+    const sealed = await seal(key, place(owner, EDITS, id), value)
+    if (local === undefined) return { id, sealed }
+    const kept = place(owner, `${EDITS}-local`, id)
+    return { id, sealed, local: await seal(key, kept, local) }
+  }
+
+  /** All of `work` is kept, or none of it, and none after a lock. */
+  async function commit(
+    current: Open,
+    work: (records: IDBObjectStore, edits: IDBObjectStore) => unknown
+  ): Promise<void> {
     const transaction = (await connect()).transaction(
-      ["device", "records", "edits"],
+      ["device", RECORDS, EDITS],
       "readwrite",
       { durability: "strict" }
     )
@@ -309,15 +326,42 @@ export function deviceStore(name = "surfsense-device") {
       answer<Device>(transaction.objectStore("device").get("device")),
       answer(transaction.objectStore("device").count("key")),
     ])
-    if (device.locks !== locks || !unlocked) {
-      await done
-      throw new DeviceLockedError()
-    }
-    for (const [id, value] of sealed)
-      transaction.objectStore("records").put(value, id)
-    if (waiting) transaction.objectStore("edits").add(waiting)
+    const locked = device.locks !== current.locks || !unlocked
+    if (!locked)
+      await work(
+        transaction.objectStore(RECORDS),
+        transaction.objectStore(EDITS)
+      )
     await done
-    return id
+    if (locked) throw new DeviceLockedError()
+  }
+
+  async function write(
+    records: Record<string, unknown>,
+    edit?: Edit
+  ): Promise<void> {
+    const current = await opened()
+    const [sealed, waiting] = await Promise.all([
+      sealRecords(current, records),
+      edit && sealEdit(current, edit),
+    ])
+    await commit(current, (kept, edits) => {
+      for (const [id, value] of sealed) kept.put(value, id)
+      if (waiting) edits.add(waiting)
+    })
+  }
+
+  async function queue(
+    edit: Edit,
+    records: Record<string, unknown> = {}
+  ): Promise<void> {
+    try {
+      await write(records, edit)
+    } catch (error) {
+      const full = error instanceof StorageFullError
+      if (!full || !(await giveUpReserve())) throw error
+      await write(records, edit)
+    }
   }
 
   return {
@@ -352,12 +396,12 @@ export function deviceStore(name = "surfsense-device") {
 
     async status(): Promise<DeviceStatus> {
       const current = await authorized()
-      const transaction = (await connect()).transaction(["device", "edits"])
+      const transaction = (await connect()).transaction(["device", EDITS])
       const [device, waiting] = await Promise.all([
         answer<Device | undefined>(
           transaction.objectStore("device").get("device")
         ),
-        answer(transaction.objectStore("edits").count()),
+        answer(transaction.objectStore(EDITS).count()),
       ])
       if (current)
         return { state: "open", expiresAt: current.expiresAt, waiting }
@@ -392,32 +436,51 @@ export function deviceStore(name = "surfsense-device") {
     async read<T>(id: string): Promise<T | undefined> {
       const current = await opened()
       const records = (await connect())
-        .transaction("records")
-        .objectStore("records")
+        .transaction(RECORDS)
+        .objectStore(RECORDS)
       const sealed = await answer<Sealed | undefined>(records.get(id))
       if (!sealed) return undefined
       return stillOpen(
         current,
-        await open<T>(current.key, place(current.owner, "records", id), sealed)
+        await open<T>(current.key, place(current.owner, RECORDS, id), sealed)
       )
     },
 
-    /**
-     * Records and the edit that made them are kept together, or not at all. An
-     * edit on a full device takes the reserve's place.
-     */
+    /** Every record whose name starts with `prefix`, by the rest of its name. */
+    async readAll<T>(prefix: string): Promise<Map<string, T>> {
+      const current = await opened()
+      const range = IDBKeyRange.bound(prefix, `${prefix}\uffff`)
+      const records = (await connect())
+        .transaction(RECORDS)
+        .objectStore(RECORDS)
+      const [names, sealed] = await Promise.all([
+        answer(records.getAllKeys(range)) as Promise<string[]>,
+        answer<Sealed[]>(records.getAll(range)),
+      ])
+      const values = await Promise.all(
+        names.map((id, at) =>
+          open<T>(current.key, place(current.owner, RECORDS, id), sealed[at])
+        )
+      )
+      return stillOpen(
+        current,
+        new Map(names.map((id, at) => [id.slice(prefix.length), values[at]]))
+      )
+    },
+
+    /** Records and the edit that made them are kept together, or not at all. */
     async save(
       records: Record<string, unknown>,
       edit?: unknown
     ): Promise<string | undefined> {
-      try {
-        return await write(records, edit)
-      } catch (error) {
-        const full = error instanceof StorageFullError
-        if (!full || edit === undefined || !(await giveUpReserve())) throw error
-        return await write(records, edit)
-      }
+      if (edit === undefined) return void (await write(records))
+      const id = crypto.randomUUID()
+      await queue({ id, value: edit }, records)
+      return id
     },
+
+    /** An edit under its own number. On a full device it takes the reserve's place. */
+    queue,
 
     /** Holds room for edits, so that a download cannot take the last of it. */
     async holdReserve(): Promise<void> {
@@ -435,34 +498,52 @@ export function deviceStore(name = "surfsense-device") {
     hasReserve,
 
     /** The edits still waiting, oldest first. */
-    async edits(): Promise<Edit[]> {
+    async edits(): Promise<WaitingEdit[]> {
       const current = await opened()
       const stored = await answer<StoredEdit[]>(
-        (await connect()).transaction("edits").objectStore("edits").getAll()
+        (await connect()).transaction(EDITS).objectStore(EDITS).getAll()
       )
+      const { key, owner } = current
       return stillOpen(
         current,
         await Promise.all(
-          stored.map(async ({ id, sealed }) => ({
+          stored.map(async ({ id, sealed, local }) => ({
             id,
-            value: await open(
-              current.key,
-              place(current.owner, "edits", id),
-              sealed
-            ),
+            sealed,
+            value: await open(key, place(owner, EDITS, id), sealed),
+            ...(local && {
+              local: await open(key, place(owner, `${EDITS}-local`, id), local),
+            }),
           }))
         )
       )
     },
 
-    /** Forgets an edit the server has confirmed. */
-    async settle(id: string): Promise<void> {
-      await opened()
-      const transaction = (await connect()).transaction("edits", "readwrite")
-      const edits = transaction.objectStore("edits")
-      const at = await answer(edits.index("id").getKey(id))
-      if (at !== undefined) edits.delete(at)
-      await finished(transaction)
+    /**
+     * Ends an edit the server has decided, together with what that made of its
+     * record. `next` takes its place in the order. False, and nothing is
+     * written, if another tab was there first.
+     */
+    async settle(
+      id: string,
+      records: Record<string, unknown> = {},
+      next?: Edit
+    ): Promise<boolean> {
+      const current = await opened()
+      const [sealed, follower] = await Promise.all([
+        sealRecords(current, records),
+        next && sealEdit(current, next),
+      ])
+      let found = false
+      await commit(current, async (kept, edits) => {
+        const at = await answer(edits.index("id").getKey(id))
+        if (at === undefined) return
+        found = true
+        for (const [name, value] of sealed) kept.put(value, name)
+        if (follower) edits.put(follower, at)
+        else edits.delete(at)
+      })
+      return found
     },
 
     async close(): Promise<void> {

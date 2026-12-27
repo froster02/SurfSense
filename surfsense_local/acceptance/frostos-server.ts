@@ -2,7 +2,7 @@
 // one origin, as Caddy puts them, with invented accounts and no GitHub.
 import { mkdtempSync, rmSync } from "node:fs"
 import { readFile } from "node:fs/promises"
-import { createServer, request as ask, type Server } from "node:http"
+import { createServer, request as ask, type IncomingMessage, type Server, type ServerResponse } from "node:http"
 import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import { extname, join, resolve } from "node:path"
@@ -12,6 +12,7 @@ import type { BrowserContext } from "playwright"
 import { endEverySession, sessionVersion } from "../headless/access/github-session-version.ts"
 import { startAccess } from "../headless/access/server.ts"
 import { COOKIE, issue, sessionKey } from "../headless/access/session.ts"
+import { SyncApi } from "./sync-api.ts"
 
 export const DIST = resolve(process.env.FROSTOS_DIST ?? join(import.meta.dirname, "../frontend/dist"))
 export const PAGE = "/offline-check.html"
@@ -27,16 +28,63 @@ const TYPES: Record<string, string> = {
 
 type Install = { userId: number; secret: string }
 
-export async function startFrostOS() {
+/** What happens to one operation on its way to the sync API and back. */
+export type Fault =
+  // It never arrives.
+  | "lost"
+  // It is decided, and the answer never comes back.
+  | "answer-lost"
+  // It is decided, and the answer waits for `release`.
+  | "answer-held"
+
+export async function startFrostOS({ sync = false } = {}) {
   const dataDir = mkdtempSync(join(tmpdir(), "frostos-acceptance-"))
   let install: Install = { userId: OWNER, secret: SECRET }
   let access: Server
   /** A status every /access request gets instead of the service's own answer. */
   let gateway: number | null = null
   const paths: string[] = []
+  const api = sync ? new SyncApi(dataDir, SECRET, OWNER) : null
+  await api?.start()
+  const faults: Fault[] = []
+  let release = () => {}
+  let held = Promise.resolve()
+
+  /** Caddy's part: the access service is asked first, then /api goes on without its prefix. */
+  async function toApi(request: IncomingMessage, response: ServerResponse) {
+    const chunks: Buffer[] = []
+    for await (const chunk of request) chunks.push(chunk as Buffer)
+    const { port } = access.address() as AddressInfo
+    const verdict = await fetch(`http://127.0.0.1:${port}/verify`, {
+      headers: {
+        cookie: request.headers.cookie ?? "",
+        "x-forwarded-host": request.headers.host ?? "",
+        "x-forwarded-for": "192.0.2.1",
+        "x-forwarded-uri": request.url ?? "",
+      },
+    })
+    if (!verdict.ok) return response.writeHead(verdict.status).end()
+    const fault = request.method === "POST" ? faults.shift() : undefined
+    if (!api || gateway !== null) return response.writeHead(gateway ?? 502).end()
+    if (fault === "lost") return request.socket.destroy()
+    try {
+      const answer = await fetch(`http://127.0.0.1:${api.port}${request.url!.slice("/api".length)}`, {
+        method: request.method,
+        headers: { "Content-Type": "application/json" },
+        body: chunks.length ? Buffer.concat(chunks) : undefined,
+      })
+      const body = await answer.text()
+      if (fault === "answer-lost") return request.socket.destroy()
+      if (fault === "answer-held") await held
+      response.writeHead(answer.status, { "Content-Type": "application/json" }).end(body)
+    } catch {
+      response.writeHead(502).end()
+    }
+  }
 
   const server = createServer(async (request, response) => {
     const { pathname } = new URL(request.url ?? "/", "http://frostos")
+    if (pathname.startsWith("/api/")) return toApi(request, response)
     if (pathname.startsWith("/access/")) {
       paths.push(pathname)
       if (gateway !== null) return response.writeHead(gateway).end()
@@ -83,7 +131,20 @@ export async function startFrostOS() {
   return {
     origin,
     page: origin + PAGE,
+    dataDir,
     paths,
+    api: api!,
+    /** For the next operations, one each. */
+    next(...given: Fault[]) {
+      faults.push(...given)
+      if (given.includes("answer-held")) held = new Promise((resolve) => (release = resolve))
+    },
+    release: () => release(),
+    /** The server's own view: every record, deleted ones too. */
+    async records(): Promise<{ version: number; deleted: boolean; fields: { text?: string; done?: boolean } }[]> {
+      const answer = await fetch(`http://127.0.0.1:${api!.port}/sync/rehearsal/records`)
+      return ((await answer.json()) as { records: [] }).records
+    },
     /** What a return from GitHub leaves in the browser. */
     async signIn(context: BrowserContext) {
       const value = issue(sessionKey(install.secret, install.userId), sessionVersion(dataDir), Date.now())
@@ -97,6 +158,8 @@ export async function startFrostOS() {
       gateway = status
     },
     async stop() {
+      release()
+      await api?.kill()
       server.closeAllConnections()
       server.close()
       access.close()

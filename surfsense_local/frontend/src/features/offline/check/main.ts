@@ -5,9 +5,12 @@ import { askDeviceKey, SignedOutError } from "../device-key"
 import { DeviceLockedError, deviceStore, type Unlocked } from "../device-store"
 import { download, readyCopy } from "../download"
 import { leaveDevice } from "../leave-device"
-import { replay } from "../replay"
 import { settleSignOut } from "../sign-out-owed"
+import { createRecord } from "../sync/change-record"
+import { sync, type Synced } from "../sync/sync"
+import { readRecords } from "../sync/synced-records"
 import { watchSession } from "../watch-session"
+import { conflictItem, editItem, showRecords } from "./notes"
 
 const PAGE = "/offline-check.html"
 const RECORDS = 200
@@ -20,6 +23,16 @@ const UNLOCKED: Record<Unlocked, string> = {
   "locked-meanwhile": "The device was locked meanwhile. Try again.",
 }
 
+const SYNCED: Record<Synced, string> = {
+  done: "Synced. Nothing is waiting.",
+  undecided: "Synced, except for what is listed under To decide or refused.",
+  "signed-out": "The session has ended. Nothing more was sent.",
+  mismatch: "The server’s answer does not fit this copy. Nothing was sent.",
+  "other-history":
+    "The server’s notes are not the ones this device knows. Nothing was mixed.",
+  offline: "The server could not be reached. The notes are still here.",
+}
+
 const store = deviceStore()
 const element = <T extends HTMLElement>(id: string) =>
   document.getElementById(id) as T
@@ -29,6 +42,7 @@ let facts: Record<string, string> = {}
 let expiry: ReturnType<typeof setTimeout> | undefined
 // Only the newest look may draw: an older one could show what a lock just hid.
 let look = 0
+let lastSync = "not yet"
 
 function hide() {
   look++
@@ -39,6 +53,7 @@ function hide() {
 function clear() {
   hide()
   element<HTMLTextAreaElement>("note").value = ""
+  for (const id of ["conflicts", "records"]) element(id).replaceChildren()
 }
 
 /** Put away, the page keeps the draft but shows none of it until it was checked. */
@@ -58,11 +73,14 @@ async function draw() {
   hide()
   const mine = look
   const status = await store.status()
-  const [reserve, page, ready, edits, persisted] = await Promise.all([
+  const [reserve, page, ready, edits, notes, persisted] = await Promise.all([
     store.hasReserve(),
     shell(),
     status.state === "open" ? readyCopy(store) : null,
     status.state === "open" ? store.edits() : [],
+    status.state === "open"
+      ? readRecords(store)
+      : { records: [], conflicts: [] },
     navigator.storage.persisted().catch(() => false),
   ])
   if (mine !== look) return
@@ -74,6 +92,8 @@ async function draw() {
       : "not open",
     Download: ready ?? "not ready",
     "Waiting edits": String(status.waiting),
+    "To decide": String(notes.conflicts.length),
+    "Last sync": lastSync,
     Page: page,
     Connection: navigator.onLine ? "online" : "offline",
     "Room held for edits": reserve
@@ -100,13 +120,11 @@ async function draw() {
   )
   for (const section of document.querySelectorAll<HTMLElement>("[data-when]"))
     section.hidden = !section.dataset.when!.split(" ").includes(status.state)
-  element("edits").replaceChildren(
-    ...edits.map(({ value }) => {
-      const item = document.createElement("li")
-      item.textContent = String(value)
-      return item
-    })
+  element("edits").replaceChildren(...edits.map(editItem))
+  element("conflicts").replaceChildren(
+    ...notes.conflicts.map((conflict) => conflictItem(store, conflict, attempt))
   )
+  showRecords(element("records"), store, notes.records, attempt)
   clearTimeout(expiry)
   if (status.expiresAt)
     // A longer wait than a timer takes; it looks again and waits on.
@@ -135,19 +153,27 @@ function problem(error: unknown): string {
   return "The server could not be reached."
 }
 
+async function attempt(button: HTMLButtonElement, act: () => Promise<string>) {
+  button.disabled = true
+  say("Working…")
+  try {
+    say(await act())
+  } catch (error) {
+    say(problem(error))
+  }
+  button.disabled = false
+  show()
+}
+
 function press(id: string, act: () => Promise<string>) {
   const button = element<HTMLButtonElement>(id)
-  button.addEventListener("click", async () => {
-    button.disabled = true
-    say("Working…")
-    try {
-      say(await act())
-    } catch (error) {
-      say(problem(error))
-    }
-    button.disabled = false
-    show()
-  })
+  button.addEventListener("click", () => attempt(button, act))
+}
+
+async function syncNow(): Promise<string> {
+  const outcome = await sync(store, askDeviceKey)
+  lastSync = `${outcome}, ${new Date().toLocaleTimeString()}`
+  return SYNCED[outcome]
 }
 
 const invented = function* () {
@@ -175,19 +201,11 @@ press("download", async () => {
 })
 press("save", async () => {
   const note = element<HTMLTextAreaElement>("note")
-  await store.save({ note: note.value }, note.value)
+  await createRecord(store, { text: note.value, done: false })
   note.value = ""
   return "Saved on this device."
 })
-press("send", async () => {
-  const outcome = await replay(store, askDeviceKey, async () => {})
-  return {
-    sent: "The session holds. The notes are cleared.",
-    "signed-out": "The session has ended. Nothing more was sent.",
-    refused: "The server’s answer does not fit this copy. Nothing was sent.",
-    offline: "The server could not be reached. The notes are still here.",
-  }[outcome]
-})
+press("send", syncNow)
 press("short", async () => {
   await store.unlock(async (device) => {
     const given = await askDeviceKey(device)
@@ -238,4 +256,4 @@ navigator.serviceWorker
   })
   .catch(() => say("This page could not be kept for offline use."))
 show()
-watchSession(store, askDeviceKey)
+watchSession(store, askDeviceKey, () => void syncNow().then(show))

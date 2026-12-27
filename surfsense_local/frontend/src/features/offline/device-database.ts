@@ -9,7 +9,20 @@ export type Device = {
   locks: number
 }
 
-export type StoredEdit = { id: string; sealed: Sealed }
+export type StoredEdit = {
+  id: string
+  /** Sent as it is, so that a repeat is the same to the last byte. */
+  sealed: Sealed
+  /** What only this device needs to know about it. */
+  local?: Sealed
+}
+
+/**
+ * Whose records and edits. Each has stores of its own, and its name is sealed
+ * into every edit: a rehearsed one can never reach a tracker.
+ */
+export type Space = "rehearsal"
+const SPACES: Space[] = ["rehearsal"]
 
 /** A write the browser had no room for. Nothing of it was kept. */
 export class StorageFullError extends Error {}
@@ -34,17 +47,27 @@ export function finished(transaction: IDBTransaction): Promise<void> {
 }
 
 export function openDatabase(name: string): Promise<IDBDatabase> {
-  const request = indexedDB.open(name, 1)
-  request.onupgradeneeded = () => {
+  const request = indexedDB.open(name, 2)
+  request.onupgradeneeded = ({ oldVersion }) => {
     const database = request.result
-    // The device itself, its key and its authorization, under those three names.
-    database.createObjectStore("device")
-    database.createObjectStore("records")
-    // Meaningless bytes, given up when an edit finds the device full.
-    database.createObjectStore("reserve")
-    // In the order they were made.
-    const edits = database.createObjectStore("edits", { autoIncrement: true })
-    edits.createIndex("id", "id", { unique: true })
+    if (oldVersion < 1) {
+      // The device itself, its key and its authorization, under those names.
+      database.createObjectStore("device")
+      // Meaningless bytes, given up when an edit finds the device full.
+      database.createObjectStore("reserve")
+    } else {
+      // Only the first proof's invented notes were ever in these.
+      database.deleteObjectStore("records")
+      database.deleteObjectStore("edits")
+    }
+    for (const space of SPACES) {
+      database.createObjectStore(`${space}-records`)
+      // In the order they were made.
+      const edits = database.createObjectStore(`${space}-edits`, {
+        autoIncrement: true,
+      })
+      edits.createIndex("id", "id", { unique: true })
+    }
   }
   return answer(request)
 }

@@ -36,7 +36,7 @@ The device takes 401, 403 and 404 as a refusal and locks every tab. No connectio
 ## Records and edits
 
 - A record and the edit that changed it are written in one transaction, so a crash leaves both or neither.
-- [`replay.ts`](../../surfsense_local/frontend/src/features/offline/replay.ts) sends edits in order. It asks the server about the session before each one, and forgets an edit only after it was accepted. The receiving side, operation numbers and conflicts belong to roadmap item 05.
+- Waiting edits are sent by the [sync](offline-sync.md). It asks the server about the session before each one, and an edit leaves the device only in the write that keeps the server's answer.
 - [`download.ts`](../../surfsense_local/frontend/src/features/offline/download.ts) marks a copy ready only after reading every record back.
 - **A full device.** A download first sets 5 MB aside. An edit that finds no room takes it, and the page then says that storage is running out. When that is gone too, the edit is refused in words and earlier ones stay. Locking needs no room.
 

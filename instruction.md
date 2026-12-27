@@ -17,7 +17,8 @@ Updated 2026-12-27. Check GitHub before relying on any state here.
 - **Item 02 still needs the owner's devices.** Build and run the app image on the Mac, connect Google Drive, set up Tailscale, and test sleep and an iPhone on mobile data. The steps are in `docs/architecture/frostos-stack.md`. Offline launch and edits belong to items 04, 05 and 07 to 10.
 - **Decided.** PostgreSQL holds only migrated trackers (ADR 0098). The amd64 image runs emulated on the Mac, after a smoke test. Study comes from Brave on the Mac and Supabase only. GitHub sign-in replaces the Docker password in FrostOS, with no way round it (ADR 0099). Other installs keep the password. Open decisions are listed in the FrostOS document.
 - **Item 04 in re-review.** The encrypted offline copy, proved on its own page with invented records: PR #22, branch `feature/frostos-04-offline-recovery`, stacked on item 03 (ADR 0100). Codex's four findings are fixed. It needs the device check in `docs/architecture/offline-copy.md` on the owner's iPhone and Mac before anyone calls it ready.
-- **Next.** Item 05, the sync engine, may be built in its own stacked draft with invented data while item 04 is in re-review. No other later item starts before the review of the one before it.
+- **Item 05 in review.** The sync engine, rehearsed with invented notes on the same page: branch `claude/project-thread-uwersl`, stacked on item 04 (ADR 0101). It writes only its own file, `sync/rehearsal.db`. No tracker uses it.
+- **Next.** Item 06 starts only after Codex's review of items 04 and 05.
 - **Do not.** Merge, deploy, migrate, retire a source app or touch the owner's instance on port 4929 without explicit approval.
 
 ## Where things are
@@ -39,6 +40,7 @@ Updated 2026-12-27. Check GitHub before relying on any state here.
 | How Trackers behaves, setup, known gaps | `docs/architecture/trackers.md` |
 | Sign-in with one GitHub account, tracker ownership | `surfsense_local/headless/access/`, `surfsense_local/backend/modules/trackers/ownership.py`, `docs/architecture/docker-access.md` |
 | Encrypted offline copy, device key, the check page | `surfsense_local/frontend/src/features/offline/`, `surfsense_local/headless/access/device-key.ts`, `docs/architecture/offline-copy.md` |
+| Offline sync: operations, merging, conflicts, the rehearsal store | `surfsense_local/backend/modules/sync/`, `surfsense_local/frontend/src/features/offline/sync/`, `docs/architecture/offline-sync.md` |
 | PostgreSQL, encrypted backups, recovery, Tailscale | `docker/frostos/`, `docs/architecture/frostos-stack.md` |
 | Replacing the four source apps: inventory, pins, retirement check | `docs/proposals/frostos/README.md`, `scripts/check_parity.py` |
 | Why past choices were made | `docs/adr/` |
@@ -93,11 +95,11 @@ pnpm exec vitest run --project docker --tags-filter docker src/App.test.tsx src/
 
 # backend, Python 3.12 and the project environment
 cd surfsense_local/backend
-python -m pytest tests/unit/trackers tests/unit/personal_intelligence
+python -m pytest tests/unit/trackers tests/unit/personal_intelligence tests/unit/sync
 ruff check modules/trackers modules/personal_intelligence tests/unit/trackers tests/unit/personal_intelligence
 ruff format --check modules/trackers modules/personal_intelligence tests/unit/trackers tests/unit/personal_intelligence
 
-# the offline copy in Chromium, on the frontend built in Docker mode (docs/architecture/offline-copy.md)
+# the offline copy and its sync in Chromium, on the frontend built in Docker mode (docs/architecture/offline-copy.md)
 (cd surfsense_local/acceptance && pnpm install && pnpm test)
 
 # docs and the FrostOS inventory, from the repository root

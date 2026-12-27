@@ -1,0 +1,80 @@
+# Offline sync
+
+How edits made on a device without a connection reach FrostOS once, and what happens when two devices disagree. Today it is a rehearsal on `/offline-check.html` with invented notes. No tracker uses it. It exists only with [one GitHub account](docker-access.md#one-github-account).
+
+**Code:** [`backend/modules/sync/`](../../surfsense_local/backend/modules/sync/), [`frontend/src/features/offline/sync/`](../../surfsense_local/frontend/src/features/offline/sync/)
+**Decisions:** [ADR 0101](../adr/0101-an-edit-is-decided-once-by-the-server-and-conflicts-by-the-owner.md)
+**Also:** [Offline copy](offline-copy.md), which holds the records and the waiting edits
+
+## One sync
+
+```
+session still holds? ──no──► every tab locks, edits stay encrypted
+  │ yes
+changes since the last place ──► kept on the device
+  │
+each waiting edit, oldest first:
+  session still holds? ──► send the sealed bytes ──► applied ──► record kept, edit removed
+                                                └──► conflict ─► record kept, edit waits for the owner
+```
+
+It runs when the page opens or comes back, when the connection returns, every minute while looked at, and with Sync now. One tab does it at a time through Web Locks. Without them, two tabs send the same edits and the receipts keep the effect to one.
+
+| Result | Meaning |
+|---|---|
+| `done` | Nothing waits |
+| `undecided` | Some edits wait for the owner or were refused. The rest went through |
+| `offline` | No answer, or one in another form. Everything stays as it was |
+| `signed-out`, `mismatch` | The session, the owner or the installation is not the one of this copy. The device locks |
+| `other-history` | The server's store is not a continuation of this copy. Nothing is mixed |
+
+## What the server answers
+
+| Route under `/api/sync/rehearsal` | |
+|---|---|
+| `POST /operations` | `applied` or `conflict`, with the record as it is now |
+| `GET /records?after&history` | Records changed since a place, deletions included, 500 at a time |
+
+| Status | When |
+|---|---|
+| 403 | Not the owner, or not sealed by this device for this store and number |
+| 404 | The install has no GitHub owner |
+| 409 | The number already stands for another change |
+| 412 | Another store, or an earlier one |
+| 422 | Not an operation. The answer never quotes the content |
+
+## When two devices disagree
+
+| On this device | Meanwhile in FrostOS | Result |
+|---|---|---|
+| One field edited | Another field edited | Both kept |
+| A field edited | The same field, same value | Nothing to do |
+| A field edited | The same field, another value | The owner decides |
+| Edited | Deleted | The owner decides. Yes brings it back with this device's values |
+| Deleted | Edited | The owner decides |
+| Deleted | Deleted | Deleted |
+
+Records are shown as the server's last word with the waiting edits on top ([`synced-records.ts`](../../surfsense_local/frontend/src/features/offline/sync/synced-records.ts)). An open form is compared with what it was opened with, not with what the record became behind it.
+
+## Where it is kept
+
+`<data folder>/sync/rehearsal.db`, one SQLite file apart from the app's database. Contents are encrypted with the install's secret. An answer is given only after the write reached the disk. To end the rehearsal, stop FrostOS and delete the `sync` folder.
+
+## Check it
+
+```bash
+(cd surfsense_local/backend && python -m pytest tests/unit/sync)
+(cd surfsense_local/frontend && pnpm exec vitest run --project desktop src/features/offline)
+(cd surfsense_local/acceptance && pnpm test)
+```
+
+The last one needs the [Docker-mode build](offline-copy.md#check-it-in-chromium) and a Python with [`requirements.txt`](../../surfsense_local/acceptance/requirements.txt): the backend's environment, or the one `FROSTOS_PYTHON` names. It kills the browser and the server while they work, drops requests and answers, and runs two tabs and two devices.
+
+## Known gaps
+
+- Only the rehearsal exists. The PostgreSQL store of a tracker comes with that tracker's roadmap item.
+- Recovery does not yet give a store a new identity. A restored store that has grown past a device's place is not noticed.
+- The check page asks about a whole edit. The engine can take a choice per field.
+- An edit the server refuses (409, 422) stays on the device and is tried again at the next sync. The page cannot remove it.
+- Receipts are never cleaned up.
+- Tried in Chromium only. See [Check a device](offline-copy.md#check-a-device).

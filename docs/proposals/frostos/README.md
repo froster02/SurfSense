@@ -4,6 +4,7 @@ code:
   - scripts/check_parity.py
   - docker/frostos/
   - surfsense_local/frontend/src/features/offline/
+  - surfsense_local/backend/modules/sync/
   - surfsense_local/backend/modules/trackers/
   - surfsense_local/backend/modules/personal_intelligence/
   - surfsense_local/frontend/src/features/trackers/

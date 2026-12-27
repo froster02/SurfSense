@@ -10,7 +10,6 @@ import {
   type DeviceStore,
 } from "./device-store"
 import { download, readyCopy } from "./download"
-import { replay } from "./replay"
 
 const DAY = 24 * 60 * 60_000
 const START = Date.UTC(2026, 11, 27)
@@ -94,7 +93,7 @@ test("a trusted device opens again after a restart, with no server", async () =>
     waiting: 1,
   })
   expect(await again.read("note")).toEqual({ text: NOTE })
-  expect(await again.edits()).toEqual([
+  expect(await again.edits()).toMatchObject([
     { id: expect.any(String), value: { text: NOTE } },
   ])
 })
@@ -305,7 +304,9 @@ async function fullFor(times: number) {
     const request = indexedDB.open("device-test")
     request.onsuccess = () => resolve(request.result)
   })
-  const edits = database.transaction("edits").objectStore("edits")
+  const edits = database
+    .transaction("rehearsal-edits")
+    .objectStore("rehearsal-edits")
   database.close()
   const prototype = Object.getPrototypeOf(edits) as IDBObjectStore
   const add = prototype.add
@@ -365,62 +366,6 @@ test("a download cut short is not ready, and keeps the edits", async () => {
   expect((await store.edits()).map((edit) => edit.value)).toEqual(["waiting"])
 })
 
-test("edits are sent in order, each once, after the session was proved", async () => {
-  const store = tab()
-  await store.unlock(session())
-  for (const value of ["one", "two", "three"]) await store.save({}, value)
-  const asked = vi.fn(session())
-  const sent: unknown[] = []
-  const send = async ({ value }: { value: unknown }) => {
-    expect(asked).toHaveBeenCalledTimes(sent.length + 1)
-    if (sent.length === 2) throw new TypeError("offline")
-    sent.push(value)
-  }
-  expect(await replay(store, asked, send)).toBe("offline")
-  expect(sent).toEqual(["one", "two"])
-  expect((await store.edits()).map((edit) => edit.value)).toEqual(["three"])
-})
-
-test("a session revoked elsewhere sends nothing and locks the device", async () => {
-  const store = tab()
-  await store.unlock(session())
-  await store.save({}, "one")
-  await store.save({}, "two")
-  let asked = 0
-  const revokedAfterOne = async () => {
-    if (++asked > 1) throw new SignedOutError()
-    return session()()
-  }
-  const send = vi.fn(async () => {})
-  expect(await replay(store, revokedAfterOne, send)).toBe("signed-out")
-  expect(send).toHaveBeenCalledTimes(1)
-  expect(await store.status()).toEqual({ state: "locked", waiting: 1 })
-  // Locked, it does not even ask.
-  expect(await replay(store, revokedAfterOne, send)).toBe("signed-out")
-  expect(asked).toBe(2)
-})
-
-test("an unlock that turns out to be another owner's sends nothing", async () => {
-  const store = tab()
-  await store.unlock(session())
-  await store.save({}, "one")
-  const send = vi.fn(async () => {})
-  expect(await replay(store, session({ owner: 2002 }), send)).toBe("refused")
-  expect(send).not.toHaveBeenCalled()
-  expect(await store.status()).toEqual({ state: "locked", waiting: 1 })
-})
-
-test("a lock while an edit is being sent stops the next one", async () => {
-  const store = tab()
-  await store.unlock(session())
-  await store.save({}, "one")
-  await store.save({}, "two")
-  const send = vi.fn(() => store.lock())
-  expect(await replay(store, session(), send)).toBe("signed-out")
-  expect(send).toHaveBeenCalledTimes(1)
-  expect(await store.status()).toEqual({ state: "locked", waiting: 2 })
-})
-
 test("a sign-out during a save or a read wins over it", async () => {
   const store = tab()
   await store.unlock(session())
@@ -450,4 +395,24 @@ test("a sign-out during a save or a read wins over it", async () => {
     })
   await expect(store.read("note")).rejects.toThrow(DeviceLockedError)
   reading.mockRestore()
+})
+
+test("an edit is settled with its record in one write, and only once", async () => {
+  const [one, two] = [tab(), tab()]
+  await one.unlock(session())
+  for (const id of ["a", "b"]) await one.queue({ id, value: id })
+  const next = { id: "a2", value: "again", local: { conflict: true } }
+  expect(await one.settle("a", { r: 1 }, next)).toBe(true)
+  // Another tab with an older answer changes nothing.
+  expect(await two.settle("a", { r: 0 })).toBe(false)
+  expect(await two.read("r")).toBe(1)
+  // The follower kept its place in the order.
+  expect(await two.edits()).toMatchObject([next, { id: "b", value: "b" }])
+  expect(await two.settle("b")).toBe(true)
+
+  await one.lock()
+  await expect(two.settle("a2", { r: 2 })).rejects.toThrow(DeviceLockedError)
+  await one.unlock(session())
+  expect(await one.read("r")).toBe(1)
+  expect(await one.edits()).toHaveLength(1)
 })

@@ -10,10 +10,12 @@ const ASK_EVERY_MS = 60_000
  * Asks the server whether an open copy's session still holds: now, whenever the
  * connection or the page comes back, and every minute it is looked at. A
  * refusal locks every tab; no answer leaves the copy open until its own end.
+ * `held` is called each time it does: the moment to sync.
  */
 export function watchSession(
   store: DeviceStore,
-  ask: (device: string) => Promise<DeviceKey>
+  ask: (device: string) => Promise<DeviceKey>,
+  held?: () => void
 ): () => void {
   let asking = false
   let again = false
@@ -27,7 +29,8 @@ export function watchSession(
       again = false
       try {
         await settleSignOut()
-        if ((await store.status()).state === "open") await store.renew(ask)
+        if ((await store.status()).state !== "open") continue
+        if ((await store.renew(ask)) === "open") held?.()
       } catch {
         // A refusal has already locked it. Anything else is no answer.
       }
