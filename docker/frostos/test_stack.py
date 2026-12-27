@@ -18,6 +18,8 @@ SEED_FILES = f"""
 import os, sqlite3
 os.makedirs("/data/data/workspaces"); os.makedirs("/data/models")
 open("/data/data/workspaces/note.txt", "w").write("{MARKER}")
+open("/data/secret", "w").write("invented-app-secret")
+open("/data/github-access.json", "w").write('{{"version": 7}}')
 open("/data/models/weights.gguf", "w").write("downloaded again")
 db = sqlite3.connect("/data/surfsense.db")
 db.execute("pragma journal_mode=wal"); db.execute("pragma wal_autocheckpoint=0")
@@ -30,6 +32,8 @@ import json, os, sqlite3
 top = sorted(os.listdir("/data"))  # Before opening the database, which adds files.
 print(json.dumps({
   "top": top,
+  "secret": open("/data/secret").read(),
+  "sessions": json.load(open("/data/github-access.json"))["version"],
   "note": open("/data/data/workspaces/note.txt").read(),
   "chats": sqlite3.connect("/data/surfsense.db").execute("select body from chats").fetchall(),
 }))
@@ -177,7 +181,11 @@ class Recovery(unittest.TestCase):
         files = json.loads(fresh.python(READ_FILES))
         self.assertEqual(files["note"], MARKER)
         self.assertEqual(files["chats"], [[MARKER]])
-        self.assertEqual(files["top"], ["data", "surfsense.db"])
+        self.assertEqual(
+            files["top"], ["data", "github-access.json", "secret", "surfsense.db"]
+        )
+        self.assertEqual(files["secret"], "invented-app-secret")
+        self.assertNotEqual(files["sessions"], 7)
         again = fresh.backup("restore", f"/backups/{name}", stdin=self.key, check=False)
         self.assertEqual(again.returncode, 1)
         self.assertIn("not empty", again.stderr)

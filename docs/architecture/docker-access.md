@@ -63,7 +63,7 @@ GitHub ──► GET /access/github/callback ──► state, PKCE, then "who is
 - **Each start works once,** in the browser that began it, for ten minutes. A forged, missing or repeated `state` is refused before GitHub is asked.
 - **GitHub's token is used for that one question** and dropped. The API and the workers never see the client secret ([`main.ts`](../../surfsense_local/headless/main.ts)).
 - **The one address:** its host joins the allowed hosts, so with an empty list no other name is answered. A sign-in begun on another name, as `localhost`, is sent to it. Cookies are `Secure` when it is HTTPS, whatever Caddy saw.
-- **Sessions** last 30 days. They are signed for that account, so changing the number ends them. Settings › Access has no password there, but offers Sign out everywhere, which raises the number in `/data/github-access.json`.
+- **Sessions** last 30 days. They are signed for that account, so changing the number ends them. Settings › Access has no password there, but offers Sign out everywhere, which raises the number in `/data/github-access.json`. The number starts at random, so a data folder without that file matches no earlier session. A restart keeps it, and a FrostOS recovery replaces it: [Recovery](frostos-stack.md#recovery).
 - **Tracker accounts** must belong to the same GitHub account: [Trackers](trackers.md#connect).
 - **It calls GitHub itself,** from the access service, outside the app's network permissions: without it nobody could open Settings › Network.
 

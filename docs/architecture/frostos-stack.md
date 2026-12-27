@@ -75,12 +75,15 @@ This needs one archive, the recovery key and Docker. The original Mac is not nee
 
 The whole archive must decrypt before anything is put in place. A wrong key, a damaged file or a cut one stops there. The database is restored in one transaction.
 
+Every device has to sign in with GitHub again after a recovery, also from a backup made before sessions were recorded. A session signed out after the backup was made would otherwise work again. The app's secret is restored as it was, so stored provider keys stay readable.
+
 ## Tests
 
 ```bash
 cd docker/frostos/backup && python3 -m unittest discover -s tests -t .   # schedule, retries, removal
 python3 docker/frostos/test_isolation.py   # nothing shared with an installed SurfSense; starts nothing
 python3 docker/frostos/test_owner_only.py   # no setting opens it another way; starts nothing
+python3 docker/frostos/test_restored_sessions.py   # no earlier session opens a recovered copy; needs Node 24
 docker/frostos/frostos.sh build backup && python3 docker/frostos/test_stack.py   # real containers
 ```
 

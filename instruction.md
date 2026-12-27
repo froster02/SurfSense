@@ -13,11 +13,11 @@ GitHub keeps the fork link for history only. Every branch and PR belongs to `fro
 Updated 2026-12-27. Check GitHub before relying on any state here.
 
 - **Goal.** Replace the four source apps through 20 ordered draft PRs. Read `docs/proposals/frostos/README.md` first. Claude implements, Codex reviews, the owner approves merges.
-- **Done, in review.** Item 01, baseline and inventory: PR #19, branch `feature/frostos-01-baseline`, stacked on #18. Item 02, PostgreSQL and encrypted backups: branch `feature/frostos-02-mac-docker`, stacked on #19.
+- **Approved by Codex, not merged.** Item 01, baseline and inventory: PR #19, branch `feature/frostos-01-baseline`, stacked on #18. Item 02, PostgreSQL and encrypted backups: PR #20, branch `feature/frostos-02-mac-docker`, stacked on #19. Keep both open.
 - **Item 02 still needs the owner's devices.** Build and run the app image on the Mac, connect Google Drive, set up Tailscale, and test sleep and an iPhone on mobile data. The steps are in `docs/architecture/frostos-stack.md`. Offline launch and edits belong to items 04, 05 and 07 to 10.
-- **Item 03 done, in review.** Sign-in with one GitHub account, and proof of ownership for tracker accounts: branch `feature/frostos-03-github-sign-in`, stacked on item 02. It still needs the owner's GitHub OAuth app and a try against GitHub itself.
+- **Item 03 in re-review.** Sign-in with one GitHub account, and proof of ownership for tracker accounts: PR #21, branch `feature/frostos-03-github-sign-in`, stacked on item 02. A recovery now ends every earlier session, as Codex asked. It still needs the owner's GitHub OAuth app and a try against GitHub itself.
 - **Decided.** PostgreSQL holds only migrated trackers (ADR 0098). The amd64 image runs emulated on the Mac, after a smoke test. Study comes from Brave on the Mac and Supabase only. GitHub sign-in replaces the Docker password in FrostOS, with no way round it (ADR 0099). Other installs keep the password. Open decisions are listed in the FrostOS document.
-- **Next.** Roadmap item 04: prove encrypted offline recovery. Branch from the item 03 branch. Which records a browser may keep, and how their key is kept and recovered, is the open decision.
+- **Next.** Roadmap item 04: prove encrypted offline recovery, in its own draft PR stacked on item 03. Codex approved a device key the browser does not export. Later items each wait for Codex's review of the one before.
 - **Do not.** Merge, deploy, migrate, retire a source app or touch the owner's instance on port 4929 without explicit approval.
 
 ## Where things are

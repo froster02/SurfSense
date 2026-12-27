@@ -23,7 +23,7 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Daily planner | Draft stacked on #15. Routine-only scheduling and explicit manual saves |
 | Google Calendar availability | API #17 stacked on #16. Planner controls stacked on #17. Live OAuth setup pending |
 | FrostOS item 01: baseline and feature inventory | Draft stacked on #18, waiting for Codex's review. No tracker can retire yet |
-| FrostOS item 03: GitHub sign-in and ownership | Draft stacked on item 02. Tested against a stand-in GitHub; needs the owner's OAuth app |
+| FrostOS item 03: GitHub sign-in and ownership | Draft stacked on item 02. Review fix for sessions after a recovery pushed. Tested against a stand-in GitHub; needs the owner's OAuth app |
 | FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
@@ -38,6 +38,8 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 - **Added.** A tracker's Supabase account connects only when the source's own record shows the same GitHub number. A matching email or name proves nothing. A connection saved without that proof has to sign in again.
 - **Fixed.** Behind Tailscale the app took itself for plain HTTP. With `SURFSENSE_ORIGIN` its cookies are `Secure` and tracker sign-ins return to the HTTPS address.
 - **Checks.** Headless tests, the Docker and desktop interface tests, and the tracker, intelligence and plugin sign-in tests passed; counts are in the pull request. A Chromium run through real Caddy with a stand-in GitHub refused another account without one API call, let the owner in, and Sign out everywhere closed the API again.
+- **Review.** Codex approved items 01 and 02 and asked for one security fix here at `b28dfe1e`: restoring an older backup brought back its session number, and with it sessions signed out since. A recovery now writes a new random number and keeps the app's secret. A data folder without the number gets a random one instead of 1.
+- **Checks after review.** 7 tests against the real access service and restore code cover sign-out before and after the backup, a backup without the number, a recovery cut short, two recoveries of one backup, a new sign-in across restarts and the kept secret. 6 failed before the fix, all pass now.
 - **Not run.** GitHub itself, Tailscale, the full image, an iPhone. A LeetcodeAgain key does not name its account, so that check waits for item 12.
 
 ## 2026-12-27 · FrostOS item 02: PostgreSQL and encrypted backups

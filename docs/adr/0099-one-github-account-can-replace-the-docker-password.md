@@ -16,7 +16,7 @@
 4. **The web flow with `state` and PKCE.** Each start is kept in memory, tied to the browser by a cookie, used once and gone after ten minutes. No scope is asked.
 5. **The token is used once and not kept.** SurfSense asks GitHub who signed in, and nothing later.
 6. **One address, `SURFSENSE_ORIGIN`.** The cookie, GitHub's return and later the offline copy belong to one origin. A sign-in begun on another name is sent there. It also tells the app it is on HTTPS when Tailscale ends HTTPS before Caddy.
-7. **Sessions as in ADR 0074,** under a key derived for that account, so a password's session or another account's does not pass. "Sign out everywhere" ends them all, which a changed password does elsewhere.
+7. **Sessions as in ADR 0074,** under a key derived for that account, so a password's session or another account's does not pass. "Sign out everywhere" ends them all, which a changed password does elsewhere. Recovery from a backup ends them all too: otherwise an older copy would bring back a session signed out since. The secret that encrypts provider keys is not changed for it.
 8. **A tracker's account needs proof that it is the same person.** After its sign-in, the source is asked for the account's identities. One must be GitHub with the owner's number. The email and the profile the account holder can edit are ignored. Without proof nothing is saved, and an account saved without it is not read.
 
 ## Consequences

@@ -1,6 +1,8 @@
 """Restore one archive into an empty database and an empty data folder."""
 
+import json
 import os
+import secrets
 import shutil
 import subprocess
 import tarfile
@@ -9,6 +11,8 @@ from pathlib import Path
 from frostos_backup.archive import DUMP, FILES
 
 STAGING = ".frostos-restore"
+# Read by headless/access/github-session-version.ts.
+SESSIONS = "github-access.json"
 _COUNT = (
     "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace"
     " where n.nspname !~ '^pg_' and n.nspname <> 'information_schema'"
@@ -37,10 +41,19 @@ def restore(archive: Path, identity: str, data: Path) -> None:
             ],
             "The database could not be restored",
         )
+        _end_earlier_sessions(staging / FILES)
         for path in (staging / FILES).iterdir():
             path.rename(data / path.name)
     finally:
         shutil.rmtree(staging)
+
+
+def _end_earlier_sessions(files: Path) -> None:
+    """A session signed out after the backup was made must not come back with it."""
+    state = files / SESSIONS
+    state.unlink(missing_ok=True)
+    with open(os.open(state, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as out:
+        json.dump({"version": secrets.randbelow(2**48)}, out)
 
 
 def _require_empty(data: Path) -> None:

@@ -8,6 +8,7 @@ on:
     paths:
       - 'docker/frostos/**'
       - 'docker/surfsense/docker-compose.yml'
+      - 'surfsense_local/headless/access/**'
       - 'docker/surfsense/.env.example'
       - '.github/workflows/frostos-stack.yml'
   workflow_dispatch:
@@ -34,6 +35,11 @@ jobs:
         run: python docker/frostos/test_isolation.py
       - name: Only the owner's account
         run: python docker/frostos/test_owner_only.py
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: No session outlives a recovery
+        run: python docker/frostos/test_restored_sessions.py
       # As root, so the test can give its folders to the container's user.
       - name: Real containers
         run: |
