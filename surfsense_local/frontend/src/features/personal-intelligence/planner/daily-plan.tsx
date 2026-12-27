@@ -1,3 +1,5 @@
+import { Calendar } from "../calendar/calendar"
+import { useCalendar } from "../calendar/use-calendar"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -54,7 +56,8 @@ export function DailyPlan({ day, routine, actions, labels }: Props) {
     ...manual.tasks,
     ...suggested.map((t) => ({ ...t, ...edits[t.id] })),
   ]
-  const plan = schedule(routine, weekday, start, tasks)
+  const calendar = useCalendar(day)
+  const plan = schedule(routine, weekday, start, tasks, calendar.busy)
   function update(t: Task, patch: Partial<Task>) {
     if (t.kind === "manual")
       manual.change(
@@ -130,13 +133,16 @@ export function DailyPlan({ day, routine, actions, labels }: Props) {
           })}
         </Button>
       </header>
-      <p className="text-muted-foreground">
-        {intl.formatMessage({
-          id: "plan_notice_body",
-          defaultMessage:
-            "Routine only. Calendar availability unverified. Only manual tasks are saved.",
-        })}
-      </p>
+      <Calendar state={calendar} />
+      {!calendar.requested && (
+        <p className="text-muted-foreground">
+          {intl.formatMessage({
+            id: "plan_notice_body",
+            defaultMessage:
+              "Routine only. Calendar availability unverified. Only manual tasks are saved.",
+          })}
+        </p>
+      )}
       {actions.some((a) => a.kind === "pace") && <p>{labels.pace}</p>}
       {!manual.ready && (
         <p role="status">

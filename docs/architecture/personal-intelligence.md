@@ -1,6 +1,6 @@
 # Personal intelligence
 
-Typed facts from the [trackers](trackers.md), worked out in SurfSense's own backend when the owner asks. Off by default. Why it is built this way, and what it may not do: [ADR 0096](../adr/0096-tracker-facts-are-worked-out-locally-under-a-permission-per-account.md). Today combines authorized facts locally. Planning, Calendar and model calls remain out of scope.
+Typed facts from the [trackers](trackers.md), worked out in SurfSense's own backend when the owner asks. Off by default. Why it is built this way, and what it may not do: [ADR 0096](../adr/0096-tracker-facts-are-worked-out-locally-under-a-permission-per-account.md). Today combines authorized facts locally. The planner supports optional Google availability. No model is called.
 
 ## Permission
 
@@ -94,7 +94,7 @@ GET and PUT /trackers/intelligence/routine use the existing private router. The 
 
 ## Daily plan
 
-With a saved routine, Today builds a local draft for this India day. The draft starts at the next whole minute when opened. Replan from now moves that boundary forward. It checks only the saved routine. No calendar is queried or written. Times are suggestions. Mark finished work Done before replanning. The app does not detect work in progress.
+With a saved routine, Today builds a local draft for this India day. The draft starts at the next whole minute when opened. Replan from now moves that boundary forward. It starts with the saved routine. [Calendar availability](calendar.md) is a separate on-demand read. No event is written. Times are suggestions. Mark finished work Done before replanning. The app does not detect work in progress.
 
 The scheduler works in whole minutes. It unions available windows and excludes protected time. Place pinned blocks first. A conflicting pin stays unscheduled and reserves its time until edited. Then order by deadline, descending priority and stable task ID. Choose the first fitting start, preferring complete focus windows for reviews and Study. Gym requires a Gym window in the routine and never comes from a completed workout. Leave at least one configured buffer between blocks. Tasks are indivisible. This greedy algorithm can leave work unscheduled even when another arrangement would fit. Edit the pinned start, deadline or duration to resolve a conflict.
 

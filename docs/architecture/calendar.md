@@ -10,3 +10,12 @@
 The private router is under /trackers/intelligence/calendar (web adds /api). GET returns configuration and connection state. POST /connect starts a ten-minute one-use authorization with state and S256 PKCE. Only GET /oauth/finish accepts a browser callback outside the normal session. POST /availability requires the current connection. DELETE cancels pending sign-in and removes local tokens. Disabling personal intelligence also forgets the connection. Revoke Google-side access separately in your Google Account when desired.
 
 Only the primary calendar is queried. [FreeBusy](https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query) sends the current India day, timezone and primary identifier. Server validates full coverage and clips, rounds outwards and merges overlapping or touching intervals. It never saves the response. Credentials use existing installation encryption. Sign in again when the short-lived foreground token expires. Additional calendars, offline access and publishing require separate work.
+
+## Today controls
+
+Enable Personal intelligence and save a weekly routine. In Trackers › Today › Daily plan, save manual tasks before entering sign-in or changing network permissions. These actions may close the current view.
+
+1. Allow the listed Google hosts if needed. Connect creates a single-use sign-in. Continue opens Google's account selector in the system browser. Return to Today after approval. If the original link is unavailable, cancel the pending flow and reconnect.
+2. Check availability explicitly requests one FreeBusy read. Today uses the primary calendar for the current India day only. A complete response lists busy intervals and the check time. The scheduler treats these intervals as protected time. Conflicting pinned blocks remain unscheduled. An explicit empty list means the calendar reports no busy intervals for that day.
+3. Access changes are checked against the local backend every ten seconds, or every three during sign-in. There is no background Google polling. Busy intervals remain in view memory for up to five minutes. Check again after editing Google Calendar. A new view starts in routine-only mode.
+4. On missing or expired coverage the calendar-aware draft stops assigning times. Check availability again, or choose Use routine only to preview unverified times. Disconnect removes local credentials and discards coverage. This does not delete Google events.
