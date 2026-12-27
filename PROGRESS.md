@@ -6,7 +6,7 @@ What is happening now, then the work log. Read "Now" first.
 
 ## Now
 
-As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSense/pulls).
+As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSense/pulls).
 
 | Work | State |
 |---|---|
@@ -17,7 +17,7 @@ As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Guide for other LLMs and this log | PR #6, approved by the owner |
 | Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | Merged in PR #7 |
 | Action-first Overview and native Study, LeetCode, Health, Gym and Expenses pages | Merged in PR #12 at `727292e`. Read-only live validation passed on its final head |
-| Personal intelligence, increment A: permission and local facts, off by default | Draft PR #13, waits for independent review |
+| Personal intelligence, increment A: permission and local facts, off by default | Draft PR #13, review fixes tested and awaiting re-review |
 | Today briefing, routine editor and planner, calendar, optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
@@ -66,6 +66,10 @@ The independent tracker acceptance suite passed too. Both independent suites ran
 **Browser check.** Chromium with the real API over invented sources in a separate data directory, at 375, 390, 768, 1024, 1280 and 1440 px in light and dark, and in all ten languages. Nothing is asked at the start or when Settings opens; one request per question; nothing in browser storage. Facts went when they were cleared, when Settings closed, and when a permission was withdrawn, given anew elsewhere, or lost with its account or the session. Keyboard order, focus rings and contrast (4.58:1 at the lowest) were measured. No requests went to other hosts.
 
 **Not done.** No real account was read. No screen reader, phone, packaged app or container. No briefing, planner, calendar or model.
+
+**27 December · Independent review follow-up.** A queued facts request could contact a tracker after withdrawal, and a withdrawal during calculation could still return facts. Recheck the original grant under the account lock and after token refresh. Revalidate the account, host, grant and India day after building the result. Ordinary tracker reads and Gym writes retain their existing behavior.
+
+All nine new regressions failed before the fix and passed afterward. Tracker and intelligence backend suites passed 145 tests including the optional Study comparison. The unchanged 31-case independent suite, two additional withdrawal probes, synthetic tracker browser and Gym checks, and Ruff passed. No live writes or deployment. Full application suites were not rerun for this backend follow-up.
 
 ## 2026-12-26 · PR #12 merged after live validation
 

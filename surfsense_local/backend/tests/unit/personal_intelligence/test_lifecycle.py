@@ -229,3 +229,51 @@ def test_a_slow_source_holds_up_neither_another_nor_the_switches(allowed):
         finish.set()
         slow.join(5)
     assert replies == [nothing("not_allowed")]
+
+
+@pytest.mark.parametrize("source", SOURCES)
+def test_revoked_while_queued_never_contacts_source(allowed, source, monkeypatch):
+    """Release a queued read only after withdrawal has completed."""
+    from contextlib import contextmanager
+
+    lock = accounts.locks[source]
+
+    @contextmanager
+    def queued():
+        with lock:
+            allowed.allow(source, False)
+            yield
+
+    monkeypatch.setitem(accounts.locks, source, queued())
+    assert allowed.facts(source).json() == nothing("not_allowed")
+    assert allowed.asked == []
+
+
+@pytest.mark.parametrize("source", SOURCES)
+def test_revocation_during_derivation_suppresses_facts(allowed, source, monkeypatch):
+    """Withdraw after the upstream reply, while the facts are being built."""
+    from modules.personal_intelligence import current_facts
+
+    derive = current_facts._facts
+
+    def withdraw(*args):
+        facts = derive(*args)
+        allowed.allow(source, False)
+        return facts
+
+    monkeypatch.setattr(current_facts, "_facts", withdraw)
+    assert allowed.facts(source).json() == nothing("not_allowed")
+    assert len(allowed.asked) == 1
+
+
+def test_revocation_during_refresh_stops_data_request(allowed):
+    """A token refresh may finish, but the data request must not start."""
+    accounts.save("health", {**accounts.load("health"), "expires": 0})
+    allowed.replies["/token"] = {
+        "access_token": "a",
+        "refresh_token": "b",
+        "expires_in": 3600,
+    }
+    allowed.meanwhile = lambda: allowed.allow("health", False)
+    assert allowed.facts("health").json() == nothing("not_allowed")
+    assert allowed.asked == ["/auth/v1/token"]

@@ -25,6 +25,8 @@ GitHub keeps the fork link for history only. Every branch and PR belongs to `fro
 | Website, not the app | `www/` |
 | Original project's servers, not the app's API | root `backend/` |
 
+For intelligence reads, preserve the grant checks after the account lock and token refresh, and the final authorization check after fact calculation. Run the lifecycle regressions in `tests/unit/personal_intelligence/test_lifecycle.py` when changing these paths.
+
 ## How to work
 
 1. **Start.** Run `git status`, confirm `origin` is `froster02/SurfSense`, and check open PRs so two sessions do not edit the same files. Leave unrelated changes alone.

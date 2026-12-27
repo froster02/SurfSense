@@ -1,6 +1,6 @@
 """The one way to read a tracker: consent, credentials and account checked every time."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import datetime
 from time import time
 from typing import Annotated
@@ -41,10 +41,27 @@ def refreshed(tracker, account, client):
     return account
 
 
-def fetch(tracker, account, session, client, *, include_details=False):
+ReadGuard = Callable[[], str | None]
+
+
+def fetch(
+    tracker,
+    account,
+    session,
+    client,
+    *,
+    include_details=False,
+    guard: ReadGuard | None = None,
+):
     allow(session, tracker, account)
     try:
+        prior = account
         account = refreshed(tracker, account, client)
+        # Refresh can block long enough for the owner to withdraw permission.
+        if guard and account is not prior:
+            if denied := guard():
+                return {"status": denied}
+            allow(session, tracker, account)
         # Before the read: one that crosses midnight is still about this day.
         asked = datetime.now(IST)
         values = read(
@@ -79,6 +96,7 @@ def read_tracker(
     *,
     include_details: bool = False,
     connection: str | None = None,
+    guard: ReadGuard | None = None,
 ) -> dict:
     """Read the connected account, or only the one named by `connection`."""
     with locks[tracker]:
@@ -87,7 +105,17 @@ def read_tracker(
             return {"status": "disconnected"}
         if connection not in (None, account["connection"]):
             return {"status": "replaced"}
-        return fetch(tracker, account, session, client, include_details=include_details)
+        # The request may have waited behind another read or a workout write.
+        if guard and (denied := guard()):
+            return {"status": denied}
+        return fetch(
+            tracker,
+            account,
+            session,
+            client,
+            include_details=include_details,
+            guard=guard,
+        )
 
 
 def reachable(tracker: Tracker, account: dict, session: Session) -> bool:

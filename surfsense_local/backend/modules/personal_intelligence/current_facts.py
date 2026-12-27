@@ -37,32 +37,44 @@ def current_facts(
     connection = grant and grant.connection
     if refused := refusal(policy, source, connection, Purpose.LOCAL_FACTS):
         return SourceFacts(status=refused)
+
+    def guard(account=connection):
+        current = Policy.load()
+        if denied := refusal(current, source, account, Purpose.LOCAL_FACTS):
+            return denied
+        return None if current.sources[source] == grant else "stale"
+
     reply = read_tracker(
-        source, session, client, include_details=True, connection=connection
+        source,
+        session,
+        client,
+        include_details=True,
+        connection=connection,
+        guard=guard,
     )
     if reply["status"] == "replaced":
         return SourceFacts(status="not_allowed")
     if reply["status"] != "live":
         return SourceFacts(status=reply["status"])
-    # The source may have taken seconds, and the owner may have changed their mind.
-    connection = still_connected(source, session)
-    policy = Policy.load()
-    if connection is None:
-        return SourceFacts(status="disconnected")
-    if refused := refusal(policy, source, connection, Purpose.LOCAL_FACTS):
-        return SourceFacts(status=refused)
     fetched = datetime.fromisoformat(reply["updated"])
-    # Allowed again is not the same as allowed all along: the permission now may
-    # be a later one, or for another account than the one that answered.
-    if policy.sources[source] != grant or datetime.now(IST).date() != fetched.date():
-        return SourceFacts(status="stale")
+
+    def invalidated():
+        current = still_connected(source, session)
+        if current is None:
+            return "disconnected"
+        if denied := guard(current):
+            return denied
+        return "stale" if datetime.now(IST).date() != fetched.date() else None
+
+    if denied := invalidated():
+        return SourceFacts(status=denied)
     values = reply["values"]
     imported = values.get("lastImportAt")
     try:
         facts = tuple(_facts(source, values, fetched.date()))
     except (ValueError, KeyError, TypeError, IndexError):
         return SourceFacts(status="unavailable")
-    return SourceFacts(
+    result = SourceFacts(
         status="live",
         facts=facts,
         provenance=Provenance(
@@ -76,3 +88,7 @@ def current_facts(
             ),
         ),
     )
+    # Derivation can outlive the grant, connection, host consent or India day.
+    if denied := invalidated():
+        return SourceFacts(status=denied)
+    return result

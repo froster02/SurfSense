@@ -37,7 +37,7 @@ Refused network access is a 403 with `egress_disabled`, as for the trackers.
 
 ## A read
 
-[`current_facts.py`](../../surfsense_local/backend/modules/personal_intelligence/current_facts.py) checks the policy, reads through the trackers' own `read_tracker` pinned to the granted connection, and then checks again: the account is still connected, its host still allowed, the grant is the very same one, and the India day is the one the read was asked on. Allowed before and allowed after is not enough, because an account can be replaced, or a permission withdrawn and given again, in between. Settings never wait for a read, so permission can be withdrawn while a source hangs.
+[`current_facts.py`](../../surfsense_local/backend/modules/personal_intelligence/current_facts.py) checks the policy, reads through the trackers' own `read_tracker` pinned to the granted connection, and then checks again: the account is still connected, its host still allowed, the grant is the very same one, and the India day is the one the read was asked on. Allowed before and allowed after is not enough, because an account can be replaced, or a permission withdrawn and given again, in between. A queued read checks the original grant again after acquiring the tracker lock. If a token refresh occurs, the data request must pass the grant and network checks again. After calculating facts, the service rechecks the connection, network access, grant revision and India day before returning them. Withdrawal cannot recall a request already sent. Settings never wait for a read, so permission can be withdrawn while a source hangs.
 
 ## Facts
 
