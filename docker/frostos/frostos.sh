@@ -15,7 +15,15 @@ if [ ! -s "$FROSTOS_HOME/secrets/postgres_password" ]; then
   # On Linux the server reads it as its own user; the folder stays private.
   chmod 644 "$FROSTOS_HOME/secrets/postgres_password"
 fi
-[ -f "$FROSTOS_HOME/.env" ] || cp ../surfsense/.env.example "$FROSTOS_HOME/.env"
+# Its own ports and image name, so an installed SurfSense keeps both.
+[ -f "$FROSTOS_HOME/.env" ] || sed \
+  -e 's/^SURFSENSE_PORT=.*/SURFSENSE_PORT=4931/' \
+  -e 's/^SURFSENSE_HTTPS_PORT=.*/SURFSENSE_HTTPS_PORT=4945/' \
+  -e 's|^SURFSENSE_IMAGE=.*|SURFSENSE_IMAGE=froster02/frostos|' \
+  ../surfsense/.env.example >"$FROSTOS_HOME/.env"
 
-exec docker compose --env-file "$FROSTOS_HOME/.env" \
+# The project names the volumes. Given here, a COMPOSE_PROJECT_NAME left in the
+# shell cannot join this stack to an installed SurfSense.
+exec docker compose --project-name "${FROSTOS_PROJECT:-frostos}" \
+  --env-file "$FROSTOS_HOME/.env" \
   -f ../surfsense/docker-compose.yml -f compose.yml "$@"

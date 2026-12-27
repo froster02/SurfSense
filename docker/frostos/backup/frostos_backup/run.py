@@ -13,6 +13,8 @@ STATE = "state.json"
 
 
 class Drive(Protocol):
+    remote: str
+
     def upload(self, path: Path) -> None:
         """Return only once the remote copy is verified."""
 
@@ -24,10 +26,10 @@ class Drive(Protocol):
 def run_once(
     now: datetime, folder: Path, archive: Callable[[Path], None], drive: Drive | None
 ) -> None:
-    state = _load(folder)
-    if due(now, _newest(folder), _time(state, "backup_tried")):
+    state = _load(folder, drive)
+    if due(now, _newest(folder, now), _time(state, "backup_tried")):
         _attempt(folder, state, "backup", now, lambda: _back_up(now, folder, archive))
-    newest = _newest(folder)
+    newest = _newest(folder, now)
     if drive is None:
         if newest:
             _prune_local(folder, now)
@@ -49,8 +51,8 @@ def run_once(
 
 def status(now: datetime, folder: Path, drive: Drive | None) -> tuple[bool, str]:
     """Whether both copies are recent enough, and the lines that say so."""
-    state = _load(folder)
-    local, remote = _newest(folder), _time(state, "uploaded")
+    state = _load(folder, drive)
+    local, remote = _newest(folder, now), _time(state, "uploaded")
     lines = [
         _line("Backup on this Mac", now, local),
         _line("Google Drive", now, remote) if drive else "Google Drive: not set up",
@@ -111,22 +113,28 @@ def _prune_local(folder: Path, now: datetime) -> None:
         (folder / name).unlink()
 
 
-def _newest(folder: Path) -> datetime | None:
-    return max(
-        filter(None, (taken_at(path.name) for path in folder.iterdir())), default=None
-    )
+def _newest(folder: Path, now: datetime) -> datetime | None:
+    """The newest that `now` allows: a clock set back leaves files from its future."""
+    times = (taken_at(path.name) for path in folder.iterdir())
+    return max((taken for taken in times if taken and taken <= now), default=None)
 
 
 def _time(state: dict, key: str) -> datetime | None:
     return datetime.fromisoformat(state[key]) if state.get(key) else None
 
 
-def _load(folder: Path) -> dict:
+def _load(folder: Path, drive: Drive | None) -> dict:
     try:
-        return json.loads((folder / STATE).read_text())
+        state = json.loads((folder / STATE).read_text())
     except (FileNotFoundError, json.JSONDecodeError):
         # Losing it costs one repeated upload.
-        return {}
+        state = {}
+    if drive and state.get("destination") != drive.remote:
+        # What happened at another destination says nothing about this one.
+        for key in [key for key in state if key.startswith(("upload", "cleanup"))]:
+            del state[key]
+        state["destination"] = drive.remote
+    return state
 
 
 def _save(folder: Path, state: dict) -> None:

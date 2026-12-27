@@ -86,11 +86,10 @@ They merge in this order, each retargeted to `main` after the one before it. The
 
 Each needs an architecture decision record in the pull request that makes the change. Until then the current rule holds. The scope of PostgreSQL is settled: migrated trackers only ([ADR 0098](../../adr/0098-postgresql-holds-migrated-trackers-and-backups-leave-encrypted.md)).
 
-Decided on 2026-12-27: Study is migrated from Brave on the Mac and from Supabase only. The native Mac app keeps a store of its own, which is not read. Progress that exists only there has to reach Supabase through the app's own sync before the migration, or it stays behind.
+Decided on 2026-12-27: Study is migrated from Brave on the Mac and from Supabase only. The native Mac app keeps a store of its own, which is not read. Progress that exists only there has to reach Supabase through the app's own sync before the migration, or it stays behind. The amd64 app image runs emulated on the Mac for now, after a smoke test there; an arm64 build is out of scope.
 
 | Needed by | Question | Today |
 |---|---|---|
-| 02 | Is the emulated amd64 image good enough on the owner's Apple silicon Mac, or does it need an arm64 build, with or without local models? | amd64 only. See [FrostOS stack](../../architecture/frostos-stack.md) |
 | 03 | Does GitHub sign-in replace the Docker password, or sit behind it? | One password per installation. See [Docker access](../../architecture/docker-access.md) |
 | 04 | Which tracker records may be stored in a browser, and how is their key kept and recovered? | Tracker values stay in memory. See [trackers](../../architecture/trackers.md) |
 | 05 | Which tracker writes are allowed after each switch? | A confirmed gym session is the only one |
@@ -98,6 +97,6 @@ Decided on 2026-12-27: Study is migrated from Brave on the Mac and from Supabase
 
 ## Known limits
 
-- The repository's own workflows are not registered on GitHub for this fork, and they skip drafts and pull requests that target a branch other than `main` or `dev`. The checks run locally until that changes.
+- Of the repository's workflows, only FrostOS Stack runs on this fork's stacked drafts. The others are not registered on GitHub here, and skip drafts and pull requests that target a branch other than `main` or `dev`. Their checks run locally until that changes.
 - No physical iPhone, packaged app, running container or live account was used for this baseline.
 - The older [personal trackers proposal](../personal-trackers.md) kept the four apps separate. This plan replaces that boundary one tracker at a time.

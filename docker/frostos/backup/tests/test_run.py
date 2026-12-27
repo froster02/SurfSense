@@ -1,18 +1,21 @@
 """One pass of the backup loop, with the archive and Google Drive replaced."""
 
+import json
 import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from frostos_backup.run import run_once, status
+from frostos_backup.schedule import backup_name
 
 NOON = datetime(2026, 12, 27, 12, tzinfo=UTC)
 SIX = timedelta(hours=6)
 
 
 class Drive:
-    def __init__(self):
+    def __init__(self, remote="drive:FrostOS"):
+        self.remote = remote
         self.files = {}
         self.fails = False
 
@@ -93,6 +96,53 @@ class Run(unittest.TestCase):
         good, text = status(NOON, self.folder, None)
         self.assertFalse(good)
         self.assertIn("not set up", text)
+
+    def test_a_new_destination_is_not_covered_by_the_old_ones_upload(self):
+        self.tick(NOON)
+        moved = Drive("drive:Elsewhere")
+        # Before the next pass, and with that destination failing on the first.
+        self.assertFalse(status(NOON, self.folder, moved)[0])
+        moved.fails = True
+        soon = NOON + timedelta(minutes=1)
+        self.tick(soon, drive=moved)
+        good, text = status(soon, self.folder, moved)
+        self.assertFalse(good)
+        self.assertIn("Google Drive: OVERDUE, none yet", text)
+        moved.fails = False
+        self.tick(soon + timedelta(minutes=15), drive=moved)
+        self.assertEqual(moved.names(), self.backups())
+        self.assertTrue(status(soon + timedelta(minutes=15), self.folder, moved)[0])
+        # Back again: the first is asked afresh too, since much can have happened there.
+        self.assertFalse(status(soon, self.folder, self.drive)[0])
+
+    def test_a_new_destination_does_not_wait_out_the_old_ones_failure(self):
+        self.drive.fails = True
+        self.tick(NOON)
+        moved = Drive("drive:Elsewhere")
+        self.assertNotIn("outage", status(NOON, self.folder, moved)[1])
+        self.tick(NOON + timedelta(minutes=1), drive=moved)
+        self.assertEqual(moved.names(), self.backups())
+
+    def test_an_upload_recorded_without_its_destination_is_made_again(self):
+        self.tick(NOON)
+        file = self.folder / "state.json"
+        state = json.loads(file.read_text())
+        file.write_text(json.dumps({"uploaded": state["uploaded"]}))
+        self.assertFalse(status(NOON, self.folder, self.drive)[0])
+
+    def test_after_the_clock_is_set_back_the_newest_real_backup_counts(self):
+        ahead = NOON + timedelta(days=2)
+        self.tick(ahead)
+        self.assertFalse(status(NOON, self.folder, self.drive)[0])
+        self.tick(NOON)
+        self.tick(NOON + timedelta(minutes=1))
+        self.assertEqual(self.backups(), [backup_name(NOON), backup_name(ahead)])
+        self.assertEqual(sorted(self.drive.names()), self.backups())
+        good, text = status(NOON + timedelta(minutes=1), self.folder, self.drive)
+        self.assertTrue(good, text)
+        self.assertNotIn("2026-12-29", text)
+        self.tick(NOON + SIX)
+        self.assertIn(backup_name(NOON + SIX), self.drive.names())
 
     def test_nothing_is_removed_while_uploads_fail(self):
         for n in range(3):

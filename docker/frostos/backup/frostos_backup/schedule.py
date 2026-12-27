@@ -24,7 +24,8 @@ def _reached(now: datetime, since: datetime | None, wait: timedelta) -> bool:
 
 
 def late(now: datetime, taken: datetime | None) -> bool:
-    return taken is None or now - taken > EVERY + GRACE
+    # One dated in the future was made under a wrong clock and proves nothing now.
+    return taken is None or taken > now or now - taken > EVERY + GRACE
 
 
 def backup_name(taken: datetime) -> str:
@@ -41,7 +42,8 @@ def taken_at(name: str) -> datetime | None:
 
 def expired(names: list[str], now: datetime) -> list[str]:
     """Everything stays a week, then one a day for a month."""
-    ours = sorted((name for name in names if taken_at(name)), reverse=True)
+    # Those dated in the future wait until the clock reaches them.
+    ours = sorted((n for n in names if (at := taken_at(n)) and at <= now), reverse=True)
     gone = []
     days = set()
     for position, name in enumerate(ours):

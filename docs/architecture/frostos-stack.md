@@ -16,12 +16,12 @@ The app's Docker container with two services beside it: PostgreSQL for the track
 
 [`compose.yml`](../../docker/frostos/compose.yml) adds to the app's compose file and changes nothing for other installs. [`frostos.sh`](../../docker/frostos/frostos.sh) runs both files. It keeps everything private in `~/.frostos`, outside the checkout: `.env`, `secrets/`, `keys/`, `rclone/` and `backups/`.
 
+**Apart from an installed SurfSense.** This is its own Compose project, `frostos`, with its own volumes, networks, image name and ports (4931 and 4945). `frostos.sh` names the project itself, so a `COMPOSE_PROJECT_NAME` left in the shell cannot join the two. It starts empty: nothing is read from, or moved out of, another installation.
+
 ## Setup
 
-The owner's existing instance uses port 4929, so give this one its own ports until the switch.
-
-1. Build the app image, once per version: `docker build --platform linux/amd64 -f docker/surfsense/Dockerfile -t froster02/surfsense:local .`
-2. Run `docker/frostos/frostos.sh build backup`. It creates `~/.frostos`. In its `.env`, set `SURFSENSE_PORT=4931` and `SURFSENSE_HTTPS_PORT=4945`.
+1. Build the app image, once per version: `docker build --platform linux/amd64 -f docker/surfsense/Dockerfile -t froster02/frostos:local .`
+2. Run `docker/frostos/frostos.sh build backup`. It creates `~/.frostos`, with the ports and image name above in its `.env`.
 3. Run `docker/frostos/frostos.sh run --rm --no-deps backup new-key`. It prints the recovery key once. Save it in a password manager that opens without this Mac. It is not stored here, and no backup can be opened without it.
 4. Run `docker/frostos/frostos.sh up -d`.
 
@@ -45,8 +45,8 @@ This permission is separate from Calendar and Gmail. The token stays in `~/.fros
 One archive holds a `pg_dump` of the tracker database, a consistent snapshot of every SQLite file, and the app's other files, its secret included. Model weights, embedding models, the Office runtime, temporary files and the app's own migration backups are left out.
 
 - **Encryption.** age encrypts each archive to the recovery key's public half. The Mac holds only that half, so the service cannot read its own backups.
-- **Schedule.** A backup is due six hours after the last one, by the wall clock. A Mac that slept through several intervals makes one on waking. A failed backup or upload is tried again after 15 minutes.
-- **Upload.** Only the encrypted archive leaves. It counts as uploaded once the size and checksum Drive reports match.
+- **Schedule.** A backup is due six hours after the last one, by the wall clock. A Mac that slept through several intervals makes one on waking. A failed backup or upload is tried again after 15 minutes. If the clock is set back, backups dated in its future are kept but count for nothing until the clock reaches them, and a new one is made at once.
+- **Upload.** Only the encrypted archive leaves. It counts as uploaded once the size and checksum Drive reports match, and only for the destination in `FROSTOS_DRIVE` at the time. After a change of destination the status is overdue until the newest backup is there too. To move to another Google account, give the rclone remote a new name: the same name looks like the same destination.
 - **Late.** `docker/frostos/frostos.sh exec backup python3 -m frostos_backup status` shows the last good copy in each place and the last error. A copy older than seven hours is overdue, and `docker ps` then shows the service as unhealthy. So does a missing Drive setup.
 - **Kept.** Every backup for a week, then one a day up to 30 days, and always the newest four. With Drive set up, old copies are removed only after a newer upload was verified.
 - **Not covered.** Edits still waiting on a phone or another device.
@@ -69,15 +69,16 @@ The whole archive must decrypt before anything is put in place. A wrong key, a d
 
 ```bash
 cd docker/frostos/backup && python3 -m unittest discover -s tests -t .   # schedule, retries, removal
+python3 docker/frostos/test_isolation.py   # nothing shared with an installed SurfSense; starts nothing
 docker/frostos/frostos.sh build backup && python3 docker/frostos/test_stack.py   # real containers
 ```
 
-The second runs throwaway projects with invented records, publishes no port and uses a folder in place of Drive.
+The last runs throwaway projects with invented records, publishes no port and uses a folder in place of Drive.
 
 ## Known gaps
 
 - Nothing in the app reads PostgreSQL yet. The first tracker store arrives with Study.
-- The app image exists for amd64 only, so Docker Desktop emulates it on Apple silicon. It has not been run that way, and local models may be too slow.
+- The app image exists for amd64 only, so Docker Desktop emulates it on Apple silicon. That is accepted for now and still needs a smoke test on the Mac. Local models may be too slow.
 - The app does not show backup status. Only the command and `docker ps` do.
 - Behind Tailscale the sign-in cookie lacks the `Secure` flag, because Caddy sees plain HTTP from the Mac.
 - Google Drive, Tailscale, a sleeping Mac and a physical iPhone have not been tested.

@@ -36,6 +36,14 @@ class Schedule(unittest.TestCase):
         self.assertFalse(late(NOON, NOON - hours(7)))
         self.assertTrue(late(NOON, NOON - hours(7) - timedelta(seconds=1)))
 
+    def test_a_copy_dated_in_the_future_says_nothing_about_now(self):
+        self.assertTrue(late(NOON, NOON + hours(1)))
+
+    def test_copies_dated_in_the_future_do_not_push_out_real_ones(self):
+        old = [backup_name(NOON - timedelta(days=200 + n)) for n in range(4)]
+        ahead = [backup_name(NOON + timedelta(days=1 + n)) for n in range(4)]
+        self.assertEqual(expired([*old, *ahead], NOON), [])
+
     def test_a_name_carries_its_time_and_nothing_else_is_ours(self):
         self.assertEqual(backup_name(NOON), "frostos-20261227T120000Z.tar.age")
         self.assertEqual(taken_at("frostos-20261227T120000Z.tar.age"), NOON)

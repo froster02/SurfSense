@@ -39,6 +39,9 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 - **Found.** The app image is amd64 only and the owner's Mac is Apple silicon, so it would run emulated. rclone's shared Google client is being retired, so the owner needs their own.
 - **Not run.** The app image itself, Docker Desktop on the Mac, real Google Drive, Tailscale, sleep and wake, and an iPhone. Nothing was deployed.
 - **Not in this item.** Installing the app on the iPhone, offline launch and pending edits need items 04 and 05 and a migrated tracker. Backup status inside the app is planned with the shared interface in item 06.
+- **Review.** Codex asked for three changes at `39fc55ed`. FrostOS is now its own Compose project with its own volumes, ports and image name; it had shared the installed SurfSense's data volume. An upload counts only for the destination it went to. After a clock set back, backups from its future no longer hide the newest real one or make it look fresh.
+- **Checks after review.** 9 new tests failed before the changes. 20 schedule and upload tests, 3 isolation tests and 8 container tests pass now.
+- **Decided after review.** The amd64 image is accepted emulated, with a smoke test on the Mac still to do.
 
 ## 2026-12-27 · FrostOS item 01: baseline and inventory
 

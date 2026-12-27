@@ -1,5 +1,8 @@
 # PostgreSQL for migrated trackers and encrypted backups, added to the app's own
 # compose file (docs/architecture/frostos-stack.md). Run through ./frostos.sh.
+# Not the app's own project, whose data volume an installed SurfSense uses.
+name: frostos
+
 services:
   surfsense:
     # The image has no arm64 build; Docker Desktop emulates it on Apple silicon.

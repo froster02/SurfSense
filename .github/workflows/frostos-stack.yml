@@ -30,6 +30,8 @@ jobs:
       - name: Schedule and retries
         working-directory: docker/frostos/backup
         run: python -m unittest discover -s tests -t .
+      - name: Apart from an installed SurfSense
+        run: python docker/frostos/test_isolation.py
       # As root, so the test can give its folders to the container's user.
       - name: Real containers
         run: |

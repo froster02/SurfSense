@@ -41,7 +41,7 @@ class Stack:
         self.home = home
         self.env = os.environ | {
             "FROSTOS_HOME": str(home),
-            "COMPOSE_PROJECT_NAME": f"frostos-test-{os.getpid()}-{name}",
+            "FROSTOS_PROJECT": f"frostos-test-{os.getpid()}-{name}",
             "FROSTOS_DRIVE": "/rclone/drive",
         }
         self("version")

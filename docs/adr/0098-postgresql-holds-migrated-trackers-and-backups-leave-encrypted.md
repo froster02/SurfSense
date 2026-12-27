@@ -12,11 +12,12 @@ The roadmap moves four trackers into PostgreSQL on the owner's Mac. The app itse
 
 1. **PostgreSQL holds only migrated tracker records.** Chats, documents and settings stay in SQLite, so the desktop build and existing data do not change.
 2. **It runs as its own container** on an internal network without a published port. The app keeps its single container.
-3. **An added compose file, not a changed one.** Installs without the trackers get no new service.
+3. **An added compose file, not a changed one.** Installs without the trackers get no new service. FrostOS is a Compose project of its own, so its volumes, ports and image are never those of a SurfSense already on the machine.
 4. **Backups are encrypted to a public key.** The private half is shown once and kept by the owner. A stolen Mac, Drive account or backup folder does not open a backup.
 5. **One archive for both stores,** so a restore brings back the tracker records with the app's files and secret.
 6. **Schedules use the wall clock.** A timer that counts running time would drift with every sleep.
 7. **Private access is Tailscale Serve on the Mac.** The app stays on loopback, and no container holds a Tailscale key.
+8. **The app runs emulated on Apple silicon, for now.** Its image is amd64 only. A native arm64 build is out of scope until a smoke test on the Mac shows it is needed.
 
 ## Consequences
 

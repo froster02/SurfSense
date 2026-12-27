@@ -15,8 +15,8 @@ Updated 2026-12-27. Check GitHub before relying on any state here.
 - **Goal.** Replace the four source apps through 20 ordered draft PRs. Read `docs/proposals/frostos/README.md` first. Claude implements, Codex reviews, the owner approves merges.
 - **Done, in review.** Item 01, baseline and inventory: PR #19, branch `feature/frostos-01-baseline`, stacked on #18. Item 02, PostgreSQL and encrypted backups: branch `feature/frostos-02-mac-docker`, stacked on #19.
 - **Item 02 still needs the owner's devices.** Build and run the app image on the Mac, connect Google Drive, set up Tailscale, and test sleep and an iPhone on mobile data. The steps are in `docs/architecture/frostos-stack.md`. Offline launch and edits belong to items 04, 05 and 07 to 10.
-- **Decided.** PostgreSQL holds only migrated trackers (ADR 0098). Open decisions are listed in the FrostOS document.
-- **Next.** Roadmap item 03: sign-in limited to the verified GitHub account. Branch from the item 02 branch. Whether it replaces the Docker password is the open decision.
+- **Decided.** PostgreSQL holds only migrated trackers (ADR 0098). The amd64 image runs emulated on the Mac, after a smoke test. Study comes from Brave on the Mac and Supabase only. Open decisions are listed in the FrostOS document.
+- **Next.** Roadmap item 03: sign-in limited to the verified GitHub account. Branch from the item 02 branch. In FrostOS it replaces the Docker password, with secure cookies behind Tailscale and no way round it. Other installs keep the password.
 - **Do not.** Merge, deploy, migrate, retire a source app or touch the owner's instance on port 4929 without explicit approval.
 
 ## Where things are
@@ -100,6 +100,7 @@ python3 -m unittest discover -s scripts -p test_check_parity.py && python3 scrip
 
 # backups and restore; the second needs Docker
 (cd docker/frostos/backup && python3 -m unittest discover -s tests -t .)
+python3 docker/frostos/test_isolation.py
 docker/frostos/frostos.sh build backup && python3 docker/frostos/test_stack.py
 ```
 
