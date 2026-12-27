@@ -28,6 +28,8 @@ export type LocalNote = {
   seen: Fields
   /** The server would not decide this one: the person must. */
   conflict?: boolean
+  /** The server did not take this one. It is sent again at every sync. */
+  refused?: boolean
 }
 
 export const same = (left: Json | undefined, right: Json | undefined) =>

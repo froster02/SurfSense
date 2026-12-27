@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/field"
 import { LockPasswordIcon } from "@/components/ui/icons"
 import { Spinner } from "@/components/ui/spinner"
+import { DeviceCopyPanel } from "@/features/offline/device/device-copy-panel"
 import { leaveDevice } from "@/features/offline/leave-device"
 import { SettingsSection } from "@/features/settings/settings-section"
 import { intl } from "@/i18n/intl"
@@ -217,6 +218,7 @@ export function AccessSettings() {
             ) : (
               <ChangePasswordForm />
             )}
+            {state.github ? <DeviceCopyPanel /> : null}
             <div className="flex flex-col gap-1">
               <h3 className="text-sm font-medium">
                 {intl.formatMessage({

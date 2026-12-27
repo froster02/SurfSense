@@ -13,6 +13,7 @@ import {
   resolveConflict,
 } from "./change-record"
 import type { Operation, ServerRecord } from "./operation"
+import { discardRefused } from "./refused-edit"
 import { sync } from "./sync"
 import { readRecords } from "./synced-records"
 
@@ -364,4 +365,51 @@ test("a change too long for the server is refused before it is kept", async () =
   await expect(
     createRecord(store, { title: "ह".repeat(20_000) })
   ).rejects.toThrow(EditTooLongError)
+})
+
+describe("an edit the server refuses", () => {
+  test("is shown as refused, sent again at the next sync, and then forgotten", async () => {
+    await createRecord(store, { title: "refused" })
+    answers = [() => ({ status: 422 })]
+    expect(await sync(store, session())).toBe("undecided")
+    const { refused, conflicts } = await readRecords(store)
+    expect(refused.map(({ operation }) => operation.set)).toEqual([
+      { title: "refused" },
+    ])
+    expect(conflicts).toEqual([])
+
+    answers = [applied(record({ id: refused[0].operation.record }))]
+    expect(await sync(store, session())).toBe("done")
+    expect((await readRecords(store)).refused).toEqual([])
+    expect(sent[1].id).toBe(sent[0].id)
+  })
+
+  test("can be discarded alone: a later edit of the record is kept", async () => {
+    changes = { ...changes, records: [record()], after: 1 }
+    answers = [() => ({ status: 422 })]
+    await sync(store, session())
+    const [seen] = (await readRecords(store)).records
+    await editRecord(store, seen, { title: "b" })
+    const [again] = (await readRecords(store)).records
+    await editRecord(store, again, { done: true })
+    expect(await sync(store, session())).toBe("undecided")
+
+    const [refused] = (await readRecords(store)).refused
+    expect(await discardRefused(store, refused)).toBe(true)
+    expect(await discardRefused(store, refused)).toBe(false)
+    const { records } = await readRecords(store)
+    expect(records[0].fields).toEqual({ title: "a", done: true })
+  })
+
+  test("that turns into a conflict is only asked about once", async () => {
+    await createRecord(store, { title: "mine" })
+    answers = [() => ({ status: 409 })]
+    await sync(store, session())
+    const [{ operation }] = (await readRecords(store)).refused
+    answers = [conflict(record({ id: operation.record }))]
+    await sync(store, session())
+    const { refused, conflicts } = await readRecords(store)
+    expect(refused).toEqual([])
+    expect(conflicts).toHaveLength(1)
+  })
 })

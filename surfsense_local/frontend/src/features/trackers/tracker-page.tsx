@@ -185,7 +185,7 @@ export function TrackerPage({
       hidden={!active}
       // The columns around it make room by this: see dashboard-shell.tsx.
       data-trackers-open={active || undefined}
-      className="@container flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto pointer-coarse:[&_button]:min-h-10 pointer-coarse:[&_button]:min-w-10 pointer-coarse:[&_select]:min-h-10 [&[hidden]]:hidden"
+      className="@container flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto pointer-coarse:[&_[data-slot=input]]:min-h-10 pointer-coarse:[&_button]:min-h-10 pointer-coarse:[&_button]:min-w-10 pointer-coarse:[&_select]:min-h-10 [&[hidden]]:hidden"
     >
       <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-4 p-4 @2xl:p-6">
         <div className="flex flex-wrap items-center gap-2">

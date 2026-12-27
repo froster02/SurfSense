@@ -44,6 +44,8 @@ The Trackers group in the sidebar lists Overview, Study Sprint, LeetCode, Health
 
 **Hidden amounts** covers every rupee figure in text, tables, chart readouts and accessible names, on Overview too. Percentages, purchase counts and bar lengths stay.
 
+**Search and filters** look and work alike on every list ([`filter-bar.tsx`](../../surfsense_local/frontend/src/features/trackers/filter-bar.tsx), [`search-match.ts`](../../surfsense_local/frontend/src/features/trackers/search-match.ts)). A search finds every word in any order. The number of rows left is announced after each change, and Clear filters puts the focus back in the search. What is typed stays in memory: it is not part of SurfSense search.
+
 **Forms.** A connection form closes when the owner leaves its page, so the key is not kept in the DOM; the project reference, which is not secret, is kept in memory. The gym draft survives a change of page and a failed save. After midnight it keeps the type and minutes and asks for a new review.
 
 **Layout.** While a tracker page is open the right panel steps aside, below 1024 px the sidebar does too, and below 640 px the workspace rail; a page list in the page's header takes the sidebar's place. No stored preference changes, and the chat returns as it was. The due count beside LeetCode in the sidebar comes from reads the pages made; nothing is requested for it.
@@ -102,6 +104,6 @@ The queue includes all unmastered problems due through today in India, oldest du
 Full personal account verification, historical reconciliation and mobile device testing are pending. Source applications still handle study edits, LeetCode submissions and transaction entry. No general background daemon or shared-login migration is included.
 - Gym lists this week only, because the health read starts on Monday. Older workouts need a wider read.
 - The selected page is not kept across a reload; the app opens on the chat.
-- Tracker pages fit a phone-width window, but the chat keeps its 1168 px minimum, so reaching the Trackers group there takes sideways scrolling.
+- Tracker pages and dialogs fit a phone-width window. The chat keeps its 1168 px minimum and scrolls sideways there. Its first view holds the sidebar with the Trackers group.
 - Hiding amounts leaves percentages and bar lengths, which show proportions.
 - While a page stays open and visible, an account disconnected elsewhere can stay on it for up to a minute, until the next poll. If that poll fails too, the dated values stay until the look ends.

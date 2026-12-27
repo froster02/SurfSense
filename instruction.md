@@ -20,7 +20,8 @@ Updated 2026-12-27. Check GitHub before relying on any state here.
 - **Item 05 in review.** The sync engine, rehearsed with invented notes on the same page: branch `claude/project-thread-uwersl`, stacked on item 04 (ADR 0101). It writes only its own file, `sync/rehearsal.db`. No tracker uses it.
 - **Exercises in review.** Suggestions for what the owner types, with a 3D view, on the Gym page: branch `claude/project-thread-uwersl-exercises`, stacked on item 05 (ADR 0102). It is not a roadmap item and touches no tracker record.
 - **Items 04, 05 and exercises reviewed by Claude in Codex's place.** The fixes are on branch `claude/project-thread-3ao7lp`, stacked on the exercises. `PROGRESS.md` lists the findings. This is not Codex's approval.
-- **Next.** Item 06, once the owner accepts that review or Codex gives its own. Before a tracker uses the sync (item 08): a way for a device to join a recovered store, and room for long notes.
+- **Item 06 in review.** The owner let it start on Claude's review. One search and filter bar for tracker lists, and Settings › Access › Offline copy on this device, with readiness, Sync now, conflict review per field and refused edits: branch `claude/project-thread-3ao7lp-shared-ui`, stacked on the review fixes. Invented notes only.
+- **Next.** Item 07, only after the owner or Codex accepts item 06, and only after the iPhone check in `docs/architecture/offline-copy.md` for any record kept in a browser. Before a tracker uses the sync (item 08): a way for a device to join a recovered store, and room for long notes.
 - **Do not.** Merge, deploy, migrate, retire a source app or touch the owner's instance on port 4929 without explicit approval.
 
 ## Where things are
@@ -42,7 +43,7 @@ Updated 2026-12-27. Check GitHub before relying on any state here.
 | How Trackers behaves, setup, known gaps | `docs/architecture/trackers.md` |
 | Sign-in with one GitHub account, tracker ownership | `surfsense_local/headless/access/`, `surfsense_local/backend/modules/trackers/ownership.py`, `docs/architecture/docker-access.md` |
 | Encrypted offline copy, device key, the check page | `surfsense_local/frontend/src/features/offline/`, `surfsense_local/headless/access/device-key.ts`, `docs/architecture/offline-copy.md` |
-| Offline sync: operations, merging, conflicts, the rehearsal store | `surfsense_local/backend/modules/sync/`, `surfsense_local/frontend/src/features/offline/sync/`, `docs/architecture/offline-sync.md` |
+| Offline sync: operations, merging, conflicts, the rehearsal store | `surfsense_local/backend/modules/sync/`, `surfsense_local/frontend/src/features/offline/sync/`, `docs/architecture/offline-sync.md`. What the app shows of it: `features/offline/device/` |
 | Exercise suggestions and the 3D view on the Gym page | `surfsense_local/backend/modules/exercises/`, `surfsense_local/frontend/src/features/exercises/`, `scripts/refresh_exercises.py`, `docs/architecture/exercises.md` |
 | PostgreSQL, encrypted backups, recovery, Tailscale | `docker/frostos/`, `docs/architecture/frostos-stack.md` |
 | Replacing the four source apps: inventory, pins, retirement check | `docs/proposals/frostos/README.md`, `scripts/check_parity.py` |

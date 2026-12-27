@@ -2,6 +2,7 @@ import { StorageFullError } from "../device-database"
 import { SignedOutError, type DeviceKey } from "../device-key"
 import { DeviceLockedError, type DeviceStore } from "../device-store"
 import type { LocalNote, Operation, ServerRecord } from "./operation"
+import { alone } from "./sync-lock"
 import { conflictOf, RECORD } from "./synced-records"
 import {
   askChanges,
@@ -46,10 +47,7 @@ export async function sync(
   ask: (device: string) => Promise<DeviceKey>
 ): Promise<Synced> {
   try {
-    // One tab at a time, or an older answer could be written over a newer one.
-    return await navigator.locks.request("surfsense-sync-rehearsal", () =>
-      run(store, ask)
-    )
+    return await alone(() => run(store, ask))
   } catch (error) {
     if (error instanceof Stop) return error.outcome
     if (error instanceof DeviceLockedError) return "signed-out"
@@ -111,13 +109,23 @@ async function run(
           await store.settle(edit.id, kept, {
             id: edit.id,
             value: operation,
-            local: { ...local, conflict: true },
+            local: { seen: local.seen, conflict: true },
           })
         }
       } catch (error) {
         if (!(error instanceof RefusedOperationError)) throw error
         refused.add(edit.id)
         held.add(operation.record)
+        if (!local.refused)
+          await store.settle(
+            edit.id,
+            {},
+            {
+              id: edit.id,
+              value: operation,
+              local: { ...local, refused: true },
+            }
+          )
       }
     }
     // Edits made meanwhile, here or in another tab, go in the next round.

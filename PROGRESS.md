@@ -28,12 +28,24 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | FrostOS item 05: offline sync engine | Draft stacked on item 04, invented notes only, waiting for Codex's review. No tracker uses it |
 | Exercise suggestions with a 3D view on the Gym page | Draft stacked on item 05, waiting for Codex's review |
 | Review of PRs #22 to #24 in Codex's place, with fixes | Draft stacked on the exercises. Not Codex's approval; the owner decides whether item 06 may start on it |
+| FrostOS item 06: shared UI | Draft stacked on the review fixes, waiting for review. The owner let it start before Codex's review of the parts below it |
 | FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-27 · FrostOS item 06: shared UI
+
+- **Where.** Branch `claude/project-thread-3ao7lp-shared-ui`, stacked on PR #25. The owner chose to start it on Claude's review, before Codex's.
+- **Already there, kept.** Overview, chat drafts, navigation, stale notices, the India day and hidden amounts. Their tests pass unchanged, except two lines added to the LeetCode page's.
+- **Search and filters.** Study and LeetCode share one bar. Words match in any order, the result count is announced on both, and Clear filters no longer drops the keyboard focus.
+- **Offline copy in Settings › Access.** Readiness, waiting changes, Sync now, conflict review field by field, and discarding a change the server refused. Only for one GitHub account, in a browser that opened a copy. Invented notes only; no tracker value is stored in a browser.
+- **Sync engine.** A refused edit is now marked on the device, so it can be shown and discarded alone.
+- **Found and fixed in the browser.** At phone width the chat's 1168 px minimum widened the whole document, so Settings opened mostly off the screen. The chat now scrolls inside its own area. After a decision the focus fell to the dialog; it now goes to the section's heading. Selects had 14 px text, which makes an iPhone zoom in.
+- **Checks.** New tests for refused edits and the lost focus failed first. Desktop-mode interface tests of offline, trackers, dashboard, settings, access and startup: 497 passed, 43 skipped. Docker mode: 63 passed. Offline tests again after the last fix: 73 passed. Chromium acceptance: 21 passed. Codex's `review22.mjs`, unmodified, passes on the new build. Types, lint, translations and docs passed. By hand in Chromium with the real backend, at 1280 and 390 px: no sideways overflow on Study, LeetCode and Expenses, every control there at least 40 px high on touch, no rupee figure in the page once hidden, and a conflict decided by keyboard alone.
+- **Not run.** VoiceOver, an iPhone, Safari, Brave, the packaged desktop app, the full desktop suite, the container build. Screen reader names were read from Chromium's accessibility tree only. A chat draft during a tour of the trackers is covered by unit tests, not in the browser, because no model was set up there.
 
 ## 2026-12-27 · Review of PRs #22, #23 and #24 in Codex's place
 

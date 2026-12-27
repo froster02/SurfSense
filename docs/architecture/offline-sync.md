@@ -1,6 +1,6 @@
 # Offline sync
 
-How edits made on a device without a connection reach FrostOS once, and what happens when two devices disagree. Today it is a rehearsal on `/offline-check.html` with invented notes. No tracker uses it. It exists only with [one GitHub account](docker-access.md#one-github-account).
+How edits made on a device without a connection reach FrostOS once, and what happens when two devices disagree. Today it is a rehearsal on `/offline-check.html` with invented notes. No tracker uses it. The app shows its state and settles what is left under [Settings › Access](#in-the-app). It exists only with [one GitHub account](docker-access.md#one-github-account).
 
 **Code:** [`backend/modules/sync/`](../../surfsense_local/backend/modules/sync/), [`frontend/src/features/offline/sync/`](../../surfsense_local/frontend/src/features/offline/sync/)
 **Decisions:** [ADR 0101](../adr/0101-an-edit-is-decided-once-by-the-server-and-conflicts-by-the-owner.md)
@@ -57,6 +57,15 @@ It runs when the page opens or comes back, when the connection returns, every mi
 
 Records are shown as the server's last word with the waiting edits on top ([`synced-records.ts`](../../surfsense_local/frontend/src/features/offline/sync/synced-records.ts)). An open form is compared with what it was opened with, not with what the record became behind it.
 
+## In the app
+
+**Settings › Access › Offline copy on this device** ([`device/`](../../surfsense_local/frontend/src/features/offline/device/)) works on the same copy as the check page. It appears only with one GitHub account, in a browser that opened a copy. It sends nothing by itself: only Sync now does.
+
+- **Ready** is said only when the copy is open, [every record was read back](offline-copy.md#records-and-edits) and the browser holds the page that opens it offline.
+- **A conflict** shows both values for each field in question. Nothing is picked beforehand, and nothing is written until every field has a choice. A newer value from the server starts the question again.
+- **A refused edit** (409, 413, 422) is marked on the device, sent again at every sync, and can be discarded after a confirmation. Only that edit goes. A later edit of the same record stays and is decided on its own.
+- **Private values** leave the page with a lock in any tab, and are hidden while the page is put away. Nothing here is logged, searched or sent to a model.
+
 ## Where it is kept
 
 `<data folder>/sync/rehearsal.db`, one SQLite file apart from the app's database. Contents are encrypted with the install's secret. An answer is given only after the write reached the disk. A [recovery](frostos-stack.md#recovery) gives the store a new identity, so a device that synced after the backup notices. To end the rehearsal, stop FrostOS and delete the `sync` folder.
@@ -76,8 +85,8 @@ The last one needs the [Docker-mode build](offline-copy.md#check-it-in-chromium)
 
 - Only the rehearsal exists. The PostgreSQL store of a tracker comes with that tracker's roadmap item.
 - After a recovery every device reports `other-history` and keeps its waiting edits. It cannot join the recovered store yet. A tracker needs that before it uses this.
-- The check page asks about a whole edit. The engine can take a choice per field.
 - An edit of more than 48 KB is refused before it is kept. A tracker with long notes needs a larger limit on both sides.
-- An edit the server refuses (409, 422) stays on the device and is tried again at the next sync. The page cannot remove it.
+- The check page still asks about a whole edit and cannot remove a refused one. Settings can do both.
+- A refused edit shows its values, not the server's reason, which the server does not give.
 - Receipts are never cleaned up.
 - Tried in Chromium only. See [Check a device](offline-copy.md#check-a-device).

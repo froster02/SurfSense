@@ -20,7 +20,7 @@ export type Conflict = {
   fields: string[] | null
 }
 
-type Waiting = { operation: Operation; local: LocalNote }
+export type Waiting = { operation: Operation; local: LocalNote }
 
 export async function waitingOperations(
   store: DeviceStore
@@ -65,9 +65,11 @@ export function conflictOf(
  * The records as the person left them: the server's last word with their own
  * waiting changes on top. Nothing is stored twice, so the two cannot disagree.
  */
-export async function readRecords(
-  store: DeviceStore
-): Promise<{ records: ShownRecord[]; conflicts: Conflict[] }> {
+export async function readRecords(store: DeviceStore): Promise<{
+  records: ShownRecord[]
+  conflicts: Conflict[]
+  refused: Waiting[]
+}> {
   // Edits first: one settled in between is then shown twice over, never not at all.
   const waiting = await waitingOperations(store)
   const server = await store.readAll<ServerRecord>(RECORD)
@@ -95,5 +97,6 @@ export async function readRecords(
           server.get(one.operation.record) ?? absent(one.operation.record)
         )
       ),
+    refused: waiting.filter(({ local }) => local.refused),
   }
 }

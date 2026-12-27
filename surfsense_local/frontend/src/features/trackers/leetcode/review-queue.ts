@@ -1,4 +1,5 @@
 import { daysBetween } from "../india-time"
+import { matchesSearch } from "../search-match"
 import type { QueuedProblem } from "../tracker-readings"
 
 export type QueueView = {
@@ -25,10 +26,9 @@ export function arrangeQueue(
   { query, due, sort }: QueueView,
   today: string
 ): QueuedProblem[] {
-  const wanted = query.trim().toLowerCase()
   const rows = queue.filter(
     (problem) =>
-      problem.title.toLowerCase().includes(wanted) &&
+      matchesSearch(problem.title, query) &&
       (due === "all" || overdueDays(problem, today) > 0 === (due === "overdue"))
   )
   return sort === "title"
