@@ -18,7 +18,7 @@ import type { CrashHandler } from "../sidecars/types.ts"
 import { startAccess } from "./access/server.ts"
 import { defaultGateway } from "./access/host-request.ts"
 import { handOverToApp, readPassword, setPassword } from "./access/password-store.ts"
-import { signInOff } from "./sign-in-mode.ts"
+import { signInMode, type SignInMode } from "./sign-in-mode.ts"
 import { CADDY_SIDECAR, caddySpec } from "./caddy.ts"
 import { tlsMode, type TlsMode } from "./tls-mode.ts"
 import { containerEnv } from "./container-env.ts"
@@ -29,7 +29,9 @@ const unsettled = contextFromEnv(process.env, "")
 const context = { ...unsettled, secret: resolveSecret(process.env, unsettled.dataDir) }
 // The Python specs pass it on themselves; every other sidecar inherits this environment (ADR 0018).
 delete process.env.SURFSENSE_LOCAL_SECRET
-// Read once, here: no sidecar needs the password, and none sees it.
+// Read once, here: no sidecar needs the password or GitHub's secret, and none sees them.
+const signInSettings = { ...process.env }
+delete process.env.SURFSENSE_GITHUB_CLIENT_SECRET
 const password = process.env.SURFSENSE_PASSWORD || undefined
 delete process.env.SURFSENSE_PASSWORD
 const environment = containerEnv(context.dataDir)
@@ -40,18 +42,23 @@ Object.assign(process.env, environment)
 // Unset on a checkout, which serves the API alone, as the desktop does.
 const caddyfile = process.env.SURFSENSE_LOCAL_CADDYFILE || undefined
 let tls: TlsMode = { caddyfile: "Caddyfile", env: {} }
-let noSignIn = false
+let signIn: SignInMode = { kind: "password" }
 if (caddyfile) {
   // Settled before anything starts: a setting Caddy cannot serve stops here, saying why.
   try {
     tls = tlsMode(process.env)
-    noSignIn = signInOff(process.env)
+    signIn = signInMode(signInSettings)
   } catch (error) {
     console.error(`[headless] ${(error as Error).message}`)
     process.exit(1)
   }
   // The API names the instance's own OAuth client document on its public domain.
   if (tls.env.SURFSENSE_DOMAIN) process.env.SURFSENSE_LOCAL_DOMAIN = tls.env.SURFSENSE_DOMAIN
+}
+if (signIn.kind === "github") {
+  // The API takes a tracker account only from this owner, and sends sign-ins back here.
+  process.env.SURFSENSE_LOCAL_OWNER_GITHUB_ID = String(signIn.github.userId)
+  process.env.SURFSENSE_LOCAL_ORIGIN = signIn.github.origin
 }
 const chatgptCallbackPort = caddyfile ? await getFreePort() : undefined
 if (chatgptCallbackPort) {
@@ -101,14 +108,17 @@ if (caddyfile && chatgptCallbackPort) {
     dataDir: context.dataDir,
     secret: context.secret,
     allowedHosts: process.env.SURFSENSE_ALLOWED_HOSTS ?? "",
-    signInOff: noSignIn,
+    signInOff: signIn.kind === "none",
+    github: signIn.kind === "github" ? signIn.github : undefined,
     gateway: () => gateway,
   })
-  if (noSignIn) {
+  if (signIn.kind === "none") {
     console.warn(
       "[headless] Sign-in is off (SURFSENSE_AUTH=none): anyone who reaches SurfSense can use it. " +
         "Keep it behind your own proxy or VPN.",
     )
+  } else if (signIn.kind === "github") {
+    console.log(`[headless] Only GitHub account ${signIn.github.userId} can sign in, on ${signIn.github.origin}.`)
   } else if (readPassword(context.dataDir) === null) {
     console.log(
       "[headless] No password yet. Open SurfSense in a browser to create one, " +

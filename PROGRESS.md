@@ -23,12 +23,22 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Daily planner | Draft stacked on #15. Routine-only scheduling and explicit manual saves |
 | Google Calendar availability | API #17 stacked on #16. Planner controls stacked on #17. Live OAuth setup pending |
 | FrostOS item 01: baseline and feature inventory | Draft stacked on #18, waiting for Codex's review. No tracker can retire yet |
+| FrostOS item 03: GitHub sign-in and ownership | Draft stacked on item 02. Tested against a stand-in GitHub; needs the owner's OAuth app |
 | FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-27 · FrostOS item 03: GitHub sign-in and ownership
+
+- **Where.** Branch `feature/frostos-03-github-sign-in`, stacked on item 02 (PR #20) at `49c2d54f`.
+- **Added.** `SURFSENSE_AUTH=github`: one GitHub account, by its permanent number, instead of the Docker password. The sign-in screen, Sign out everywhere, nine translations. FrostOS fixes it, so no setting there turns it off; other installs keep the password. ADR 0099, `docs/architecture/docker-access.md` and the user docs.
+- **Added.** A tracker's Supabase account connects only when the source's own record shows the same GitHub number. A matching email or name proves nothing. A connection saved without that proof has to sign in again.
+- **Fixed.** Behind Tailscale the app took itself for plain HTTP. With `SURFSENSE_ORIGIN` its cookies are `Secure` and tracker sign-ins return to the HTTPS address.
+- **Checks.** Headless tests, the Docker and desktop interface tests, and the tracker, intelligence and plugin sign-in tests passed; counts are in the pull request. A Chromium run through real Caddy with a stand-in GitHub refused another account without one API call, let the owner in, and Sign out everywhere closed the API again.
+- **Not run.** GitHub itself, Tailscale, the full image, an iPhone. A LeetcodeAgain key does not name its account, so that check waits for item 12.
 
 ## 2026-12-27 · FrostOS item 02: PostgreSQL and encrypted backups
 

@@ -17,6 +17,7 @@ from api.dependencies import SessionDep
 from modules.plugins.remote.sign_in.oauth.browser_origin import browser_origin
 from modules.trackers.accounts import load, locks, named, path, save
 from modules.trackers.links import read_links
+from modules.trackers.ownership import NotTheOwnerError, prove, proven
 from modules.trackers.reading import (
     Network,
     allow,
@@ -155,6 +156,15 @@ def finish(session: SessionDep, client: Network, code: str = ""):
                     "pkce",
                     {"auth_code": code, "code_verifier": flow["verifier"]},
                 )
+                logged_in = prove(client, tracker, logged_in)
+            except NotTheOwnerError:
+                path("pending").unlink()
+                return PlainTextResponse(
+                    "That account belongs to another GitHub user. "
+                    "Return to Trackers and connect with the owner's account.",
+                    403,
+                    headers=headers,
+                )
             except (httpx.HTTPError, ValueError, KeyError, TypeError):
                 return failure
             save(tracker, named(logged_in))
@@ -180,7 +190,9 @@ def log_gym(entry: GymEntry, session: SessionDep, client: Network):
         if not path("health").exists() or entry.day != datetime.now(IST).date():
             return {"status": "invalid"}
         account = load("health")
-        if entry.connection != account.get("connection"):
+        if entry.connection != account.get("connection") or not proven(
+            "health", account
+        ):
             return {"status": "invalid"}
         allow(session, "health", account)
         try:

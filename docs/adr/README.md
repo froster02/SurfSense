@@ -127,3 +127,4 @@ The Date is the day the decision was first written down. Source links are permal
 | 0096 | [Facts from the trackers are worked out locally, under a permission per tracker and account](0096-tracker-facts-are-worked-out-locally-under-a-permission-per-account.md) | Accepted |
 | 0097 | [Calendar availability for local day planning](0097-calendar-availability.md) | Accepted |
 | 0098 | [PostgreSQL holds migrated trackers, and backups leave the Mac encrypted](0098-postgresql-holds-migrated-trackers-and-backups-leave-encrypted.md) | Accepted |
+| 0099 | [One GitHub account can replace the Docker password](0099-one-github-account-can-replace-the-docker-password.md) | Accepted |

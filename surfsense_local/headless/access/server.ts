@@ -2,6 +2,8 @@
 // request, and the app reaches /access/* for its sign-in screen (ADR 0074).
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http"
 
+import { CALLBACK, GitHubSignIn, type GitHubAccount } from "./github-sign-in.ts"
+import { endEverySession, sessionVersion } from "./github-session-version.ts"
 import { GuessLimit } from "./guess-limit.ts"
 import { hostName, isHostRequest } from "./host-request.ts"
 import { checkPassword, MIN_LENGTH, readPassword, setPassword } from "./password-store.ts"
@@ -17,6 +19,8 @@ export type AccessOptions = {
   allowedHosts: string
   /** SURFSENSE_AUTH=none: the server's own proxy or VPN signs people in, so this never asks. */
   signInOff: boolean
+  /** SURFSENSE_AUTH=github: this account alone, and no password (ADR 0099). */
+  github?: GitHubAccount
   gateway: () => string | null
   port?: number
 }
@@ -66,21 +70,27 @@ async function readJson(request: IncomingMessage): Promise<Record<string, unknow
   }
 }
 
-function end(response: ServerResponse, status: number, headers: Record<string, string> = {}, body?: unknown) {
+function end(response: ServerResponse, status: number, headers: Record<string, string | string[]> = {}, body?: unknown) {
   if (body !== undefined) headers["Content-Type"] = "application/json"
   response.writeHead(status, { "Cache-Control": "no-store", ...headers })
   response.end(body === undefined ? undefined : JSON.stringify(body))
 }
 
 export function startAccess(options: AccessOptions): Promise<Server> {
-  const key = sessionKey(options.secret)
+  const github = options.github && new GitHubSignIn(options.github)
+  const origin = options.github && new URL(options.github.origin)
+  const key = sessionKey(options.secret, options.github?.userId)
   const guesses = new GuessLimit()
   const allowedHosts = options.allowedHosts
     .split(",")
     .map((host) => hostName(host))
     .filter(Boolean)
+  if (origin) allowedHosts.push(hostName(origin.host))
+  // Tailscale ends HTTPS before Caddy, which then sees plain HTTP.
+  const secure = (request: Request) => request.secure || origin?.protocol === "https:"
 
   const signedIn = (request: Request) => {
+    if (github) return valid(key, request.token, sessionVersion(options.dataDir), Date.now())
     const record = readPassword(options.dataDir)
     return record !== null && valid(key, request.token, record.version, Date.now())
   }
@@ -132,6 +142,29 @@ export function startAccess(options: AccessOptions): Promise<Server> {
     end(response, 204, { "Set-Cookie": cookieHeader(issue(key, changed.version, Date.now()), request.secure) })
   }
 
+  /** The browser is back from GitHub: a session for the owner, or the sign-in again. */
+  async function finishGitHub(raw: IncomingMessage, response: ServerResponse, request: Request, url: URL) {
+    if (!github || request.host !== origin?.host) return end(response, 404)
+    const outcome = await github.finish(url.searchParams, raw.headers.cookie, Date.now())
+    const cookies = [github.clearedCookie()]
+    if (outcome === "owner") {
+      cookies.push(cookieHeader(issue(key, sessionVersion(options.dataDir), Date.now()), secure(request)))
+    }
+    end(response, 303, {
+      Location: outcome === "owner" ? "/" : `/?sign-in=${outcome}`,
+      "Set-Cookie": cookies,
+      "Referrer-Policy": "no-referrer",
+    })
+  }
+
+  function startGitHub(response: ServerResponse, request: Request) {
+    if (!github || !origin) return end(response, 404)
+    // The cookie and GitHub's return belong to the one address.
+    if (request.host !== origin.host) return end(response, 200, {}, { url: `${origin.origin}/` })
+    const { url, cookie } = github.start(Date.now())
+    end(response, 200, { "Set-Cookie": cookie }, { url })
+  }
+
   const server = createServer(async (raw, response) => {
     const request = describe(raw)
     const url = new URL(raw.url ?? "/", "http://access")
@@ -152,7 +185,7 @@ export function startAccess(options: AccessOptions): Promise<Server> {
         return response.end("SurfSense does not answer on this address. Add it to SURFSENSE_ALLOWED_HOSTS.\n")
       }
       if (url.pathname === "/access/state" && raw.method === "GET") {
-        const record = readPassword(options.dataDir)
+        const record = github ? null : readPassword(options.dataDir)
         return end(response, 200, {}, {
           password: record !== null,
           signedIn: signedIn(request),
@@ -160,15 +193,24 @@ export function startAccess(options: AccessOptions): Promise<Server> {
           // Who may change it: "setup" means only the server's setup.
           source: record?.source ?? null,
           signInOff: options.signInOff,
+          github: Boolean(github),
         })
       }
+      if (url.pathname === CALLBACK && raw.method === "GET") return await finishGitHub(raw, response, request, url)
       if (raw.method !== "POST") return end(response, 405)
       if (!sameOrigin(raw, request.host)) return end(response, 403)
       const fromHost = isHostRequest(request.host, request.client, options.gateway())
       if (!fromHost && !allowedHost(request.host, allowedHosts)) return end(response, 403)
+      if (url.pathname === "/access/github/start") return startGitHub(response, request)
+      if (url.pathname === "/access/sign-out-everywhere" && github) {
+        if (!signedIn(request)) return end(response, 403)
+        endEverySession(options.dataDir)
+        return end(response, 204, { "Set-Cookie": clearedCookieHeader(secure(request)) })
+      }
+      if (github && ["/access/sign-in", "/access/password"].includes(url.pathname)) return end(response, 409)
       if (url.pathname === "/access/sign-in") return await signIn(raw, response, request)
       if (url.pathname === "/access/sign-out") {
-        return end(response, 204, { "Set-Cookie": clearedCookieHeader(request.secure) })
+        return end(response, 204, { "Set-Cookie": clearedCookieHeader(secure(request)) })
       }
       if (url.pathname === "/access/password") return await changePassword(raw, response, request)
       end(response, 404)

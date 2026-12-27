@@ -21,6 +21,7 @@ import {
   type PasswordResult,
 } from "./api"
 import { PasswordField } from "./password-field"
+import { SignOutEverywhere } from "./sign-out-everywhere"
 
 const ACCESS_STATE = ["access-state"]
 
@@ -182,7 +183,7 @@ export function AccessSettings() {
         defaultMessage: "Access",
       })}
       description={
-        state?.signInOff
+        state?.signInOff || state?.github
           ? undefined
           : intl.formatMessage({
               id: "access_settings_protected_body",
@@ -202,7 +203,15 @@ export function AccessSettings() {
           </LockedNote>
         ) : (
           <div className="flex flex-col gap-8">
-            {state.source === "setup" ? (
+            {state.github ? (
+              <LockedNote>
+                {intl.formatMessage({
+                  id: "access_github_body",
+                  defaultMessage:
+                    "Only the owner’s GitHub account can open SurfSense.",
+                })}
+              </LockedNote>
+            ) : state.source === "setup" ? (
               <LockedNote>{lockedBySetup()}</LockedNote>
             ) : (
               <ChangePasswordForm />
@@ -234,6 +243,7 @@ export function AccessSettings() {
                 })}
               </Button>
             </div>
+            {state.github ? <SignOutEverywhere /> : null}
           </div>
         )
       ) : null}

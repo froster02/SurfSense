@@ -9,23 +9,26 @@ export type Access =
   | "checking"
   | "open"
   | "sign-in"
+  | "github"
   | "setup"
   // The API refused a request, and the access service cannot say why.
   | "unverified"
 
 function accessFor(state: AccessState): Access {
   if (state.signInOff || state.signedIn) return "open"
+  if (state.github) return "github"
   return state.password ? "sign-in" : "setup"
 }
 
 /**
  * Decides whether the app may show. A 401 from the API locks it at once, and
  * only an answer newer than that 401 opens it again. `signsIn` says whether
- * this instance is known to have a password to sign in with.
+ * this instance is known to have a way to sign in.
  */
 export function watchAccess(show: (access: Access, signsIn: boolean) => void) {
   let current: Access = "starting"
   let signsIn = false
+  let screen: Access = "sign-in"
   // Counts openings and questions. A request keeps the period it was sent in,
   // so its refusal does not end a later one.
   let period = 0
@@ -46,7 +49,8 @@ export function watchAccess(show: (access: Access, signsIn: boolean) => void) {
   const ask = async (): Promise<Access> => {
     try {
       const state = await getAccessState()
-      signsIn = state.password && !state.signInOff
+      signsIn = (state.password || state.github === true) && !state.signInOff
+      screen = state.github ? "github" : "sign-in"
       return accessFor(state)
     } catch {
       return "unverified"
@@ -103,6 +107,6 @@ export function watchAccess(show: (access: Access, signsIn: boolean) => void) {
       reopened = false
       open()
     },
-    signIn: () => set("sign-in"),
+    signIn: () => set(screen),
   }
 }

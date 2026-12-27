@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { Spinner } from "@/components/ui/spinner"
 import { queryClient } from "@/lib/query-client"
 
+import { GitHubSignInScreen } from "./github-sign-in-screen"
 import { LockedScreen } from "./locked-screen"
 import { SetupScreen } from "./setup-screen"
 import { SignInScreen } from "./sign-in-screen"
@@ -46,6 +47,8 @@ export function AccessGate({ children }: { children: ReactNode }) {
       )
     case "sign-in":
       return <SignInScreen onSignedIn={watch.enter} />
+    case "github":
+      return <GitHubSignInScreen />
     case "setup":
       return <SetupScreen onDone={watch.enter} />
     case "unverified":

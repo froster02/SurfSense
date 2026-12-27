@@ -133,4 +133,31 @@ describe("Settings › Access in the Docker image", { tags: ["docker"] }, () => 
     expect(sent.map((call) => call.path)).toEqual(["/access/sign-out"])
     expect(reload).toHaveBeenCalled()
   })
+
+  it("with GitHub has no password to change, and can end every session", async () => {
+    const { sent, reload } = serve(
+      state({ github: true, password: false, source: null })
+    )
+    const user = userEvent.setup()
+    render(<AccessSettings />)
+
+    expect(
+      await screen.findByText(
+        "Only the owner’s GitHub account can open SurfSense."
+      )
+    ).toBeTruthy()
+    expect(screen.queryByLabelText("Current password")).toBeNull()
+    const everywhere = screen.getByRole("button", {
+      name: "Sign out everywhere",
+    })
+    // The stand-in does not know this path yet, so it fails and stays signed in.
+    await user.click(everywhere)
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "SurfSense couldn’t end the sessions. Try again."
+    )
+    expect(reload).not.toHaveBeenCalled()
+    expect(sent.map(({ path }) => path)).toEqual([
+      "/access/sign-out-everywhere",
+    ])
+  })
 })

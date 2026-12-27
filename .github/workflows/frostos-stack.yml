@@ -32,6 +32,8 @@ jobs:
         run: python -m unittest discover -s tests -t .
       - name: Apart from an installed SurfSense
         run: python docker/frostos/test_isolation.py
+      - name: Only the owner's account
+        run: python docker/frostos/test_owner_only.py
       # As root, so the test can give its folders to the container's user.
       - name: Real containers
         run: |

@@ -23,7 +23,8 @@ docker compose up -d
 | `SURFSENSE_BIND` | `0.0.0.0` | Where the ports are published: `0.0.0.0` is every network the server is on, `127.0.0.1` is the server alone. |
 | `SURFSENSE_ALLOWED_HOSTS` | empty | The host names or addresses SurfSense answers on, comma-separated, such as `surfsense.lan,192.168.1.20`. Empty answers any. |
 | `SURFSENSE_PASSWORD` | empty | Sets the sign-in password at every start. See [Access](/docs/v2/docker/access). |
-| `SURFSENSE_AUTH` | empty | Empty asks for the password. `none` turns sign-in off. Any other value stops SurfSense at start. |
+| `SURFSENSE_AUTH` | empty | Empty asks for the password. `github` lets one GitHub account in instead. `none` turns sign-in off. Any other value stops SurfSense at start. |
+| `SURFSENSE_GITHUB_USER_ID`, `SURFSENSE_GITHUB_CLIENT_ID`, `SURFSENSE_GITHUB_CLIENT_SECRET`, `SURFSENSE_ORIGIN` | empty | Needed with `SURFSENSE_AUTH=github`. See [Access](/docs/v2/docker/access#sign-in-with-one-github-account). |
 | `SURFSENSE_TLS` | empty | `internal` turns on HTTPS for the names in `SURFSENSE_ALLOWED_HOSTS`, from the container's own certificate authority. `internal` is the only value it takes. |
 | `SURFSENSE_DOMAIN` | empty | A public domain that resolves to this server. SurfSense gets a certificate for it from Let's Encrypt. |
 | `SURFSENSE_SECRET` | empty | The secret that encrypts stored provider keys. Empty creates one in the data volume on the first start. |

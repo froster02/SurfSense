@@ -141,4 +141,62 @@ describe("the access gate in the Docker image", { tags: ["docker"] }, () => {
     expect(await screen.findByLabelText("Password")).toBeTruthy()
     expect(screen.queryByText("the app")).toBeNull()
   })
+
+  describe("with one GitHub account", () => {
+    const github = { github: true, password: false, source: null } as const
+
+    function visit(search: string) {
+      const assign = vi.fn()
+      window.history.replaceState(null, "", `/${search}`)
+      vi.stubGlobal("location", {
+        href: window.location.href,
+        search: window.location.search,
+        assign,
+      })
+      return assign
+    }
+
+    function starts(answer: () => Response) {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (input: RequestInfo | URL) =>
+          String(input) === "/access/state"
+            ? Response.json(state(github))
+            : answer()
+        )
+      )
+    }
+
+    it("offers GitHub alone and sends the browser there", async () => {
+      const assign = visit("")
+      starts(() => Response.json({ url: "https://github.com/login/x" }))
+      render(<AccessGate>the app</AccessGate>)
+
+      const button = await screen.findByRole("button", {
+        name: "Continue with GitHub",
+      })
+      expect(screen.queryByLabelText("Password")).toBeNull()
+      expect(screen.queryByText("the app")).toBeNull()
+      expect(screen.queryByRole("alert")).toBeNull()
+      await userEvent.setup().click(button)
+      expect(assign).toHaveBeenCalledWith("https://github.com/login/x")
+    })
+
+    it("says once that another account was refused", async () => {
+      visit("?sign-in=refused")
+      starts(() => new Response(null, { status: 500 }))
+      render(<AccessGate>the app</AccessGate>)
+
+      expect((await screen.findByRole("alert")).textContent).toBe(
+        "That GitHub account can’t open SurfSense. Choose the owner’s account."
+      )
+      expect(document.location.search).toBe("")
+      await userEvent
+        .setup()
+        .click(screen.getByRole("button", { name: "Continue with GitHub" }))
+      expect((await screen.findByRole("alert")).textContent).toBe(
+        "GitHub sign-in didn’t finish. Try again."
+      )
+    })
+  })
 })
