@@ -98,6 +98,6 @@ Decided on 2026-12-27: Study is migrated from Brave on the Mac and from Supabase
 
 ## Known limits
 
-- Of the repository's workflows, only FrostOS Stack runs on this fork's stacked drafts. The others are not registered on GitHub here, and skip drafts and pull requests that target a branch other than `main` or `dev`. Their checks run locally until that changes.
+- Of the repository's workflows, only FrostOS Stack and FrostOS Offline run on this fork's stacked drafts. The others are not registered on GitHub here, and skip drafts and pull requests that target a branch other than `main` or `dev`. Their checks run locally until that changes.
 - No physical iPhone, packaged app, running container or live account was used for this baseline.
 - The older [personal trackers proposal](../personal-trackers.md) kept the four apps separate. This plan replaces that boundary one tracker at a time.
