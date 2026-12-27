@@ -22,11 +22,24 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Weekly routine | Stacked on #14, explicit save and encrypted local storage |
 | Daily planner | Draft stacked on #15. Routine-only scheduling and explicit manual saves |
 | Google Calendar availability | API #17 stacked on #16. Planner controls stacked on #17. Live OAuth setup pending |
+| FrostOS item 01: baseline and feature inventory | Draft stacked on #18, waiting for Codex's review. No tracker can retire yet |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-27 · FrostOS item 01: baseline and inventory
+
+- **Why.** The owner approved replacing the four source apps through 20 ordered draft PRs. Item 01 records what exists before anything moves.
+- **Where.** Branch `feature/frostos-01-baseline`, stacked on PR #18 at `2ca19020`. PRs #13 to #18 are open drafts, each contains the one before it, and `main` is `727292e6`.
+- **Added.** `docs/proposals/frostos/` with the source pins, the baseline, open decisions and 162 inventory rows: 13 mapped, 149 gaps, none verified. `scripts/check_parity.py` rejects an incomplete row or a missing test, and `--retire` lists what blocks a tracker. It runs as a pre-commit hook and is named in the code quality workflow.
+- **Decided.** The inventory is one CSV instead of a table per tracker, so a script can hold retirement back. Every row names the roadmap item that delivers it. `mapped` never means equal to the source.
+- **Found.** GitHub has none of this repository's own workflows registered for the fork, so no CI ran on PRs #13 to #18. They also skip drafts and stacked bases.
+- **Checks on the baseline.** Backend tracker and intelligence tests 174 passed, including the Study catalogue check. Desktop trackers and dashboard 328 passed, 5 skipped. Desktop intelligence and settings 116 passed, 4 skipped. Docker mode 289 passed, and its tagged tests 36 passed. Build, lint, translations and Ruff passed.
+- **Checks on this change.** 13 checker tests passed. The inventory and docs checks passed. Every evidence line was matched against the pinned source.
+- **Not run.** A container, the packaged app, a physical iPhone, live accounts and the full backend suite. No live data was read.
+- **Next.** Codex reviews. Item 02 follows on its own stacked branch.
 
 ## 2026-12-27 · Calendar planner controls
 
