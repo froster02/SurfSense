@@ -1,3 +1,4 @@
+import { DailyPlan } from "../planner/daily-plan"
 import { RoutineEditor } from "../planner/routine-editor"
 import { useRoutine } from "../planner/routine"
 import { useState } from "react"
@@ -265,6 +266,22 @@ function Briefing({
             onChange={(e) => setTarget(e.target.value)}
           />
         </label>
+      )}
+      {routine.saved?.revision ? (
+        <DailyPlan
+          key={day}
+          day={day}
+          actions={actions}
+          routine={routine.saved}
+          labels={labels}
+        />
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {intl.formatMessage({
+            id: "plan_setup_body",
+            defaultMessage: "Save a weekly routine to preview your daily plan.",
+          })}
+        </p>
       )}
       <div className="grid gap-3">
         {actions.map(({ kind, refs }, i) => {
