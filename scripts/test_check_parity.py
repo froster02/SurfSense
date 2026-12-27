@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from check_parity import FIELDS, main
+from check_parity import FIELDS, SOURCES, main
 
 ROW = {
     "source": "study",
@@ -25,13 +25,20 @@ EXISTING_TEST = "scripts/test_check_parity.py"
 
 
 class CheckParity(unittest.TestCase):
-    def run_check(self, *rows, args=()):
+    def run_check(self, *rows, args=(), without=None):
+        # Every tracker needs a row, so those the test does not name get one.
+        named = {(ROW | row)["source"] for row in rows}
+        fill = [
+            {"source": source}
+            for source in SOURCES
+            if rows and source not in named and source != without
+        ]
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "inventory.csv"
             with path.open("w", encoding="utf-8", newline="") as stream:
                 writer = csv.DictWriter(stream, FIELDS)
                 writer.writeheader()
-                writer.writerows(ROW | row for row in rows)
+                writer.writerows(ROW | row for row in [*rows, *fill])
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 code = main([*args, str(path)])
@@ -47,6 +54,14 @@ class CheckParity(unittest.TestCase):
 
     def test_rejects_an_empty_inventory(self):
         self.assert_rejected("no rows")
+
+    def test_rejects_an_inventory_that_lost_a_tracker(self):
+        for source in SOURCES:
+            with self.subTest(source=source):
+                other = "health" if source == "study" else "study"
+                code, out = self.run_check({"source": other}, without=source)
+                self.assertEqual(code, 1, out)
+                self.assertIn(f"no rows for {source}", out)
 
     def test_rejects_a_blank_or_placeholder_cell(self):
         for value in ("", " ", "TBD", "unknown", "?"):
@@ -92,6 +107,21 @@ class CheckParity(unittest.TestCase):
             {"status": "verified", "test": f"{EXISTING_TEST}; scripts/test_gone.py"},
         )
 
+    def test_a_file_that_is_not_a_test_proves_nothing(self):
+        for status in ("mapped", "verified"):
+            for path in (
+                "README.md",
+                "scripts/check_parity.py",
+                "docs/proposals/frostos/inventory.csv",
+                f"{EXISTING_TEST}; README.md",
+                # Outside the repository, or a folder of tests.
+                f"../{Path(__file__).resolve().parents[1].name}/{EXISTING_TEST}",
+                str(Path(__file__).resolve()),
+                "scripts",
+            ):
+                with self.subTest(status=status, path=path):
+                    self.assert_rejected("test", {"status": status, "test": path})
+
     def test_a_question_cannot_be_mapped_before_it_is_answered(self):
         self.assert_rejected(
             "question", {"kind": "question", "status": "mapped", "test": EXISTING_TEST}
@@ -107,7 +137,7 @@ class CheckParity(unittest.TestCase):
         self.assertIn("timer", out)
 
     def test_a_tracker_without_rows_cannot_retire(self):
-        code, _ = self.run_check({}, args=["--retire", "expenses"])
+        code, _ = self.run_check({}, args=["--retire", "expenses"], without="expenses")
         self.assertEqual(code, 1)
 
 

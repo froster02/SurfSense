@@ -40,6 +40,8 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 - **Checks on this change.** 13 checker tests passed. The inventory and docs checks passed. Every evidence line was matched against the pinned source.
 - **Not run.** A container, the packaged app, a physical iPhone, live accounts and the full backend suite. No live data was read.
 - **Next.** Codex reviews. Item 02 follows on its own stacked branch.
+- **Review.** Codex asked for two changes at `fbd88583`. The checker now fails when a tracker has no rows at all, and accepts only a test file inside the repository as a test. Two regression tests failed before the change; 15 pass now.
+- **Decided after review.** Study is migrated from Brave on the Mac and Supabase only. The native Mac app's own store is left out.
 
 ## 2026-12-27 · Calendar planner controls
 

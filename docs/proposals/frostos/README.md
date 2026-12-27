@@ -85,13 +85,14 @@ They merge in this order, each retargeted to `main` after the one before it. The
 
 Each needs an architecture decision record in the pull request that makes the change. Until then the current rule holds.
 
+Decided on 2026-12-27: Study is migrated from Brave on the Mac and from Supabase only. The native Mac app keeps a store of its own, which is not read. Progress that exists only there has to reach Supabase through the app's own sync before the migration, or it stays behind.
+
 | Needed by | Question | Today |
 |---|---|---|
 | 02 | Does PostgreSQL hold only the migrated trackers, or replace SQLite for the whole app? | The app uses SQLite, which the desktop build also needs. See [data model](../../architecture/data-model.md) |
 | 03 | Does GitHub sign-in replace the Docker password, or sit behind it? | One password per installation. See [Docker access](../../architecture/docker-access.md) |
 | 04 | Which tracker records may be stored in a browser, and how is their key kept and recovered? | Tracker values stay in memory. See [trackers](../../architecture/trackers.md) |
 | 05 | Which tracker writes are allowed after each switch? | A confirmed gym session is the only one |
-| 07 | Is the Study Mac app's own store imported? The roadmap names Brave only, and progress saved in that app before a sync is not in Brave | Not read |
 | 11 | Which facts may reach a local or cloud model? | None. See [ADR 0096](../../adr/0096-tracker-facts-are-worked-out-locally-under-a-permission-per-account.md) |
 
 ## Known limits
