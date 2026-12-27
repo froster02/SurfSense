@@ -2,7 +2,7 @@
 owner, a destination and a test, and a tracker retires only when all are verified.
 
 Run: python scripts/check_parity.py [--retire SOURCE] [FILE]
-Exit code is 1 when a row is incomplete, or when SOURCE still has unverified rows.
+Exit code is 1 when a row is incomplete or a tracker has none, or when SOURCE still has unverified rows.
 """
 
 import argparse
@@ -42,7 +42,18 @@ STATUSES = {"gap", "mapped", "verified"}
 PLACEHOLDERS = {"", "?", "-", "n/a", "tbd", "todo", "unknown"}
 REVISION = re.compile(r"[0-9a-f]{40}")
 EVIDENCE = re.compile(r"[^:;]+:\d+(; [^:;]+:\d+)*")
+# The names pytest, unittest, Vitest and Node's runner pick up in this repository.
+TEST_FILE = re.compile(r"test_[^/]+\.py|[^/]+\.(test|spec)\.(ts|tsx|mjs|js)")
 ROADMAP_PR = re.compile(r"\(PR (0[1-9]|1\d|20)\)$")
+
+
+def is_test(path: str) -> bool:
+    inside = not Path(path).is_absolute() and ".." not in Path(path).parts
+    return (
+        inside
+        and bool(TEST_FILE.fullmatch(Path(path).name))
+        and (ROOT / path).is_file()
+    )
 
 
 def row_problems(row: dict[str, str]) -> list[str]:
@@ -66,9 +77,9 @@ def row_problems(row: dict[str, str]) -> list[str]:
         if row["kind"] == "question":
             problems.append("an open question stays a gap until it becomes a behaviour")
         problems += [
-            f"test {test} does not exist"
+            f"test {test} is not a test file in this repository"
             for test in row["test"].split("; ")
-            if not (ROOT / test).is_file()
+            if not is_test(test)
         ]
     return problems
 
@@ -76,7 +87,8 @@ def row_problems(row: dict[str, str]) -> list[str]:
 def inventory_problems(rows: list[dict[str, str]]) -> list[str]:
     if not rows:
         return ["no rows"]
-    problems = []
+    present = {row["source"] for row in rows}
+    problems = [f"no rows for {source}" for source in SOURCES if source not in present]
     seen = set()
     revisions: dict[str, str] = {}
     for line, row in enumerate(rows, 2):
