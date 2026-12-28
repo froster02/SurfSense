@@ -24,7 +24,7 @@ The Trackers group in the sidebar lists Overview, Study Sprint, LeetCode, Health
 | Page | Shows |
 |---|---|
 | Overview | Today's priorities, a snapshot per tracker, connections that need attention. One failing source never hides another |
-| Study Sprint | Progress, the next three questions, every topic with search and filters. Read-only: progress is marked in Study Sprint |
+| Study Sprint | Progress, the next three questions, every topic with search and filters. Read-only: progress is marked in Study Sprint. In FrostOS also the goals [this device keeps](study-store.md#on-the-study-page) |
 | LeetCode | The first three due problems in the server's order, the whole queue with search, filter and sort, mastery |
 | Health & Sleep | Latest sleep with its date, seven days of sleep and steps, sleep, steps and workouts by date |
 | Gym | This week Monday to Sunday, by day and by type, and the logging form. It is a page over the Health connection. Below it, [exercise suggestions](exercises.md), which need no connection |

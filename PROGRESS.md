@@ -42,12 +42,21 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | FrostOS item 09, part 2: answers, links and days in the Study export | Draft stacked on part 1, waiting for Codex's review. Nothing real is imported |
 | FrostOS item 09, part 3: what there is to read in the Study export | Draft stacked on part 2, waiting for Codex's review. Nothing real is imported |
 | FrostOS item 09, part 4: which answers an item takes | Draft stacked on part 3, waiting for Codex's review. Nothing real is imported |
+| FrostOS item 09, part 5: the goals on the Study page, read only | Draft stacked on part 4, waiting for Codex's review. Invented records only |
 | FrostOS item 02: PostgreSQL and encrypted backups | Merged in PR #20. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · FrostOS item 09, part 5: the goals on the Study page
+
+- **Where.** Branch `claude/project-thread-avtz4b-study-page`, on part 4.
+- **What it does.** The Study page shows the goals in this device's encrypted copy, one at a time, under the live Study Sprint page. It only reads. Nothing in the app fills that copy yet, so nobody sees it today.
+- **Shared.** The lock, hidden-tab and newest-look handling of the offline panel moved to `offline/device/use-space.ts`. Both use it.
+- **Checks.** Twelve new tests, two of them in Docker mode. Types and ESLint pass, and translations have 0 problems. In Chromium 1,702 invented records showed in about 0.3 seconds, nothing ran over the edge at 1280 or 390 pixels, and a lock removed everything. That run was not kept as a test.
+- **Not tested.** The iPhone, the Mac and real records. No native speaker read the translations.
 
 ## 2026-12-28 · FrostOS item 09, part 4: which answers an item takes
 

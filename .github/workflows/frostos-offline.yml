@@ -70,7 +70,7 @@ jobs:
           VITE_SURFSENSE_VERSION="$(cat ../VERSION)" pnpm build
       - name: Unit tests
         working-directory: surfsense_local/frontend
-        run: pnpm exec vitest run --project desktop src/features/offline
+        run: pnpm exec vitest run --project desktop src/features/offline src/features/trackers/study
       - name: Chromium
         working-directory: surfsense_local/acceptance
         env:

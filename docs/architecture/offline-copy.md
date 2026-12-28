@@ -1,6 +1,6 @@
 # Offline copy
 
-How a browser keeps an encrypted copy and unsent edits while the Mac cannot be reached. Today it is a proof: one page, `/offline-check.html`, with invented records. No tracker uses it yet. It exists only in the Docker build and works only with [one GitHub account](docker-access.md#one-github-account).
+How a browser keeps an encrypted copy and unsent edits while the Mac cannot be reached. Today it is a proof: one page, `/offline-check.html`, with invented records. No tracker fills it yet; the [Study page](study-store.md#on-the-study-page) can show a copy of its own. It exists only in the Docker build and works only with [one GitHub account](docker-access.md#one-github-account).
 
 **Code:** [`frontend/src/features/offline/`](../../surfsense_local/frontend/src/features/offline/), [`frontend/vite-plugins/offline-shell.ts`](../../surfsense_local/frontend/vite-plugins/offline-shell.ts), [`headless/access/device-key.ts`](../../surfsense_local/headless/access/device-key.ts)
 **Decisions:** [ADR 0100](../adr/0100-a-device-key-from-the-server-opens-the-offline-copy.md)

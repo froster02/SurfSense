@@ -24,8 +24,7 @@ import {
 } from "./api"
 import { PasswordField } from "./password-field"
 import { SignOutEverywhere } from "./sign-out-everywhere"
-
-const ACCESS_STATE = ["access-state"]
+import { ACCESS_STATE } from "./use-github-sign-in"
 
 function refusal(result: PasswordResult): string {
   if (result === "wrong-current") {
