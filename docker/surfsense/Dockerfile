@@ -19,6 +19,9 @@ COPY surfsense_local/frontend/package.json surfsense_local/frontend/pnpm-lock.ya
 # A cache mount keeps the store across local rebuilds; CI's fresh builders use the registry cache.
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store pnpm install --frozen-lockfile --store-dir /pnpm-store
 COPY surfsense_local/frontend/ ./
+# The type check covers the page tests, which read the real routes' output.
+COPY surfsense_local/backend/tests/unit/trackers/detail_contract.json ../backend/tests/unit/trackers/
+COPY surfsense_local/backend/tests/unit/personal_intelligence/facts_contract.json ../backend/tests/unit/personal_intelligence/
 # One version with the desktop app; About shows it, as Electron's does there.
 COPY surfsense_local/VERSION ../VERSION
 RUN VITE_API_BASE=/api VITE_SURFSENSE_RUNTIME=docker \
