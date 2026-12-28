@@ -1,12 +1,12 @@
-# Study migration preview
+# Study migration
 
-Shows what moving Study Sprint's progress into FrostOS would do. It changes nothing, in the browser, in Supabase or in FrostOS. It answers one question for each of the nine pages: which saved answers agree, which exist in one place only, and which need the owner's decision.
+Two commands. `preview.mjs` shows what moving Study Sprint's progress into FrostOS would do. `export.mjs` then makes the file that FrostOS imports, once the owner has answered what the preview could not settle. Neither changes anything, in the browser, in Supabase or in FrostOS. The preview answers one question for each of the nine pages: which saved answers agree, which exist in one place only, and which need the owner's decision.
 
 It reads Brave on the Mac and the cloud rows. The native Mac app keeps a store of its own, which is not read, by the owner's decision of 2026-12-27. The report says so.
 
 ## What the outcomes mean
 
-| Outcome | When | What the import may do later |
+| Outcome | When | What the export does |
 |---|---|---|
 | `same` | Every source that has the page has the same answer | Take it |
 | `add` | A source lacks it, and never synced this page | Take it |
@@ -34,10 +34,32 @@ node scripts/study_migration/preview.mjs \
 
 `--backup vd=<file>` adds the text that the page `vd.html` copies as a backup. The command prints counts only. The questions, answers and notes are in `report.md` and `preview.json` in the private folder, readable by the owner alone. A folder that git would pick up is refused, and so are files of two accounts.
 
+## Make the export
+
+```bash
+node scripts/study_migration/export.mjs \
+  --source <google-ae-sprint checkout> \
+  --preview <private folder>/preview.json \
+  --owner <GitHub account number>
+```
+
+1. **It asks first.** If anything is unsettled, it writes `decisions.json` beside the preview and stops. Each entry says what it is `about` and which `choices` there are. Put the name of one choice, such as `"1"` or `"none"`, into `choose`. `none` leaves the answer out.
+2. **Run it again.** With every question answered it writes `export.json`, for the import in [Study store](../../docs/architecture/study-store.md#import).
+
+An answer counts only while its question reads as it did. After a new capture, a question whose values changed is asked again and the other answers stay. If two choices give one question different answers, the export stops and names one of them.
+
+What the file holds:
+
+- **Every goal and item of the nine pages** at the preview's revision, answered or not. An answer to an item that has left its page keeps the item, under the topic "No longer on the page".
+- **Names that stay.** A record is named after its content, not its place, so a later export of the same answer is the same record.
+- **Not the pages' own settings**: the colour theme, the place in the flash cards and the version of the saved data. `preview.json` still has them.
+
 ## Check it
 
 ```bash
-node --test scripts/study_migration/preview.test.mjs
+node --test scripts/study_migration/*.test.mjs
 ```
+
+`STUDY_PYTHON=<python with pydantic>` makes sure that FrostOS's own reader is tried on the export. Without it that one test uses `python3`, or is skipped if that has no pydantic.
 
 Needs Node 22 or newer and git. The pages and answers in the tests are invented.

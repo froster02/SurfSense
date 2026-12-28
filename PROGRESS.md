@@ -34,12 +34,20 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | FrostOS item 07: Study migration preview | Draft stacked on #28, waiting for Codex's review. Real captures wait for the owner. Nothing is imported |
 | Small faults the review bot found | Draft stacked on item 07, waiting for Codex's review |
 | FrostOS item 08, part 1: Study records in PostgreSQL | Draft stacked on the small fixes, waiting for Codex's review. Invented records only |
+| FrostOS item 08, part 2: the Study export file | Draft stacked on part 1, waiting for Codex's review. Invented answers only |
 | FrostOS item 02: PostgreSQL and encrypted backups | Merged in PR #20. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · FrostOS item 08, part 2: the Study export file
+
+- **Where.** Branch `claude/project-thread-avtz4b-study-export`, on part 1. `scripts/study_migration/export.mjs`, described in the README there.
+- **What it does.** Turns a preview into the file that the Study store imports. Whatever the preview could not settle becomes a question in a private `decisions.json`, and nothing is exported until every one is answered. An answer given to an older preview is asked again if its values changed.
+- **Checks.** 24 tests on invented pages, 10 of them new; one gives the export to the reader in `modules/study/export_file.py`. The real pages at the pinned revision with an invented answer to each of 733 items gave 2,295 records, and the totals per page match the inventory (50, 116, 56, 120 and 52 where it names one). That file went into a real PostgreSQL 16: added once, all unchanged the second time. Undo then found the fault described under part 1.
+- **Limits.** Titles only: the written answers, links, days and week names of the pages are not in the export yet. The pages' own settings, such as the colour theme, are left out on purpose. No real capture was read.
 
 ## 2026-12-28 · FrostOS item 08, part 1: Study records in PostgreSQL
 

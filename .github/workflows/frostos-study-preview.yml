@@ -1,12 +1,14 @@
 name: FrostOS Study Preview
 
-# The read-only preview of the Study migration (scripts/study_migration/README.md),
+# The preview and the export of the Study migration (scripts/study_migration/README.md),
 # on invented pages and answers. Runs on drafts too.
 
 on:
   pull_request:
     paths:
       - 'scripts/study_migration/**'
+      # Reads what the export writes.
+      - 'surfsense_local/backend/modules/study/export_file.py'
       - '.github/workflows/frostos-study-preview.yml'
   workflow_dispatch:
 
@@ -25,4 +27,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - run: node --test scripts/study_migration/preview.test.mjs
+      - run: python3 -m pip install --user --break-system-packages 'pydantic>=2.11,<3'
+      - env:
+          STUDY_PYTHON: python3
+        run: node --test scripts/study_migration/*.test.mjs
