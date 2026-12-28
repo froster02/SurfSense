@@ -75,5 +75,6 @@ Repeat steps 1 to 8 on the Mac in Brave. Record the system and browser versions.
 ## Known gaps
 
 - Not tried on an iPhone, in Safari or in Brave. The proof ran in Chromium only, so nothing here may be called ready for the iPhone.
+- After an update that changes the device's database, the page kept from before cannot open it: once the updated app was opened, the check page must be loaded online and opened again. Nothing is lost meanwhile.
 - The app itself does not open offline. Only the check page does.
 - A clock set back while the app is closed, to a time after its last use, is not noticed.

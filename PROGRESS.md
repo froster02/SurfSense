@@ -38,12 +38,21 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | FrostOS item 08, part 3: routes for the Study records | Draft stacked on part 2, waiting for Codex's review. No device uses them yet |
 | FrostOS item 08, part 4: a device rejoins a recovered store | Draft stacked on part 3, waiting for Codex's review. Rehearsal notes only |
 | FrostOS item 08, part 5: long notes in sync | Draft stacked on part 4, waiting for Codex's review |
+| FrostOS item 09, part 1: a device's copy of the Study records | Draft stacked on item 08, waiting for Codex's review. No page opens it |
 | FrostOS item 02: PostgreSQL and encrypted backups | Merged in PR #20. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · FrostOS item 09, part 1: a device's copy of the Study records
+
+- **Where.** Branch `claude/project-thread-avtz4b-study-space`, on item 08 part 5. "What the server answers" in `docs/architecture/offline-sync.md`.
+- **What it does.** The browser's device store has a second space, `study`, beside the rehearsal: records and waiting edits of its own, synced with `/api/sync/study`. The device key is shared, so a lock closes both. The device's database goes from version 2 to 3 and keeps what waits in it.
+- **Not on yet.** No page opens the space. Real records wait for the iPhone check.
+- **Checks.** Four new tests failed first: an edit reaches only the store it was sealed for, the two syncs do not hold each other up, a lock closes both, and an older device keeps its waiting edits. 101 offline tests, types, lint and all 54 Chromium acceptance tests pass. In a one-off run, not kept, two devices with the real browser code created a goal, disagreed about it, settled it and had a foreign record refused, against the real Study routes on PostgreSQL 16.
+- **Not checked.** The Study space in a real browser, on a Mac or an iPhone.
 
 ## 2026-12-28 · FrostOS item 08, part 5: long notes in sync
 

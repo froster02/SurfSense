@@ -58,7 +58,11 @@ export const joinRecovered = (store: DeviceStore, ask: Ask): Promise<Synced> =>
     const records = new Map<string, ServerRecord>()
     let place: Place | undefined
     do {
-      const given = await askChanges(place?.after ?? 0, place?.history ?? null)
+      const given = await askChanges(
+        store.space,
+        place?.after ?? 0,
+        place?.history ?? null
+      )
       if (place && given.history !== place.history)
         throw new OtherHistoryError()
       for (const record of given.records) records.set(record.id, record)
@@ -74,7 +78,7 @@ async function outcomeOf(
   work: () => Promise<Synced>
 ): Promise<Synced> {
   try {
-    return await alone(work)
+    return await alone(store.space, work)
   } catch (error) {
     if (error instanceof Stop) return error.outcome
     if (error instanceof DeviceLockedError) return "signed-out"
@@ -123,7 +127,12 @@ async function run(store: DeviceStore, ask: Ask): Promise<Synced> {
       }
       const who = await prove(store, ask)
       try {
-        const { outcome, record } = await sendOperation(who, edit, history)
+        const { outcome, record } = await sendOperation(
+          store.space,
+          who,
+          edit,
+          history
+        )
         sent++
         const kept = { [RECORD + record.id]: record }
         // Both sides may have come to the same values: nothing is left to ask.
@@ -162,7 +171,11 @@ async function run(store: DeviceStore, ask: Ask): Promise<Synced> {
 async function takeChanges(store: DeviceStore): Promise<Place> {
   let place = await store.read<Place>(PLACE)
   for (;;) {
-    const given = await askChanges(place?.after ?? 0, place?.history ?? null)
+    const given = await askChanges(
+      store.space,
+      place?.after ?? 0,
+      place?.history ?? null
+    )
     if (place && given.history !== place.history) throw new OtherHistoryError()
     const next: Place = { history: given.history, after: given.after }
     if (!place || next.after !== place.after) {

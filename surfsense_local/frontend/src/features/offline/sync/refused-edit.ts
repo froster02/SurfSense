@@ -11,7 +11,7 @@ export function discardRefused(
   { operation }: Waiting
 ): Promise<boolean> {
   // Not while it is being sent again: the server could still take it.
-  return alone(async () => {
+  return alone(store.space, async () => {
     const now = (await waitingOperations(store)).find(
       (one) => one.operation.id === operation.id
     )
