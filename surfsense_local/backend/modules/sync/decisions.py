@@ -163,23 +163,26 @@ class Decisions:
         # A restored store may be the same one, but earlier.
         if (history is not None and history != here) or after > position:
             raise OtherHistoryError
-        rows = self._connection.execute(
-            "SELECT position, id, version, deleted, fields FROM records "
+        # Sizes first: a backlog of long notes must not be read to send one part.
+        sizes = self._connection.execute(
+            "SELECT position, length(fields) FROM records "
             "WHERE position > ? ORDER BY position LIMIT ?",
             (after, _PAGE),
         ).fetchall()
-        sizes = accumulate(len(row[4]) for row in rows)
+        totals = accumulate(size for _, size in sizes)
         # The first always goes, however long it is.
-        part = [
-            row
-            for at, (row, size) in enumerate(zip(rows, sizes, strict=True))
-            if at == 0 or size <= _PAGE_BYTES
-        ]
+        fitting = max(1, sum(total <= _PAGE_BYTES for total in totals))
+        until = sizes[:fitting][-1][0] if sizes else after
+        rows = self._connection.execute(
+            "SELECT id, version, deleted, fields FROM records "
+            "WHERE position > ? AND position <= ? ORDER BY position",
+            (after, until),
+        ).fetchall()
         return Changes(
             history=here,
-            records=[Kept(row[1], _opened(*row[2:])) for row in part],
-            after=part[-1][0] if part else after,
-            more=len(part) < len(rows) or len(rows) == _PAGE,
+            records=[Kept(row[0], _opened(*row[1:])) for row in rows],
+            after=until,
+            more=len(rows) < len(sizes) or len(sizes) == _PAGE,
         )
 
 

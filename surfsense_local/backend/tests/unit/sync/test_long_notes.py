@@ -1,12 +1,14 @@
 """What a long note may cost: it must arrive, and be read back in time."""
 
 import json
+import sqlite3
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from api.config import get_settings
+from modules.sync.decisions import Decisions
 from modules.sync.ledger import Ledger
 from modules.sync.routes import ledger, router
 from tests.unit.sync.device import OWNER, change, sealed
@@ -58,3 +60,30 @@ def test_long_notes_come_in_parts_a_phone_can_load(client):
             break
     assert seen == [f"r{at}" for at in range(8)]
     assert parts > 1
+
+
+class Counted:
+    """A connection that adds up the record bytes the database hands over."""
+
+    def __init__(self, path):
+        self._connection = sqlite3.connect(path)
+        self.read = 0
+
+    def execute(self, statement, values=()):
+        cursor = self._connection.execute(statement, values)
+        cursor.row_factory = self._row
+        return cursor
+
+    def _row(self, _cursor, row):
+        self.read += sum(len(value) for value in row if isinstance(value, bytes))
+        return row
+
+
+def test_a_part_reads_no_more_notes_than_it_sends(client, tmp_path):
+    """A backlog of long notes never sits in memory whole."""
+    for at in range(8):
+        written(client, f"r{at}", MOST)
+    connection = Counted(tmp_path / "rehearsal.db")
+    part = Decisions(connection).changes(0, None)
+    assert part.more
+    assert 0 < connection.read <= 1024 * 1024
