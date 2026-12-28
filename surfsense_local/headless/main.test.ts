@@ -17,7 +17,7 @@ const path = require("node:path")
 const [entry, queue] = process.argv.slice(2)
 const name = path.basename(process.argv[1])
 const role = name === "llama-server" || name === "caddy" ? name : entry === "main.py" ? "api" : "worker-" + queue
-const keys = ["HF_HUB_OFFLINE", "SURFSENSE_LOCAL_SIGNED_REGISTRY", "SURFSENSE_LOCAL_RUNTIME", "HOME", "SURFSENSE_LOCAL_SECRET", "SURFSENSE_LOCAL_DATA_DIR", "SURFSENSE_PASSWORD", "SURFSENSE_LOCAL_DOMAIN"]
+const keys = ["HF_HUB_OFFLINE", "SURFSENSE_LOCAL_SIGNED_REGISTRY", "SURFSENSE_LOCAL_RUNTIME", "HOME", "SURFSENSE_LOCAL_SECRET", "SURFSENSE_LOCAL_DATA_DIR", "SURFSENSE_PASSWORD", "SURFSENSE_LOCAL_DOMAIN", "SURFSENSE_GITHUB_CLIENT_SECRET", "SURFSENSE_LOCAL_OWNER_GITHUB_ID", "SURFSENSE_LOCAL_ORIGIN"]
 fs.writeFileSync(path.join(process.env.FAKE_LOG, role + ".json"),
   JSON.stringify({
     pid: process.pid,
@@ -246,6 +246,7 @@ test("Caddy asks the access service, which answers on the port Caddy is given", 
     host: true,
     source: null,
     signInOff: false,
+    github: false,
   })
   run.child.kill("SIGTERM")
   assert.equal(await run.exited, 0)
@@ -285,6 +286,37 @@ test("a SURFSENSE_AUTH it does not know stops the container at start, saying why
   run.child.stderr?.on("data", (chunk) => (stderr += chunk))
   assert.notEqual(await run.exited, 0)
   assert.match(stderr, /SURFSENSE_AUTH/)
+})
+
+test("SURFSENSE_AUTH=github names the owner to the API and keeps GitHub's secret from every sidecar", { skip }, async (t) => {
+  const run = startHeadless(t, {
+    caddy: true,
+    env: {
+      SURFSENSE_AUTH: "github",
+      SURFSENSE_GITHUB_CLIENT_ID: "synthetic-client",
+      SURFSENSE_GITHUB_CLIENT_SECRET: "synthetic", // pragma: allowlist secret
+      SURFSENSE_GITHUB_USER_ID: "1001",
+      SURFSENSE_ORIGIN: "https://mac.example.ts.net",
+    },
+  })
+  await run.ready
+  const children = await recorded(run.log, 5)
+  assert.equal(children.api?.env.SURFSENSE_LOCAL_OWNER_GITHUB_ID, "1001")
+  assert.equal(children.api?.env.SURFSENSE_LOCAL_ORIGIN, "https://mac.example.ts.net")
+  for (const child of Object.values(children)) assert.equal(child.env.SURFSENSE_GITHUB_CLIENT_SECRET, undefined)
+  const state = await fetch(`http://127.0.0.1:${children.caddy?.caddy.SURFSENSE_ACCESS_PORT}/access/state`)
+  assert.equal(((await state.json()) as { github: boolean }).github, true)
+  run.child.kill("SIGTERM")
+  assert.equal(await run.exited, 0)
+})
+
+test("SURFSENSE_AUTH=github without its settings stops at start, naming the one missing", { skip }, async (t) => {
+  const run = startHeadless(t, { caddy: true, env: { SURFSENSE_AUTH: "github" } })
+  run.ready.catch(() => undefined)
+  let stderr = ""
+  run.child.stderr?.on("data", (chunk) => (stderr += chunk))
+  assert.notEqual(await run.exited, 0)
+  assert.match(stderr, /SURFSENSE_GITHUB_/)
 })
 
 test("SURFSENSE_PASSWORD sets the password at start, and no sidecar sees it", { skip }, async (t) => {

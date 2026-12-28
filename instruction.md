@@ -13,10 +13,11 @@ GitHub keeps the fork link for history only. Every branch and PR belongs to `fro
 Updated 2026-12-27. Check GitHub before relying on any state here.
 
 - **Goal.** Replace the four source apps through 20 ordered draft PRs. Read `docs/proposals/frostos/README.md` first. Claude implements, Codex reviews, the owner approves merges.
-- **Done, in review.** Item 01, baseline and inventory: PR #19, branch `feature/frostos-01-baseline`, stacked on #18. Item 02, PostgreSQL and encrypted backups: branch `feature/frostos-02-mac-docker`, stacked on #19.
+- **Approved by Codex, not merged.** Item 01, baseline and inventory: PR #19, branch `feature/frostos-01-baseline`, stacked on #18. Item 02, PostgreSQL and encrypted backups: PR #20, branch `feature/frostos-02-mac-docker`, stacked on #19. Keep both open.
 - **Item 02 still needs the owner's devices.** Build and run the app image on the Mac, connect Google Drive, set up Tailscale, and test sleep and an iPhone on mobile data. The steps are in `docs/architecture/frostos-stack.md`. Offline launch and edits belong to items 04, 05 and 07 to 10.
-- **Decided.** PostgreSQL holds only migrated trackers (ADR 0098). The amd64 image runs emulated on the Mac, after a smoke test. Study comes from Brave on the Mac and Supabase only. Open decisions are listed in the FrostOS document.
-- **Next.** Roadmap item 03: sign-in limited to the verified GitHub account. Branch from the item 02 branch. In FrostOS it replaces the Docker password, with secure cookies behind Tailscale and no way round it. Other installs keep the password.
+- **Item 03 in re-review.** Sign-in with one GitHub account, and proof of ownership for tracker accounts: PR #21, branch `feature/frostos-03-github-sign-in`, stacked on item 02. A recovery now ends every earlier session, as Codex asked. It still needs the owner's GitHub OAuth app and a try against GitHub itself.
+- **Decided.** PostgreSQL holds only migrated trackers (ADR 0098). The amd64 image runs emulated on the Mac, after a smoke test. Study comes from Brave on the Mac and Supabase only. GitHub sign-in replaces the Docker password in FrostOS, with no way round it (ADR 0099). Other installs keep the password. Open decisions are listed in the FrostOS document.
+- **Next.** Roadmap item 04: prove encrypted offline recovery, in its own draft PR stacked on item 03. Codex approved a device key the browser does not export. Later items each wait for Codex's review of the one before.
 - **Do not.** Merge, deploy, migrate, retire a source app or touch the owner's instance on port 4929 without explicit approval.
 
 ## Where things are
@@ -36,6 +37,7 @@ Updated 2026-12-27. Check GitHub before relying on any state here.
 | Today briefing, increment B | `surfsense_local/frontend/src/features/personal-intelligence/today/`. Keep composition pure, use authorized per-source facts and preserve the expense opt-in. The tracker sidebar and mobile selector share `tracker-sources.ts`. See `docs/architecture/personal-intelligence.md`. |
 | Personal intelligence: facts from the trackers, off by default | `surfsense_local/backend/modules/personal_intelligence/`: `policy.py` (what is allowed), `current_facts.py` (a read under a permission), `facts.py` (the closed list), `sources/` (one file per tracker), `routes.py`. Interface in `surfsense_local/frontend/src/features/personal-intelligence/`. Behaviour in `docs/architecture/personal-intelligence.md`, reasons in ADR 0096 |
 | How Trackers behaves, setup, known gaps | `docs/architecture/trackers.md` |
+| Sign-in with one GitHub account, tracker ownership | `surfsense_local/headless/access/`, `surfsense_local/backend/modules/trackers/ownership.py`, `docs/architecture/docker-access.md` |
 | PostgreSQL, encrypted backups, recovery, Tailscale | `docker/frostos/`, `docs/architecture/frostos-stack.md` |
 | Replacing the four source apps: inventory, pins, retirement check | `docs/proposals/frostos/README.md`, `scripts/check_parity.py` |
 | Why past choices were made | `docs/adr/` |
@@ -100,7 +102,7 @@ python3 -m unittest discover -s scripts -p test_check_parity.py && python3 scrip
 
 # backups and restore; the second needs Docker
 (cd docker/frostos/backup && python3 -m unittest discover -s tests -t .)
-python3 docker/frostos/test_isolation.py
+python3 docker/frostos/test_isolation.py && python3 docker/frostos/test_owner_only.py
 docker/frostos/frostos.sh build backup && python3 docker/frostos/test_stack.py
 ```
 

@@ -5,9 +5,11 @@ import { createHmac, hkdfSync, timingSafeEqual } from "node:crypto"
 export const COOKIE = "surfsense_session"
 export const MAX_AGE_SECONDS = 30 * 24 * 60 * 60
 
-export function sessionKey(secret: string): Buffer {
-  // A key of its own, so a session can never stand in for anything else the secret protects.
-  return Buffer.from(hkdfSync("sha256", secret, "", "surfsense-docker-session", 32))
+export function sessionKey(secret: string, githubUserId?: number): Buffer {
+  // A key of its own, so a session can never stand in for anything else the secret protects,
+  // nor a password's for a GitHub account's, nor one account's for another's.
+  const use = githubUserId === undefined ? "" : `-github-${githubUserId}`
+  return Buffer.from(hkdfSync("sha256", secret, "", `surfsense-docker-session${use}`, 32))
 }
 
 function sign(key: Buffer, payload: string): string {

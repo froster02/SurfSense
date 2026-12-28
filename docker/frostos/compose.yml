@@ -7,6 +7,12 @@ services:
   surfsense:
     # The image has no arm64 build; Docker Desktop emulates it on Apple silicon.
     platform: linux/amd64
+    environment:
+      # Only froster02's GitHub account opens FrostOS, by its permanent number
+      # (ADR 0099). Fixed here, so that no setting turns it off.
+      SURFSENSE_AUTH: github
+      SURFSENSE_GITHUB_USER_ID: "41764421"
+      SURFSENSE_PASSWORD: ""
     networks: [default, trackers]
 
   postgres:

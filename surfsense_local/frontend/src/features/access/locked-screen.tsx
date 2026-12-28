@@ -12,7 +12,7 @@ export function LockedScreen({
   onSignIn,
 }: {
   onRetry: () => Promise<void>
-  /** Absent where there may be no password to sign in with. */
+  /** Absent where there may be no way to sign in. */
   onSignIn?: () => void
 }) {
   // Counts the tries, so that each failure is announced as a new one.

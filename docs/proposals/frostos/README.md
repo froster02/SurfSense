@@ -84,13 +84,12 @@ They merge in this order, each retargeted to `main` after the one before it. The
 
 ## Decisions the next items need
 
-Each needs an architecture decision record in the pull request that makes the change. Until then the current rule holds. The scope of PostgreSQL is settled: migrated trackers only ([ADR 0098](../../adr/0098-postgresql-holds-migrated-trackers-and-backups-leave-encrypted.md)).
+Each needs an architecture decision record in the pull request that makes the change. Until then the current rule holds. The scope of PostgreSQL is settled: migrated trackers only ([ADR 0098](../../adr/0098-postgresql-holds-migrated-trackers-and-backups-leave-encrypted.md)). GitHub sign-in replaces the Docker password ([ADR 0099](../../adr/0099-one-github-account-can-replace-the-docker-password.md)).
 
 Decided on 2026-12-27: Study is migrated from Brave on the Mac and from Supabase only. The native Mac app keeps a store of its own, which is not read. Progress that exists only there has to reach Supabase through the app's own sync before the migration, or it stays behind. The amd64 app image runs emulated on the Mac for now, after a smoke test there; an arm64 build is out of scope.
 
 | Needed by | Question | Today |
 |---|---|---|
-| 03 | Does GitHub sign-in replace the Docker password, or sit behind it? | One password per installation. See [Docker access](../../architecture/docker-access.md) |
 | 04 | Which tracker records may be stored in a browser, and how is their key kept and recovered? | Tracker values stay in memory. See [trackers](../../architecture/trackers.md) |
 | 05 | Which tracker writes are allowed after each switch? | A confirmed gym session is the only one |
 | 11 | Which facts may reach a local or cloud model? | None. See [ADR 0096](../../adr/0096-tracker-facts-are-worked-out-locally-under-a-permission-per-account.md) |

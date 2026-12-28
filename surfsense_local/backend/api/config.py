@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     # Docker only: the public domain the instance has a certificate for, where a
     # plugin sign-in can name the instance's own client document.
     domain: str | None = None
+    # Docker only, with GitHub sign-in: the one address the app is opened on, which
+    # a proxy ending HTTPS in front of Caddy would otherwise hide.
+    origin: str | None = None
+    # Docker only, with GitHub sign-in: whose tracker accounts may be connected.
+    owner_github_id: int | None = None
 
     def in_container(self) -> bool:
         return self.runtime == "docker"

@@ -2,6 +2,7 @@
 (docs/architecture/docker.md, Sign-ins)."""
 
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 from fastapi import Request
 
@@ -39,6 +40,11 @@ def browser_origin(request: Request) -> BrowserOrigin:
     loopback = BrowserOrigin.loopback(settings.browser_port())
     if not settings.in_container():
         return loopback
+    if settings.origin:
+        own = urlsplit(settings.origin)
+        if request.headers.get("host", "").lower() == own.netloc:
+            port = own.port or (443 if own.scheme == "https" else 80)
+            return BrowserOrigin(own.scheme, own.hostname or "", port)
     scheme = request.headers.get("x-forwarded-proto", "http")
     host, _, port = request.headers.get("host", "").rpartition(":")
     if not host or not port.isdigit():

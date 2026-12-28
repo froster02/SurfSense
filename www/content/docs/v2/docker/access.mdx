@@ -3,7 +3,7 @@ title: Sign-in and password
 description: The password that protects a SurfSense Docker install, sessions, and turning sign-in off
 ---
 
-Every SurfSense Docker install asks for one password. There are no accounts: one person uses SurfSense, as on the desktop, from as many devices as they like. The desktop app has none of this.
+Every SurfSense Docker install asks for one password, unless you choose [one GitHub account](#sign-in-with-one-github-account) instead. There are no accounts: one person uses SurfSense, as on the desktop, from as many devices as they like. The desktop app has none of this.
 
 ## Create the password
 
@@ -63,6 +63,29 @@ Sign in with the new password. To manage it in the app again, remove the line an
 - Five wrong passwords from one client within a minute make SurfSense wait before it accepts another try.
 - When a session ends, SurfSense hides everything and asks for the password. If it can't check the session, it says "We couldn’t verify your session" and stays locked. Choose **Retry** once the connection is back. A message you hadn't sent yet is lost.
 
+## Sign in with one GitHub account
+
+SurfSense can let one GitHub account in instead of asking for a password.
+
+1. Decide on the one address you open SurfSense on, such as `https://surfsense.example.com`. It must be HTTPS, except on the server itself.
+2. On GitHub, open **Settings › Developer settings › OAuth Apps** and register an app. Set its callback URL to your address followed by `/access/github/callback`. Generate a client secret.
+3. Find your account's number: it is `id` at `https://api.github.com/users/<your name>`.
+4. Add these lines to `.env`, leave `SURFSENSE_PASSWORD` empty, and run `docker compose up -d`:
+
+```dotenv
+SURFSENSE_AUTH=github
+SURFSENSE_GITHUB_USER_ID=1234567
+SURFSENSE_GITHUB_CLIENT_ID=your-client-id
+SURFSENSE_GITHUB_CLIENT_SECRET=your-client-secret
+SURFSENSE_ORIGIN=https://surfsense.example.com
+```
+
+Each browser then shows **Continue with GitHub**. Any other account is refused. SurfSense asks GitHub only who you are, and does not keep access to your account.
+
+If you lose a device, choose **Settings › Access › Sign out everywhere**. Removing SurfSense's access on GitHub stops new sign-ins, but does not end a session that is already open.
+
+Where you connect trackers, their accounts must belong to the same GitHub account.
+
 ## Turn sign-in off
 
 ```dotenv
@@ -82,7 +105,7 @@ Without a password, anyone who reaches SurfSense gets your documents, chats, plu
 Name your hosts in `SURFSENSE_ALLOWED_HOSTS` too. Without a password, that list is what stops a web page from rebinding its own name to your server.
 </Callout>
 
-`SURFSENSE_AUTH` takes only an empty value or `none`. Anything else stops SurfSense at start, with the reason in the log.
+`SURFSENSE_AUTH` takes only an empty value, `github` or `none`. Anything else stops SurfSense at start, with the reason in the log.
 
 ## Security notes
 

@@ -321,7 +321,7 @@ test("the state tells the app whether to show the sign-in", async (t) => {
   const { ask } = await serve(t, { password: PASSWORD })
 
   const before = await ask({ path: "/access/state" })
-  const expected = { password: true, host: true, source: "app", signInOff: false }
+  const expected = { password: true, host: true, source: "app", signInOff: false, github: false }
   assert.deepEqual(await before.response.json(), { ...expected, signedIn: false })
   const signedIn = await ask({ method: "POST", path: "/access/sign-in", body: { password: PASSWORD } })
   const after = await ask({ path: "/access/state", cookie: signedIn.cookie })

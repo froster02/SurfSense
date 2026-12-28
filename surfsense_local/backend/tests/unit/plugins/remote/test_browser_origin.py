@@ -52,3 +52,20 @@ def test_on_the_desktop_a_host_header_is_never_trusted(
     monkeypatch.setattr(get_settings(), "port", 8123)
 
     assert browser_origin(_request("attacker.example")) == BrowserOrigin.loopback(8123)
+
+
+def test_a_proxy_ending_https_does_not_hide_the_instances_own_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Tailscale hands Caddy plain HTTP; a source would refuse an http callback."""
+    monkeypatch.setattr(get_settings(), "runtime", "docker")
+    monkeypatch.setattr(get_settings(), "public_port", 4931)
+    monkeypatch.setattr(get_settings(), "origin", "https://mac.example.ts.net")
+
+    own = browser_origin(_request("mac.example.ts.net", "http"))
+    assert own.url == "https://mac.example.ts.net"
+    # Any other name still speaks for itself.
+    assert browser_origin(_request("localhost:4931", "http")).is_loopback
+    assert browser_origin(_request("surfsense.lan", "http")).url == (
+        "http://surfsense.lan"
+    )

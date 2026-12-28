@@ -22,8 +22,13 @@ services:
       # Optional: sets the sign-in password at start; it can also be created in the app.
       SURFSENSE_PASSWORD: ${SURFSENSE_PASSWORD:-}
       SURFSENSE_ALLOWED_HOSTS: ${SURFSENSE_ALLOWED_HOSTS:-}
+      # github: one GitHub account signs in, and there is no password.
       # none: your own proxy or VPN signs people in, and SurfSense never asks.
       SURFSENSE_AUTH: ${SURFSENSE_AUTH:-}
+      SURFSENSE_GITHUB_USER_ID: ${SURFSENSE_GITHUB_USER_ID:-}
+      SURFSENSE_GITHUB_CLIENT_ID: ${SURFSENSE_GITHUB_CLIENT_ID:-}
+      SURFSENSE_GITHUB_CLIENT_SECRET: ${SURFSENSE_GITHUB_CLIENT_SECRET:-}
+      SURFSENSE_ORIGIN: ${SURFSENSE_ORIGIN:-}
       SURFSENSE_TLS: ${SURFSENSE_TLS:-}
       SURFSENSE_DOMAIN: ${SURFSENSE_DOMAIN:-}
       # Plain HTTP on another address redirects to HTTPS on this, the published port.

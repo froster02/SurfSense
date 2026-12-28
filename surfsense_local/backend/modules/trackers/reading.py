@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from modules.egress import service
 from modules.trackers.accounts import account_now, connected, locks, save
+from modules.trackers.ownership import proven
 from modules.trackers.signin import exchange
 from modules.trackers.sync import IST, Tracker, origin, read
 
@@ -105,6 +106,8 @@ def read_tracker(
             return {"status": "disconnected"}
         if connection not in (None, account["connection"]):
             return {"status": "replaced"}
+        if not proven(tracker, account):
+            return {"status": "expired"}
         # The request may have waited behind another read or a workout write.
         if guard and (denied := guard()):
             return {"status": denied}

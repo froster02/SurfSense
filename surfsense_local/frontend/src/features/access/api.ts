@@ -11,6 +11,8 @@ export type AccessState = {
   source: "app" | "setup" | null
   /** The server's own proxy or VPN signs people in, so this never asks. */
   signInOff: boolean
+  /** One GitHub account signs in, and there is no password (ADR 0099). */
+  github?: boolean
 }
 
 export const MIN_PASSWORD_LENGTH = 8
@@ -64,8 +66,22 @@ export async function signIn(password: string): Promise<SignInResult> {
   return { status: "failed" }
 }
 
+/** Where to send the browser to sign in with GitHub. */
+export async function startGitHubSignIn(): Promise<string> {
+  const response = await post("/access/github/start")
+  if (!response.ok) throw new Error(`github start: ${response.status}`)
+  const { url } = (await response.json()) as { url: string }
+  return url
+}
+
 export async function signOut(): Promise<void> {
   await post("/access/sign-out")
+}
+
+/** GitHub sign-in only: ends every session, on every device. */
+export async function signOutEverywhere(): Promise<void> {
+  const response = await post("/access/sign-out-everywhere")
+  if (!response.ok) throw new Error(`sign out everywhere: ${response.status}`)
 }
 
 /** Creates the first password, or changes it with the current one. */

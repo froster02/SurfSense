@@ -13,6 +13,7 @@ Use your own build. The original project's published images lack the Trackers pa
 1. Open Trackers, choose a tracker and select Connect. With nothing connected, Overview lists the four sources with a Set up button each. Approve only the expected tracker host in the SurfSense network dialog.
 2. For Study Sprint, Sentry Health and Expense Filer, enter the corresponding Supabase project reference (the 20 characters preceding .supabase.co) and its publishable or legacy anon key. Never enter a service role or secret key. Each project needs its existing GitHub login provider, user access and owner-only row policies.
 3. Add the exact redirect displayed on that page to the project's permitted Auth redirect URLs. Avoid wildcards. Open the GitHub sign-in link in any browser on the machine that can reach the redirect. The code verifier expires after ten minutes. Starting another connection replaces the pending one. Desktop ports can change after restarting. For Docker, use 127.0.0.1 on the host or a trusted HTTPS origin. After returning, select Check sign-in.
+   Where one GitHub account signs in to SurfSense ([Docker access](docker-access.md#one-github-account)), the source must show that the account belongs to it ([`ownership.py`](../../surfsense_local/backend/modules/trackers/ownership.py)): a GitHub identity with the owner's number, in the source's own record. The email and the editable profile are ignored. Another account is refused and leaves the connected one in place. An account saved without that proof shows as expired and is not read or written until it signs in again.
 4. For LeetcodeAgain, supply a dedicated owner API key accepted by its reviews API. The source currently issues a 30-day key through its authenticated extension session route. The panel does not generate keys or reuse browser session cookies. Obtain a dedicated key through the owner-controlled app. If unavailable, leave LeetCode disconnected. Reconnect on expiry.
 5. Disconnect removes the local encrypted credential. Revoke the session in its issuing service too if needed. Disabling the host under Settings / Network blocks subsequent sync. Credentials use the existing SurfSense installation secret and are stored in the data directory under trackers. Back up and protect the data directory and installation secret separately.
 
@@ -97,6 +98,7 @@ The queue includes all unmastered problems due through today in India, oldest du
 
 ## Known gaps
 
+- A LeetcodeAgain key does not name its account, so its owner is not checked.
 Full personal account verification, historical reconciliation and mobile device testing are pending. Source applications still handle study edits, LeetCode submissions and transaction entry. No general background daemon or shared-login migration is included.
 - Gym lists this week only, because the health read starts on Monday. Older workouts need a wider read.
 - The selected page is not kept across a reload; the app opens on the chat.
