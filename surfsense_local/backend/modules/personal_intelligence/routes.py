@@ -14,6 +14,7 @@ from modules.personal_intelligence.policy import (
     withdraw,
 )
 from modules.personal_intelligence.routine import routine, save_routine
+from modules.personal_intelligence.tasks import save_tasks, tasks
 from modules.trackers.accounts import account_now
 from modules.trackers.reading import Network, reachable
 from modules.trackers.routes import private
@@ -113,3 +114,5 @@ def read_facts(source: Tracker, session: SessionDep, client: Network) -> SourceF
 
 router.get("/routine")(routine)
 router.put("/routine")(save_routine)
+router.get("/tasks")(tasks)
+router.put("/tasks")(save_tasks)

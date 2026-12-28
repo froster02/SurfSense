@@ -20,11 +20,18 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Personal intelligence, increment A: permission and local facts, off by default | Draft PR #13, review fixes tested and awaiting re-review |
 | Today briefing | Draft stacked on PR #13. Retarget to main after the foundation merges. |
 | Weekly routine | Stacked on #14, explicit save and encrypted local storage |
-| Daily planner, calendar, optional AI | Not started. Each is its own approved piece of work |
+| Daily planner | Draft stacked on #15. Routine-only scheduling and explicit manual saves |
+| Calendar and optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-27 · Daily plan and local scheduling
+
+Based on #15 at 1da4a9a. Added editable time blocks, pinned starts, priorities, deadlines, focus and Gym preferences, protected hours, buffers and visible unscheduled tasks. Only explicitly saved manual tasks persist. No calendar availability or publishing. No automatic detection of ongoing work.
+
+Tracker and intelligence backend 157 passed including Study source comparison. Desktop dashboard, intelligence and trackers 369 passed, seven skipped. Docker-mode intelligence and trackers 282 passed. Scheduler checks include 250 deterministic mixed days. Independent checks passed 31 privacy cases, two withdrawal probes, 28 Today scenarios and a synthetic Chromium save and reload at desktop and narrow widths. TypeScript, build, translations, planner lint and Ruff passed. No real account or physical device use. No deployment.
 
 ## 2026-12-27 · Routine editor
 
