@@ -18,7 +18,7 @@ each waiting edit, oldest first:
                                                 └──► conflict ─► record kept, edit waits for the owner
 ```
 
-It runs when the page opens or comes back, when the connection returns, every minute while looked at, and with Sync now. One tab does it at a time through Web Locks. Without them, two tabs send the same edits and the receipts keep the effect to one.
+It runs when the page opens or comes back, when the connection returns, every minute while looked at, and with Sync now. One tab does it at a time for each store through Web Locks. Without them, two tabs send the same edits and the receipts keep the effect to one.
 
 | Result | Meaning |
 |---|---|
@@ -31,7 +31,9 @@ It runs when the page opens or comes back, when the connection returns, every mi
 
 ## What the server answers
 
-| Route under `/api/sync/rehearsal` | |
+A device can hold a copy of more than one of the server's stores. Each copy is a space with records and waiting edits of its own ([`device-database.ts`](../../surfsense_local/frontend/src/features/offline/device-database.ts)), all under the one device key, so a lock closes them together. The space's name is in the route and sealed into every edit: the server refuses one that was made for another store.
+
+| Route under `/api/sync/rehearsal` or `/api/sync/study` | |
 |---|---|
 | `POST /operations` | `applied` or `conflict`, with the record as it is now |
 | `GET /records?after&history` | Records changed since a place, deletions included, 500 or about 1 MB at a time |
@@ -96,7 +98,7 @@ The last one needs the [Docker-mode build](offline-copy.md#check-it-in-chromium)
 
 ## Known gaps
 
-- Only the rehearsal syncs. The [Study store](study-store.md#routes) has the same routes on PostgreSQL, which no device uses yet.
+- Only the rehearsal syncs. The [Study store](study-store.md#routes) has the same routes on PostgreSQL, and the browser has a [space](#what-the-server-answers) for it, which no page opens yet.
 - After a recovery the owner answers record by record; there is no answer for all of them. If two devices changed the same record since the backup, the second to rejoin may lose its change to it without a question ([ADR 0104](../adr/0104-a-device-joins-a-recovered-store-only-when-told-to.md)).
 - The check page cannot rejoin. Settings can.
 - An edit of more than 384 KB is refused before it is kept. It holds the text before and after, so a note can be about half as long.

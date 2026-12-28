@@ -1,6 +1,6 @@
 # Study store
 
-Where the owner's Study goals, content and progress go when they move from Study Sprint into FrostOS. Today it can be filled and emptied by hand, with invented records only, and it has the routes that a device needs. No page shows it and no device uses the routes yet. Study Sprint stays the source.
+Where the owner's Study goals, content and progress go when they move from Study Sprint into FrostOS. Today it can be filled and emptied by hand, with invented records only, and a device can keep a copy of it and sync. No page shows it or opens such a copy yet. Study Sprint stays the source.
 
 **Code:** [`backend/modules/study/`](../../surfsense_local/backend/modules/study/), on the rules in [`backend/modules/sync/decisions.py`](../../surfsense_local/backend/modules/sync/decisions.py)
 **Decisions:** [ADR 0103](../adr/0103-study-records-keep-what-the-source-last-said.md), [ADR 0098](../adr/0098-postgresql-holds-migrated-trackers-and-backups-leave-encrypted.md)
@@ -64,6 +64,6 @@ It starts a PostgreSQL of its own when one is installed, and is skipped otherwis
 
 - The export carries titles only. The pages' written answers, links, days and week names stay in Study Sprint until its pages are rebuilt here.
 - No real capture has been exported or imported.
-- No device uses the routes: the browser side still knows the rehearsal only.
+- No page opens the browser's `study` [space](offline-sync.md#what-the-server-answers). Real records may be kept there only after the [device check](offline-copy.md#check-a-device). A device cannot tell an install without a tracker database from a server that is away.
 - A conflict of an import can be seen but not settled.
 - Not tried inside the app's container, nor on the Mac.

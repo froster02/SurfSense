@@ -395,6 +395,9 @@ export function deviceStore(
   ): Promise<void> => withReserve(() => write(records, edit))
 
   return {
+    /** Which of the server's stores it is a copy of. */
+    space,
+
     /** Called for a lock or an unlock, here or in another tab. */
     onChange(listener: (change: DeviceChange) => void): () => void {
       listeners.add(listener)
