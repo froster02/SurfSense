@@ -21,11 +21,16 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Today briefing | Draft stacked on PR #13. Retarget to main after the foundation merges. |
 | Weekly routine | Stacked on #14, explicit save and encrypted local storage |
 | Daily planner | Draft stacked on #15. Routine-only scheduling and explicit manual saves |
-| Calendar and optional AI | Not started. Each is its own approved piece of work |
+| Google Calendar availability | Read API stacked on #16, awaiting owner OAuth configuration for live validation |
+| Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-27 · Google Calendar read API
+
+Added separate browser authorization with PKCE, encrypted foreground access, network checks and primary FreeBusy normalization. Reject incomplete coverage and late responses. Only the exact callback passes the headless sign-in gate. Tracker and intelligence tests passed 174 including 17 Calendar cases. Headless access 20 passed. Ruff passed. Google was mocked. No account connected or calendar writes.
 
 ## 2026-12-27 · Daily plan and local scheduling
 

@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from api.dependencies import SessionDep
+from modules.personal_intelligence import calendar
 from modules.personal_intelligence.current_facts import current_facts
 from modules.personal_intelligence.facts import SourceFacts
 from modules.personal_intelligence.policy import (
@@ -88,7 +89,10 @@ def read_settings(session: SessionDep) -> SettingsRead:
 
 @router.put("/settings")
 def switch(body: Switch, session: SessionDep) -> SettingsRead:
-    return _read(turn(body.enabled), session)
+    policy = turn(body.enabled)
+    if not policy.enabled:
+        calendar.disconnect()
+    return _read(policy, session)
 
 
 @router.put("/settings/{source}")
@@ -116,3 +120,4 @@ router.get("/routine")(routine)
 router.put("/routine")(save_routine)
 router.get("/tasks")(tasks)
 router.put("/tasks")(save_tasks)
+router.include_router(calendar.router)

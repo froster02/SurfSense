@@ -98,4 +98,4 @@ Done: tracker connections, gym logging, the four detail endpoints (PRs #8 to #11
 
 In review: the privacy and facts foundation of personal intelligence. It has no briefing, planner or model.
 
-Not started, each a separate approved piece of work, in this order: Today briefing over the facts, routine editor and daily planner, calendar reads, AI assistant over approved summaries. Also open: writing back to the trackers, encrypted offline cache, exercise-level gym log. The pages were kept free of scaffolding for them.
+Today, routine and local daily planning are in stacked drafts. For Calendar see ADR 0097 and docs/architecture/calendar.md. Only foreground primary FreeBusy reads are allowed. AI, publishing and background work remain separate. Also open: writing back to the trackers, encrypted offline cache, exercise-level gym log. The pages were kept free of scaffolding for them.

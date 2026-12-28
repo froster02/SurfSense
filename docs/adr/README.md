@@ -125,3 +125,4 @@ The Date is the day the decision was first written down. Source links are permal
 | 0094 | [The star goes to a model that runs the agent here, and to a small one without a graphics card](0094-the-star-goes-to-a-model-that-runs-the-agent.md) | Accepted |
 | 0095 | [The agent scripts documents with a helper and a short skill, and a script that does not parse never runs](0095-documents-are-scripted-with-a-helper-and-a-short-skill.md) | Accepted |
 | 0096 | [Facts from the trackers are worked out locally, under a permission per tracker and account](0096-tracker-facts-are-worked-out-locally-under-a-permission-per-account.md) | Accepted |
+| 0097 | [Calendar availability for local day planning](0097-calendar-availability.md) | Accepted |
