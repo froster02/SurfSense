@@ -51,7 +51,13 @@ export function SignInSteps({
             defaultMessage: "Copy sign-in link",
           })}
         </Button>
-        <Button variant="outline" disabled={feed.busy} onClick={feed.refresh}>
+        <Button
+          variant="outline"
+          disabled={feed.busy}
+          focusableWhenDisabled
+          className="data-disabled:text-foreground/50"
+          onClick={feed.refresh}
+        >
           {intl.formatMessage({
             id: "trackers_account_check_button",
             defaultMessage: "Check sign-in",

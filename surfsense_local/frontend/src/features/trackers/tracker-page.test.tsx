@@ -218,14 +218,13 @@ it("re-enables refresh after a manual refresh is cut short by navigation", async
   })
   vi.stubGlobal("fetch", fetch)
   const view = render(page("study"))
+  const busy = () => refreshButton("Study Sprint").getAttribute("aria-disabled")
   await screen.findByText("17")
   await user.click(refreshButton("Study Sprint"))
-  await waitFor(() => expect(refreshButton("Study Sprint").disabled).toBe(true))
+  await waitFor(() => expect(busy()).toBe("true"))
   view.rerender(page("expenses"))
   view.rerender(page("study"))
-  await waitFor(() =>
-    expect(refreshButton("Study Sprint").disabled).toBe(false)
-  )
+  await waitFor(() => expect(busy()).toBe("false"))
   // Within the freshness window: no replacement read is needed, and none is made.
   expect(reads(fetch)).toHaveLength(2)
   await user.click(refreshButton("Study Sprint"))
@@ -351,8 +350,10 @@ it("cancels a manual refresh on leaving, even when the page opened on a reused r
   expect(signals[1].aborted).toBe(true)
   await waitFor(() =>
     expect(
-      screen.getByLabelText<HTMLButtonElement>("Refresh Study Sprint").disabled
-    ).toBe(false)
+      screen
+        .getByLabelText("Refresh Study Sprint")
+        .getAttribute("aria-disabled")
+    ).toBe("false")
   )
 })
 

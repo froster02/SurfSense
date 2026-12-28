@@ -19,10 +19,15 @@ export function RefreshButton({
         { title }
       )}
       disabled={feed.busy}
+      // Switched off, a browser would drop the keyboard focus to the page.
+      focusableWhenDisabled
       onClick={feed.refresh}
     >
       <RefreshCwIcon
-        className={feed.busy ? "animate-spin motion-reduce:animate-none" : ""}
+        // Only the icon fades, so the focus ring stays at full strength.
+        className={
+          feed.busy ? "animate-spin opacity-50 motion-reduce:animate-none" : ""
+        }
       />
     </Button>
   )

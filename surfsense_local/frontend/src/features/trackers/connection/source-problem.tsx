@@ -45,7 +45,12 @@ export function SourceProblem({
           })}
         </Button>
       ) : (
-        <Button disabled={feed.busy} onClick={feed.refresh}>
+        <Button
+          disabled={feed.busy}
+          focusableWhenDisabled
+          className="data-disabled:bg-primary/50"
+          onClick={feed.refresh}
+        >
           {intl.formatMessage({
             id: "trackers_sync_retry_button",
             defaultMessage: "Try again",
