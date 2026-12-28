@@ -30,12 +30,25 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Review of PRs #22 to #24 in Codex's place, with fixes | Draft PR #25 stacked on the exercises. Codex reviewed `8e5920f6` and asked for two exercise fixes; both are in, waiting for the re-review |
 | FrostOS item 06: shared UI | Draft PR #26 stacked on #25. Codex reviewed `bfb027e6` and then `3445d056`. Its three fixes and the one for overlapping downloads are in, waiting for the re-review |
 | Keyboard focus on tracker Refresh buttons and dropdowns | Draft PR #27 stacked on #26. Codex found the dropdown test failing on macOS; the test is fixed, waiting for the re-review |
+| Repairs the draft checks missed | Draft PR #28 stacked on #27, waiting for Codex's review |
+| FrostOS item 07: Study migration preview | Draft stacked on #28, waiting for Codex's review. Real captures wait for the owner. Nothing is imported |
 | FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · FrostOS item 07: Study migration preview
+
+- **Where.** Branch `claude/project-thread-avtz4b-study-preview`, on PR #28. How to run it: `scripts/study_migration/README.md`.
+- **What it does.** Compares captures of the Brave profiles with the cloud rows, page by page and answer by answer, and says for each: same, add, confirm or conflict. It writes two private files and prints counts. It changes nothing in the browser, in Supabase or in FrostOS.
+- **Old positions.** Four pages save answers by position. The preview runs the pages of every source revision and finds what a position stood for then. Over the whole history up to the pin no position ever changed its question, so no real answer is ambiguous for that reason. Java's older position keys join the newer id keys.
+- **Cleared or never sent.** The cloud keeps one time per page, so the preview never lets a time decide. An answer missing from a source that had synced is asked about, not taken.
+- **Tests.** `node --test scripts/study_migration/preview.test.mjs`: 14 passed on Node 24.24.0, all with invented pages and answers. They run on drafts in the new FrostOS Study Preview workflow.
+- **Dry run on the pinned source.** Invented answers for each of the 1,759 saved keys the nine pages know: every one was matched, none was ambiguous or unreadable. No real answer was read.
+- **Inventory.** Eight Study rows now name this test. `brave-profiles` stays a gap: only the owner can say which profiles count and capture them.
+- **Not done.** `capture.js` ran against a stand-in browser only, not in Brave. No cloud rows were read. The import itself, with its store in PostgreSQL, is item 08.
 
 ## 2026-12-28 · Checks that a draft never ran
 

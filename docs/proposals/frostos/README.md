@@ -88,7 +88,7 @@ They merge in this order, each retargeted to `main` after the one before it. The
 
 Each needs an architecture decision record in the pull request that makes the change. Until then the current rule holds. The scope of PostgreSQL is settled: migrated trackers only ([ADR 0098](../../adr/0098-postgresql-holds-migrated-trackers-and-backups-leave-encrypted.md)). GitHub sign-in replaces the Docker password ([ADR 0099](../../adr/0099-one-github-account-can-replace-the-docker-password.md)).
 
-Decided on 2026-12-27: Study is migrated from Brave on the Mac and from Supabase only. The native Mac app keeps a store of its own, which is not read. Progress that exists only there has to reach Supabase through the app's own sync before the migration, or it stays behind. The amd64 app image runs emulated on the Mac for now, after a smoke test there; an arm64 build is out of scope.
+Decided on 2026-12-27: Study is migrated from Brave on the Mac and from Supabase only. The native Mac app keeps a store of its own, which is not read. Progress that exists only there has to reach Supabase through the app's own sync before the migration, or it stays behind. The preview of that migration is in [scripts/study_migration](../../../scripts/study_migration/README.md); it writes to no tracker. The amd64 app image runs emulated on the Mac for now, after a smoke test there; an arm64 build is out of scope.
 
 | Needed by | Question | Today |
 |---|---|---|

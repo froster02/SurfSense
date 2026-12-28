@@ -1,0 +1,28 @@
+name: FrostOS Study Preview
+
+# The read-only preview of the Study migration (scripts/study_migration/README.md),
+# on invented pages and answers. Runs on drafts too.
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/study_migration/**'
+      - '.github/workflows/frostos-study-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Study migration preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: node --test scripts/study_migration/preview.test.mjs
