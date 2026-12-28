@@ -12,6 +12,7 @@ import { AmountsToggle } from "./expenses/amount"
 import { useAmountsHidden } from "./expenses/amounts-visibility"
 import { ExpensesPage } from "./expenses/expenses-page"
 import { GymPage } from "./gym/gym-page"
+import { useGitHubSignIn } from "@/features/access/use-github-sign-in"
 import { ExercisePanel } from "@/features/exercises/exercise-panel"
 import { useGymLog } from "./gym/use-gym-log"
 import { HealthPage } from "./health/health-page"
@@ -22,6 +23,7 @@ import { PageSkeleton } from "./page-skeleton"
 import { PanelBoundary } from "./panel-boundary"
 import { RefreshButton } from "./refresh-button"
 import { StaleNotice } from "./stale-notice"
+import { StudyGoals } from "./study/goals/study-goals"
 import { StudyPage } from "./study/study-page"
 import {
   pageShows,
@@ -80,6 +82,7 @@ export function TrackerPage({
     ),
   }
   const links = useTrackerLinks(active)
+  const keepsCopy = useGitHubSignIn()
   const [hidden, toggleHidden] = useAmountsHidden()
   // Not secret, unlike the key typed beside it, so it outlives a visit elsewhere.
   const [projects, setProjects] = useState<Record<string, string>>({})
@@ -289,6 +292,12 @@ export function TrackerPage({
         {view === "gym" ? (
           <PanelBoundary>
             <ExercisePanel active={active} />
+          </PanelBoundary>
+        ) : null}
+        {/* Beside the live page, which stays until this one can replace it. */}
+        {view === "study" && keepsCopy ? (
+          <PanelBoundary>
+            <StudyGoals active={active} />
           </PanelBoundary>
         ) : null}
         {feed && (feed.reading || feed.status !== "loading") ? (

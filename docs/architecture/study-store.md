@@ -1,6 +1,6 @@
 # Study store
 
-Where the owner's Study goals, content and progress go when they move from Study Sprint into FrostOS. Today it can be filled and emptied by hand, with invented records only, and a device can keep a copy of it and sync. No page shows it or opens such a copy yet. Study Sprint stays the source.
+Where the owner's Study goals, content and progress go when they move from Study Sprint into FrostOS. Today it can be filled and emptied by hand, with invented records only, and a device can keep a copy of it and sync. The Study page shows such a copy, but nothing in the app makes one yet. Study Sprint stays the source.
 
 **Code:** [`backend/modules/study/`](../../surfsense_local/backend/modules/study/), on the rules in [`backend/modules/sync/decisions.py`](../../surfsense_local/backend/modules/sync/decisions.py)
 **Decisions:** [ADR 0103](../adr/0103-study-records-keep-what-the-source-last-said.md), [ADR 0098](../adr/0098-postgresql-holds-migrated-trackers-and-backups-leave-encrypted.md)
@@ -62,18 +62,29 @@ Only counts and record names are printed.
 
 Whether the item that a note or an answer names still exists is not checked, because undoing an import may take it away first.
 
+## On the Study page
+
+[`trackers/study/goals/`](../../surfsense_local/frontend/src/features/trackers/study/goals/) shows this device's copy under the live Study Sprint page, one goal at a time: its topics with how much is finished, and each item with its labels, answers, planned day, next review and, once opened, its text, link and note.
+
+- **Where it appears.** Only with GitHub sign-in, while the device is open and its Study space holds a goal. The desktop app asks for nothing and makes no database.
+- **What it does.** It reads. It neither opens the copy, fetches a record nor changes one.
+- **Finished** means done, closed or mastered. An item that takes none of those is not counted.
+- **Privacy.** A lock in any tab empties it at once. Behind the chat and in a hidden tab it is not shown. Saved text fetches no picture, and a link asks before it opens.
+
 ## Check it
 
 ```bash
 cd surfsense_local/backend && uv run --extra trackers pytest tests/unit/study
 ```
 
-It starts a PostgreSQL of its own when one is installed, and is skipped otherwise. FrostOS Offline runs it on every pull request that touches it.
+The page: `cd surfsense_local/frontend && pnpm exec vitest run --project desktop --tags-filter "!docker" src/features/trackers/study`, and the same with `--project docker --tags-filter docker`.
+
+The backend's tests start a PostgreSQL of their own when one is installed, and are skipped otherwise. FrostOS Offline runs both on every pull request that touches them.
 
 ## Known gaps
 
 - Text written straight into a page is not exported yet: most of the archived system design sprint, the interview round notes, the dossier's tips, the company table and the rules above each plan.
 - No real capture has been exported or imported.
-- No page opens the browser's `study` [space](offline-sync.md#what-the-server-answers). Real records may be kept there only after the [device check](offline-copy.md#check-a-device). A device cannot tell an install without a tracker database from a server that is away.
+- Nothing in the app opens or fills the browser's `study` [space](offline-sync.md#what-the-server-answers), and the page cannot answer an item yet. Real records may be kept there only after the [device check](offline-copy.md#check-a-device). A device cannot tell an install without a tracker database from a server that is away.
 - A conflict of an import can be seen but not settled.
 - Not tried inside the app's container, nor on the Mac.

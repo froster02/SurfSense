@@ -98,7 +98,7 @@ The last one needs the [Docker-mode build](offline-copy.md#check-it-in-chromium)
 
 ## Known gaps
 
-- Only the rehearsal syncs. The [Study store](study-store.md#routes) has the same routes on PostgreSQL, and the browser has a [space](#what-the-server-answers) for it, which no page opens yet.
+- Only the rehearsal syncs. The [Study store](study-store.md#routes) has the same routes on PostgreSQL, and the browser has a [space](#what-the-server-answers) for it, which the [Study page](study-store.md#on-the-study-page) only reads.
 - After a recovery the owner answers record by record; there is no answer for all of them. If two devices changed the same record since the backup, the second to rejoin may lose its change to it without a question ([ADR 0104](../adr/0104-a-device-joins-a-recovered-store-only-when-told-to.md)).
 - The check page cannot rejoin. Settings can.
 - An edit of more than 384 KB is refused before it is kept. It holds the text before and after, so a note can be about half as long.
