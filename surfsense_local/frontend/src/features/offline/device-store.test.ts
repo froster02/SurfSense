@@ -40,6 +40,21 @@ function tab(): DeviceStore {
 beforeEach(() => {
   globalThis.indexedDB = new IDBFactory()
   vi.useFakeTimers({ toFake: ["Date"], now: START })
+  // As the browser does it: one at a time under a name, also after a failure.
+  const last = new Map<string, Promise<unknown>>()
+  Object.defineProperty(navigator, "locks", {
+    configurable: true,
+    value: {
+      request: (name: string, work: () => Promise<unknown>) => {
+        const mine = (last.get(name) ?? Promise.resolve()).then(work)
+        last.set(
+          name,
+          mine.catch(() => undefined)
+        )
+        return mine
+      },
+    },
+  })
 })
 afterEach(async () => {
   vi.useRealTimers()
@@ -367,6 +382,44 @@ test("a download cut short is not ready, and keeps the edits", async () => {
   expect(await readyCopy(tab())).toBeNull()
   expect((await store.edits()).map((edit) => edit.value)).toEqual(["waiting"])
 })
+
+test.each([
+  ["ends", null],
+  ["fails", new TypeError("offline")],
+])(
+  "a download begun during one that %s waits, and leaves only its own records",
+  async (_, failure) => {
+    const [one, two] = [tab(), tab()]
+    await one.unlock(session())
+    let resume = () => {}
+    const first = download(
+      one,
+      "one",
+      (async function* () {
+        yield { a: "one" }
+        await new Promise<void>((resolve) => (resume = resolve))
+        if (failure) throw failure
+        yield { b: "one" }
+      })()
+    ).catch((error: unknown) => error)
+    await vi.waitFor(async () => expect(await one.read("a")).toBe("one"))
+
+    const second = download(two, "two", [{ a: "two", b: "two" }])
+    // Longer than it would need if nothing held it back.
+    await new Promise((later) => setTimeout(later, 50))
+    expect(await two.read("a")).toBe("one")
+    expect(await readyCopy(two)).toBeNull()
+
+    resume()
+    expect(await first).toBe(failure ?? undefined)
+    await second
+    expect([
+      await readyCopy(one),
+      await one.read("a"),
+      await one.read("b"),
+    ]).toEqual(["two", "two", "two"])
+  }
+)
 
 test("a sign-out during a save or a read wins over it", async () => {
   const store = tab()

@@ -84,6 +84,7 @@ export async function startFrostOS({ sync = false } = {}) {
 
   const server = createServer(async (request, response) => {
     const { pathname } = new URL(request.url ?? "/", "http://frostos")
+    const file = pathname === "/" ? "/index.html" : pathname
     if (pathname.startsWith("/api/")) return toApi(request, response)
     if (pathname.startsWith("/access/")) {
       paths.push(pathname)
@@ -102,11 +103,11 @@ export async function startFrostOS({ sync = false } = {}) {
       onward.on("error", () => response.writeHead(502).end())
       return request.pipe(onward)
     }
-    // The page's own files only: anything else it asked for would be a fault.
-    if (!/^\/(assets\/[\w.-]+|offline-check[\w.-]*)$/.test(pathname)) return response.writeHead(404).end()
+    // The pages' own files only: anything else they asked for would be a fault.
+    if (!/^\/(assets\/[\w.-]+|offline-check[\w.-]*|index\.html)$/.test(file)) return response.writeHead(404).end()
     try {
-      const body = await readFile(join(DIST, pathname))
-      response.writeHead(200, { "Content-Type": TYPES[extname(pathname)] ?? "application/octet-stream" }).end(body)
+      const body = await readFile(join(DIST, file))
+      response.writeHead(200, { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" }).end(body)
     } catch {
       response.writeHead(404).end()
     }

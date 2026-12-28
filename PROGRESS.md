@@ -28,13 +28,24 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | FrostOS item 05: offline sync engine | Draft stacked on item 04, invented notes only, waiting for Codex's review. No tracker uses it |
 | Exercise suggestions with a 3D view on the Gym page | Draft stacked on item 05, waiting for Codex's review |
 | Review of PRs #22 to #24 in Codex's place, with fixes | Draft PR #25 stacked on the exercises. Codex reviewed `8e5920f6` and asked for two exercise fixes; both are in, waiting for the re-review |
-| FrostOS item 06: shared UI | Draft PR #26 stacked on #25. Codex reviewed `bfb027e6` and asked for three fixes in the offline copy; all are in, waiting for the re-review |
+| FrostOS item 06: shared UI | Draft PR #26 stacked on #25. Codex reviewed `bfb027e6` and then `3445d056`. Its three fixes and the one for overlapping downloads are in, waiting for the re-review |
 | FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · PR #26: two tabs downloading at once
+
+- **Where.** Branch `claude/project-thread-3ao7lp-shared-ui`, on top of the reviewed head `3445d056`. PR #25 is unchanged.
+- **Reproduced.** Tab A writes its first records and pauses. Tab B downloads everything and finishes. A goes on and finishes. The copy then said Ready for A, with records from both.
+- **Fix.** The whole download, from taking Ready back through every write and the reading back to saying Ready again, runs under one browser lock (`download.ts`). A second download waits. A failure or a closed tab lets the next one in, and the copy stays unready until a whole one is done. The sync keeps its own lock, so edits are saved and sent during a download.
+- **Regression in Chromium.** `surfsense_local/acceptance/offline-download.test.ts`, on the built pages, with Settings open in a third tab: two overlapping tabs, a replacement cut short and retried, a waiting download after the first tab is closed, and a sign-out with one running and one waiting. On the build of `3445d056` the overlap test fails with Ready from A and records from A and B; now all 200 records and Ready come from B. The Settings panel is now covered in the acceptance suite.
+- **Tests, on Node 22.24.0.** Two new unit tests failed without the lock. Offline: 84 passed. Chromium acceptance: 25 passed. Full desktop project: 2061 passed, 63 skipped, 7 failed, the same 7 in `voices/server-voices.test.tsx` as before. Docker mode: 63 passed. Types, lint of the offline code and docs passed. Codex's `review22.mjs`, unmodified, passes 5 of 5 on a new Docker-mode build. Backend tests were not run again: no backend file changed.
+- **Codex's F1 to F3 again, in Chromium at 1280 and 390 px.** F1 and F3 passed. F2 passed except for the two points below. Zero values, reversed replies and midnight in India from another timezone are covered by the unit tests only.
+- **Left for a separate PR.** Refresh on a tracker page loses the keyboard focus while it runs. Selects show focus only by the colour of their border, which is weaker than the ring other controls have.
+- **Not run.** VoiceOver, an iPhone, Safari, Brave, the packaged desktop app, the container image, and sign-in against GitHub itself.
 
 ## 2026-12-28 · Codex's review of PR #26: three faults in the offline copy
 

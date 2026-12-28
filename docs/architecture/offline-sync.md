@@ -86,7 +86,6 @@ The last one needs the [Docker-mode build](offline-copy.md#check-it-in-chromium)
 - Only the rehearsal exists. The PostgreSQL store of a tracker comes with that tracker's roadmap item.
 - After a recovery every device reports `other-history` and keeps its waiting edits. It cannot join the recovered store yet. A tracker needs that before it uses this.
 - An edit of more than 48 KB is refused before it is kept. A tracker with long notes needs a larger limit on both sides.
-- Two tabs that download at the same time write to the same records. Each reads back what is there, so the copy may be called ready with records from both. A tracker with real downloads needs one at a time.
 - The check page still asks about a whole edit and cannot remove a refused one. Settings can do both.
 - A refused edit shows its values, not the server's reason, which the server does not give.
 - Receipts are never cleaned up.
