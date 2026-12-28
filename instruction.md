@@ -8,6 +8,16 @@ froster02's independent copy of SurfSense: a private desktop app that answers qu
 
 GitHub keeps the fork link for history only. Every branch and PR belongs to `froster02/SurfSense` and targets `main`. Never send this work to MODSetter or ask upstream to merge it. Keep Apache-2.0 and the original notices. `README.md` and its translations still carry the original project's text, so its download links do not contain Trackers.
 
+## CURRENT HANDOFF
+
+Updated 2026-12-27. Check GitHub before relying on any state here.
+
+- **Goal.** Replace the four source apps through 20 ordered draft PRs. Read `docs/proposals/frostos/README.md` first. Claude implements, Codex reviews, the owner approves merges.
+- **Done.** Roadmap item 01, baseline and inventory, on branch `feature/frostos-01-baseline`. It is stacked on PR #18 (`feature/frostos-calendar-planner`, `2ca19020`) because the baseline includes Today, routine, planner and Calendar.
+- **Waiting.** Codex's review of item 01 and of the open decisions listed in that document.
+- **Next.** Roadmap item 02: Mac Docker with PostgreSQL, private access over Tailscale and encrypted backups. Branch from the item 01 branch. Its database scope is the first open decision. Backup encryption, overdue checks and restore into a clean instance can start before the answer.
+- **Do not.** Merge, deploy, migrate, retire a source app or touch the owner's instance on port 4929 without explicit approval.
+
 ## Where things are
 
 | Need | Look in |
@@ -25,6 +35,7 @@ GitHub keeps the fork link for history only. Every branch and PR belongs to `fro
 | Today briefing, increment B | `surfsense_local/frontend/src/features/personal-intelligence/today/`. Keep composition pure, use authorized per-source facts and preserve the expense opt-in. The tracker sidebar and mobile selector share `tracker-sources.ts`. See `docs/architecture/personal-intelligence.md`. |
 | Personal intelligence: facts from the trackers, off by default | `surfsense_local/backend/modules/personal_intelligence/`: `policy.py` (what is allowed), `current_facts.py` (a read under a permission), `facts.py` (the closed list), `sources/` (one file per tracker), `routes.py`. Interface in `surfsense_local/frontend/src/features/personal-intelligence/`. Behaviour in `docs/architecture/personal-intelligence.md`, reasons in ADR 0096 |
 | How Trackers behaves, setup, known gaps | `docs/architecture/trackers.md` |
+| Replacing the four source apps: inventory, pins, retirement check | `docs/proposals/frostos/README.md`, `scripts/check_parity.py` |
 | Why past choices were made | `docs/adr/` |
 | Website, not the app | `www/` |
 | Original project's servers, not the app's API | root `backend/` |
@@ -81,8 +92,9 @@ python -m pytest tests/unit/trackers tests/unit/personal_intelligence
 ruff check modules/trackers modules/personal_intelligence tests/unit/trackers tests/unit/personal_intelligence
 ruff format --check modules/trackers modules/personal_intelligence tests/unit/trackers tests/unit/personal_intelligence
 
-# docs, from the repository root
+# docs and the FrostOS inventory, from the repository root
 python3 scripts/check_docs.py
+python3 -m unittest discover -s scripts -p test_check_parity.py && python3 scripts/check_parity.py
 ```
 
 A new or changed interface text needs all nine other catalogs; `node scripts/check_translations.mjs` from the root checks them. Run one full Vitest suite at a time: several at once overload the machine and tests time out.
@@ -97,6 +109,6 @@ Use invented records and mocked HTTP in tests. Tracker fixtures come from `tests
 
 Done: tracker connections, gym logging, the four detail endpoints (PRs #8 to #11), native navigation (PR #7), native tracker pages (PR #12).
 
-In review: #13 through #17 and the Calendar UI. Keep each draft separate until the owner approves merging.
+In review: #13 through #18 and FrostOS item 01, the inventory. Keep each draft separate until the owner approves merging.
 
 Today, routine and local daily planning are in stacked drafts. For Calendar see ADR 0097 and docs/architecture/calendar.md. Only foreground primary FreeBusy reads are allowed. AI, publishing and background work remain separate. Also open: writing back to the trackers, encrypted offline cache, exercise-level gym log. The pages were kept free of scaffolding for them.

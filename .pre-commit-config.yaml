@@ -96,6 +96,14 @@ repos:
         pass_filenames: false
         always_run: true
         stages: [pre-commit]
+      # A test the inventory names can be renamed without touching the inventory.
+      - id: check-parity
+        name: check-parity
+        entry: bash -c 'python -m unittest discover -s scripts -p test_check_parity.py && python scripts/check_parity.py'
+        language: python
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
 
   # The desktop app's translation catalogs. formatjs-extract regenerates
   # en.json from the code, so a stale en.json fails the commit as a modified

@@ -50,7 +50,7 @@ jobs:
       # here. Each product lints and scans its own code in its own workflow.
       - name: Run file quality checks on changed files
         env:
-          HOOKS: check-yaml check-json check-toml check-merge-conflict check-added-large-files debug-statements check-case-conflict check-docs
+          HOOKS: check-yaml check-json check-toml check-merge-conflict check-added-large-files debug-statements check-case-conflict check-docs check-parity
         run: |
           if git show-ref --verify --quiet refs/heads/${{ github.base_ref }}; then
             RANGE="--from-ref ${{ github.base_ref }} --to-ref HEAD"
