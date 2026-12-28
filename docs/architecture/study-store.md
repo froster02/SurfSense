@@ -77,7 +77,7 @@ Whether the item that a note or an answer names still exists is not checked, bec
 cd surfsense_local/backend && uv run --extra trackers pytest tests/unit/study
 ```
 
-The page: `cd surfsense_local/frontend && pnpm exec vitest run --project desktop src/features/trackers/study`.
+The page: `cd surfsense_local/frontend && pnpm exec vitest run --project desktop --tags-filter "!docker" src/features/trackers/study`, and the same with `--project docker --tags-filter docker`.
 
 The backend's tests start a PostgreSQL of their own when one is installed, and are skipped otherwise. FrostOS Offline runs both on every pull request that touches them.
 
