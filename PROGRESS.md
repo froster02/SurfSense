@@ -6,6 +6,29 @@ What is happening now, then the work log. Read "Now" first.
 
 ## Now
 
+**2026-12-28 02:04 UTC · Phase 1, item 06 in draft.** GitHub showed the following open stack. Earlier approvals for #19–21 are recorded in the project handoff. No new review verdicts here.
+
+| PR | Head | Scope |
+|---|---|---|
+| #19 | 13ec1ac4103e40125fbd20afd3951006a4afaa33 | Inventory |
+| #20 | 49c2d54fd165a41f5ff6086a1570cee23c1383e4 | PostgreSQL and backups |
+| #21 | 0e1fde650c693bf738b0918e0e404563cbbe0749 | GitHub access |
+| #22 | 08e9bbc8207c0333e1089be3934d24119dc838f7 | Encrypted offline proof |
+| #23 | 8def4c8fb4b14ab60753d5d60297706dd01bead8 | Sync rehearsal |
+| #24 | 27db81e02933e83e703eb33ef802d1fb98646d7f | 3D exercise suggestions |
+| #25 | 8e5920f62fadef5c2d5c04041965307b61b95b9a | Review fixes |
+| #26 | bfb027e66e67136f572bccd009585ec1a5966268 | Shared filters and conflict UI |
+
+**Resume in order.** Check #22 through #26 against their immediate bases. Distinguish issues at each head from fixes later in #25. On a fresh Docker-mode frontend build of #26, run the unchanged private probe from the audit workspace with `node tests/phase1-audit/review22.mjs <absolute-dist-path>`. Verify reconnect, owner mismatch, local lock on storage failure and hidden drafts after logout. Run F1–F3, discard during sync, lock or server change during conflict, interrupted download readiness, private text after logout, 390 px dialogs and focus after each action. Record verdicts per SHA with severity and reproductions. If the private suite is absent, report the gap.
+
+**Next gate.** Resolve blockers with regression tests. Follow docs/proposals/frostos/README.md for item 07 and Study migration. Keep tracker data out of persistent browser storage until device checks pass. Real GitHub, Mac Docker, Drive, Tailscale, Brave, iPhone Safari and VoiceOver need explicit evidence. Keep source apps running until parity, migration and recovery are verified and the owner approves retirement.
+
+## 2026-12-28 · Handoff checkpoint
+
+Verified draft state, branches and heads with `gh pr list -R froster02/SurfSense --limit 12 --json number,title,headRefOid,headRefName,baseRefName,isDraft`. Documentation only. No build or tests run for this checkpoint. No merge, deployment or live data change.
+
+### Previous snapshot
+
 As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSense/pulls).
 
 | Work | State |

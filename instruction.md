@@ -10,6 +10,8 @@ GitHub keeps the fork link for history only. Every branch and PR belongs to `fro
 
 ## CURRENT HANDOFF
 
+**Resume from 2026-12-28.** Read the checkpoint in PROGRESS.md before older notes below. Verify live PR heads and bases, the working tree and the latest review evidence. Resume at the first unfinished check. Keep independent review separate from author tests. After each meaningful step or blocker, record the UTC time, PR and tested SHA, action, command, result, skips and next action. Push focused checkpoints to the owner fork before switching tasks or running low on context. Keep sensitive evidence outside Git. Never overwrite concurrent work.
+
 Updated 2026-12-27. Check GitHub before relying on any state here.
 
 - **Goal.** Replace the four source apps through 20 ordered draft PRs. Read `docs/proposals/frostos/README.md` first. Claude implements, Codex reviews, the owner approves merges. On 2026-12-27 Codex ran out of tokens and the owner asked Claude to take over its open tasks.
