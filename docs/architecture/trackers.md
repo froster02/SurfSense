@@ -27,7 +27,7 @@ The Trackers group in the sidebar lists Overview, Study Sprint, LeetCode, Health
 | Study Sprint | Progress, the next three questions, every topic with search and filters. Read-only: progress is marked in Study Sprint |
 | LeetCode | The first three due problems in the server's order, the whole queue with search, filter and sort, mastery |
 | Health & Sleep | Latest sleep with its date, seven days of sleep and steps, sleep, steps and workouts by date |
-| Gym | This week Monday to Sunday, by day and by type, and the logging form. It is a page over the Health connection |
+| Gym | This week Monday to Sunday, by day and by type, and the logging form. It is a page over the Health connection. Below it, [exercise suggestions](exercises.md), which need no connection |
 | Expenses | This month, days, categories, weeks, up to six months. Amounts can be hidden |
 
 **Priorities are fixed rules, not AI** ([`priorities.ts`](../../surfsense_local/frontend/src/features/trackers/overview/priorities.ts)): expired sign-ins, due reviews, the next question, a workout if none is recorded today, the latest sleep, this month's spending. Each gives its reason and opens a native page. The next question is a pending must-do, then one in a topic already begun, then source order.
@@ -43,6 +43,8 @@ The Trackers group in the sidebar lists Overview, Study Sprint, LeetCode, Health
 **What stays on screen.** Replies are checked field by field ([`tracker-readings.ts`](../../surfsense_local/frontend/src/features/trackers/tracker-readings.ts)): money and counts are whole and not negative, dates exist, weeks start on Monday, times carry an offset, a night's status fits its minutes, and totals the API guarantees agree. A reply that fails is reported on that tracker alone and shows nothing of itself. When a refresh fails within a look because the source, SurfSense or the reply is at fault, the last values stay with a notice naming their time, because nothing withdrew them. An expired sign-in, a disconnect or refused network access clears them at once, and a lost SurfSense session [locks the whole app](docker-access.md#when-a-request-is-refused). Values live in memory only. The one stored item is `surfsense:tracker-amounts:v1`, the choice to hide amounts.
 
 **Hidden amounts** covers every rupee figure in text, tables, chart readouts and accessible names, on Overview too. Percentages, purchase counts and bar lengths stay.
+
+**Search and filters** look and work alike on every list ([`filter-bar.tsx`](../../surfsense_local/frontend/src/features/trackers/filter-bar.tsx), [`search-match.ts`](../../surfsense_local/frontend/src/features/trackers/search-match.ts)). A search finds every word in any order. The number of rows left is announced after each change, and Clear filters puts the focus back in the search. What is typed stays in memory: it is not part of SurfSense search.
 
 **Forms.** A connection form closes when the owner leaves its page, so the key is not kept in the DOM; the project reference, which is not secret, is kept in memory. The gym draft survives a change of page and a failed save. After midnight it keeps the type and minutes and asks for a new review.
 
@@ -102,6 +104,6 @@ The queue includes all unmastered problems due through today in India, oldest du
 Full personal account verification, historical reconciliation and mobile device testing are pending. Source applications still handle study edits, LeetCode submissions and transaction entry. No general background daemon or shared-login migration is included.
 - Gym lists this week only, because the health read starts on Monday. Older workouts need a wider read.
 - The selected page is not kept across a reload; the app opens on the chat.
-- Tracker pages fit a phone-width window, but the chat keeps its 1168 px minimum, so reaching the Trackers group there takes sideways scrolling.
+- Tracker pages and dialogs fit a phone-width window. The chat keeps its 1168 px minimum and scrolls sideways there. Its first view holds the sidebar with the Trackers group.
 - Hiding amounts leaves percentages and bar lengths, which show proportions.
 - While a page stays open and visible, an account disconnected elsewhere can stay on it for up to a minute, until the next poll. If that poll fails too, the dated values stay until the look ends.

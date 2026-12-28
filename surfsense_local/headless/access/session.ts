@@ -22,14 +22,20 @@ export function issue(key: Buffer, version: number, now: number): string {
 }
 
 export function valid(key: Buffer, token: string | undefined, version: number, now: number): boolean {
+  return secondsLeft(key, token, version, now) > 0
+}
+
+/** How long this session still holds; 0 for one that does not. */
+export function secondsLeft(key: Buffer, token: string | undefined, version: number, now: number): number {
   const parts = token?.split(".") ?? []
-  if (parts.length !== 3) return false
+  if (parts.length !== 3) return 0
   const [tokenVersion, issued, signature] = parts
   const expected = Buffer.from(sign(key, `${tokenVersion}.${issued}`))
   const given = Buffer.from(signature)
-  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return false
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return 0
   const age = now / 1000 - Number(issued)
-  return Number(tokenVersion) === version && age >= 0 && age < MAX_AGE_SECONDS
+  if (Number(tokenVersion) !== version || !(age >= 0)) return 0
+  return Math.max(0, MAX_AGE_SECONDS - age)
 }
 
 // Strict: no other site's page, link or redirect carries it. A sign-in's

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- The proof of the offline copy (ADR 0100), run by hand on each device. Not part of the app. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="manifest" href="/src/features/offline/check/check.webmanifest" />
+    <link rel="stylesheet" href="/src/features/offline/check/check.css" />
+    <title>Offline check</title>
+  </head>
+  <body>
+    <main>
+      <h1>Offline check</h1>
+      <p>
+        This tests how this device keeps an encrypted copy. It uses invented
+        records only. Do not type anything private.
+      </p>
+      <p id="message" role="status"></p>
+      <dl id="facts"></dl>
+
+      <section data-when="new locked">
+        <h2>Sign in</h2>
+        <p>Opens the copy again for the owner’s GitHub account.</p>
+        <button id="sign-in">Continue with GitHub</button>
+        <button id="trust">I am signed in, open the copy</button>
+      </section>
+
+      <section data-when="open">
+        <h2>Download</h2>
+        <p>Stores 200 invented records, then reads each one back.</p>
+        <button id="download">Download</button>
+      </section>
+
+      <section data-when="open">
+        <h2>Edit</h2>
+        <label for="note">Invented note</label>
+        <textarea id="note" rows="2" autocomplete="off"></textarea>
+        <button id="save">Save on this device</button>
+        <h3 id="waiting">Waiting to be sent</h3>
+        <ol id="edits" aria-labelledby="waiting"></ol>
+        <p>
+          Syncing is a rehearsal. FrostOS keeps these invented notes in a file
+          of its own, which no tracker reads. It also runs by itself when the
+          connection returns.
+        </p>
+        <button id="send">Sync now</button>
+      </section>
+
+      <section data-when="open">
+        <h2 id="decide">To decide</h2>
+        <p>
+          A note that was changed in two places waits here. Nothing is replaced
+          until you choose.
+        </p>
+        <ul id="conflicts" aria-labelledby="decide"></ul>
+      </section>
+
+      <section data-when="open">
+        <h2 id="notes">Notes</h2>
+        <ul id="records" aria-labelledby="notes"></ul>
+      </section>
+
+      <section data-when="open">
+        <h2>Lock</h2>
+        <button id="short">End this session in two minutes</button>
+        <button id="sign-out">Sign out</button>
+      </section>
+
+      <button id="copy">Copy the results</button>
+    </main>
+    <script type="module" src="/src/features/offline/check/main.ts"></script>
+  </body>
+</html>

@@ -1,8 +1,8 @@
 import { useId } from "react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
 import { intl } from "@/i18n/intl"
+import { FilterBar } from "../filter-bar"
 import type { QueuedProblem } from "../tracker-readings"
 import { ProblemList } from "./problem-list"
 import {
@@ -27,10 +27,6 @@ export function FullQueue({
   const { open } = view
   const id = useId()
   const set = (change: Partial<QueuePanel>) => onView({ ...view, ...change })
-  const search = intl.formatMessage({
-    id: "trackers_reviews_search_label",
-    defaultMessage: "Search problems",
-  })
   const changed =
     view.query !== "" ||
     view.due !== FOLDED_QUEUE.due ||
@@ -60,17 +56,25 @@ export function FullQueue({
             )}
       </Button>
       <div id={id} hidden={!open} className="grid gap-4 [&[hidden]]:hidden">
-        <div
-          role="search"
-          className="grid gap-2 @lg:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))_auto]"
+        <FilterBar
+          label={intl.formatMessage({
+            id: "trackers_reviews_search_label",
+            defaultMessage: "Search problems",
+          })}
+          query={view.query}
+          onQuery={(query) => set({ query })}
+          filtering={changed}
+          onClear={() => onView({ ...FOLDED_QUEUE, open })}
+          status={intl.formatMessage(
+            {
+              id: "trackers_reviews_matches_status",
+              defaultMessage:
+                "{count, plural, one {# problem} other {# problems}}",
+            },
+            { count: rows.length }
+          )}
+          className="@lg:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))]"
         >
-          <Input
-            type="search"
-            aria-label={search}
-            placeholder={search}
-            value={view.query}
-            onChange={(event) => set({ query: event.target.value })}
-          />
           <Select
             aria-label={intl.formatMessage({
               id: "trackers_reviews_filter_label",
@@ -123,18 +127,7 @@ export function FullQueue({
               })}
             </option>
           </Select>
-          {changed ? (
-            <Button
-              variant="ghost"
-              onClick={() => onView({ ...FOLDED_QUEUE, open })}
-            >
-              {intl.formatMessage({
-                id: "trackers_filter_clear_button",
-                defaultMessage: "Clear filters",
-              })}
-            </Button>
-          ) : null}
-        </div>
+        </FilterBar>
         {rows.length > 0 ? (
           <ProblemList
             label={intl.formatMessage({
@@ -145,7 +138,7 @@ export function FullQueue({
             today={today}
           />
         ) : (
-          <p role="status" className="text-sm text-muted-foreground">
+          <p className="py-6 text-center text-sm text-muted-foreground">
             {intl.formatMessage({
               id: "trackers_reviews_filter_empty",
               defaultMessage: "No problem matches these filters.",

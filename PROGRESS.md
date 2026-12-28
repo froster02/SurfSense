@@ -6,7 +6,7 @@ What is happening now, then the work log. Read "Now" first.
 
 ## Now
 
-As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSense/pulls).
+As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSense/pulls).
 
 | Work | State |
 |---|---|
@@ -23,13 +23,114 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Daily planner | Draft stacked on #15. Routine-only scheduling and explicit manual saves |
 | Google Calendar availability | API #17 stacked on #16. Planner controls stacked on #17. Live OAuth setup pending |
 | FrostOS item 01: baseline and feature inventory | Draft stacked on #18, waiting for Codex's review. No tracker can retire yet |
-| FrostOS item 03: GitHub sign-in and ownership | Draft stacked on item 02. Review fix for sessions after a recovery pushed. Tested against a stand-in GitHub; needs the owner's OAuth app |
+| FrostOS item 03: GitHub sign-in and ownership | PR #21 approved by Codex at `0e1fde65`, not merged. Tested against a stand-in GitHub; needs the owner's OAuth app |
+| FrostOS item 04: encrypted offline copy | Draft PR #22 stacked on item 03. Codex's four findings fixed, waiting for the re-review. The iPhone check waits for the owner |
+| FrostOS item 05: offline sync engine | Draft stacked on item 04, invented notes only, waiting for Codex's review. No tracker uses it |
+| Exercise suggestions with a 3D view on the Gym page | Draft stacked on item 05, waiting for Codex's review |
+| Review of PRs #22 to #24 in Codex's place, with fixes | Draft PR #25 stacked on the exercises. Codex reviewed `8e5920f6` and asked for two exercise fixes; both are in, waiting for the re-review |
+| FrostOS item 06: shared UI | Draft PR #26 stacked on #25. Codex reviewed `bfb027e6` and then `3445d056`. Its three fixes and the one for overlapping downloads are in, waiting for the re-review |
 | FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · PR #26: two tabs downloading at once
+
+- **Where.** Branch `claude/project-thread-3ao7lp-shared-ui`, on top of the reviewed head `3445d056`. PR #25 is unchanged.
+- **Reproduced.** Tab A writes its first records and pauses. Tab B downloads everything and finishes. A goes on and finishes. The copy then said Ready for A, with records from both.
+- **Fix.** The whole download, from taking Ready back through every write and the reading back to saying Ready again, runs under one browser lock (`download.ts`). A second download waits. A failure or a closed tab lets the next one in, and the copy stays unready until a whole one is done. The sync keeps its own lock, so edits are saved and sent during a download.
+- **Regression in Chromium.** `surfsense_local/acceptance/offline-download.test.ts`, on the built pages, with Settings open in a third tab: two overlapping tabs, a replacement cut short and retried, a waiting download after the first tab is closed, and a sign-out with one running and one waiting. On the build of `3445d056` the overlap test fails with Ready from A and records from A and B; now all 200 records and Ready come from B. The Settings panel is now covered in the acceptance suite.
+- **Tests, on Node 22.24.0.** Two new unit tests failed without the lock. Offline: 84 passed. Chromium acceptance: 25 passed. Full desktop project: 2061 passed, 63 skipped, 7 failed, the same 7 in `voices/server-voices.test.tsx` as before. Docker mode: 63 passed. Types, lint of the offline code and docs passed. Codex's `review22.mjs`, unmodified, passes 5 of 5 on a new Docker-mode build. Backend tests were not run again: no backend file changed.
+- **Codex's F1 to F3 again, in Chromium at 1280 and 390 px.** F1 and F3 passed. F2 passed except for the two points below. Zero values, reversed replies and midnight in India from another timezone are covered by the unit tests only.
+- **Left for a separate PR.** Refresh on a tracker page loses the keyboard focus while it runs. Selects show focus only by the colour of their border, which is weaker than the ring other controls have.
+- **Not run.** VoiceOver, an iPhone, Safari, Brave, the packaged desktop app, the container image, and sign-in against GitHub itself.
+
+## 2026-12-28 · Codex's review of PR #26: three faults in the offline copy
+
+- **Where.** Branch `claude/project-thread-3ao7lp-shared-ui`, on top of the reviewed head `bfb027e6`. The exercise fixes of PR #25 are merged in, not copied.
+- **HIGH, stale choice.** A conflict left open could accept a value chosen for an older version. The version shown is now checked in the same transaction that settles the record. If it changed, nothing is written, the edit keeps waiting, and the panel shows the current value with nothing picked and asks again. A lock or a sign-out empties the open question, and a settlement already on its way writes nothing.
+- **MEDIUM, readiness.** Settings kept saying Ready while another tab replaced the download. Every change of the copy is now told to the other tabs. The open panel drops Ready when the replacement starts, stays that way if it is cut short, and says Ready again only after a whole download was read back and the offline page is kept.
+- **MEDIUM, expiry.** The compiled message lost the hour ("Dec 28, 2026, 41."). The date and time now come from the locale's own medium date and short time: "Dec 28, 2026, 6:41 AM".
+- **Failed first.** The new cases for all three faults failed on the old code. In Chromium the old build also failed them: a date without a time, Ready still shown during a cut download, and no word of the conflict in the open panel.
+- **Interface tests.** Offline: 82 passed. Full desktop project: 2059 passed, 63 skipped, 7 failed. The 7 are all in `voices/server-voices.test.tsx`, which this branch does not touch; they fail the same way on `bfb027e6`. They were run with Node 22, and the cause was not looked into. Docker mode: 63 passed.
+- **Other tests.** Backend exercises, sync, trackers and intelligence: 330 passed, 1 skipped (needs the Study source page). Sign-in service: 35 passed. Types, lint of the offline code, translations, docs and the inventory check passed. Chromium acceptance: 21 passed. Codex's `review22.mjs`, unmodified, passes 5 of 5 on a new Docker-mode build.
+- **Codex's F1 to F3, in Chromium with the real backend and invented sources.** F1: 18 checks passed; the answer kept streaming, and the draft, sidebar and right panel survived a tour of every tracker page. F2 at 1280 and 390 px: no sideways overflow, every control named and at least 40 px high on touch, and no amount in text, names, titles, chart readouts or copied text once hidden. F3 at 1280 and 390 px: 41 checks each, covering the stale choice, the cut download, offline retry, a discard during a held sync, expiry, remote lock and logout, with the focus checked after each.
+- **Found, not fixed.** Refresh on a tracker page is switched off while it runs, so the keyboard focus falls back to the page. It is older than this branch.
+- **Limits.** Two tabs downloading at once can still mix their records; see Known gaps in `docs/architecture/offline-sync.md`. The browser checks of the Settings panel were run from a scratch script and are not in the repository's acceptance suite.
+- **Not run.** VoiceOver, an iPhone, Safari, Brave, the packaged desktop app, the container image, and sign-in against GitHub itself.
+
+## 2026-12-28 · Codex's review of PR #25: two exercise findings
+
+- **Where.** Branch `claude/project-thread-3ao7lp`, on top of the reviewed head `8e5920f6`. Codex confirmed the eight earlier fixes and asked for two more.
+- **HIGH, injuries.** "legs I twisted my knee" still got five exercises. The guard now also knows what commonly happens to a body part (twisted, tweaked, rolled, pulled, popped, gave out, "something is wrong with my knee") and more named injuries. The answer is empty, with the same note to ask a doctor or physiotherapist.
+- **MEDIUM, exclusions.** "chest without machines, cables or dumbbells" ruled out only machines, because commas were dropped before the list was read. Every item now counts. Also fixed on the way: "no weights, machines or cables" asked for machines and cables, and "without a cable machine" asked for machines.
+- **Choice.** A bare "no barbell, dumbbells" now rules out both. "Only", "just", "with" or a movement after the comma ask for it.
+- **Checks.** 39 of the new cases failed on the old code. Exercises, sync, trackers, intelligence and egress in the backend: 331 passed, 1 skipped (needs the Study source page). The eight earlier regressions pass again: offline and exercises interface 69, backup units 20, recovered sync 2, recovered sessions 7, and the real backup containers 8, which cover the 3D files left out of a backup.
+- **Limits.** The words are a fixed English list, so unusual wording can still be missed.
+
+## 2026-12-27 · FrostOS item 06: shared UI
+
+- **Where.** Branch `claude/project-thread-3ao7lp-shared-ui`, stacked on PR #25. The owner chose to start it on Claude's review, before Codex's.
+- **Already there, kept.** Overview, chat drafts, navigation, stale notices, the India day and hidden amounts. Their tests pass unchanged, except two lines added to the LeetCode page's.
+- **Search and filters.** Study and LeetCode share one bar. Words match in any order, the result count is announced on both, and Clear filters no longer drops the keyboard focus.
+- **Offline copy in Settings › Access.** Readiness, waiting changes, Sync now, conflict review field by field, and discarding a change the server refused. Only for one GitHub account, in a browser that opened a copy. Invented notes only; no tracker value is stored in a browser.
+- **Sync engine.** A refused edit is now marked on the device, so it can be shown and discarded alone.
+- **Found and fixed in the browser.** At phone width the chat's 1168 px minimum widened the whole document, so Settings opened mostly off the screen. The chat now scrolls inside its own area. After a decision the focus fell to the dialog; it now goes to the section's heading. Selects had 14 px text, which makes an iPhone zoom in.
+- **Checks.** New tests for refused edits and the lost focus failed first. Desktop-mode interface tests of offline, trackers, dashboard, settings, access and startup: 497 passed, 43 skipped. Docker mode: 63 passed. Offline tests again after the last fix: 73 passed. Chromium acceptance: 21 passed. Codex's `review22.mjs`, unmodified, passes on the new build. Types, lint, translations and docs passed. By hand in Chromium with the real backend, at 1280 and 390 px: no sideways overflow on Study, LeetCode and Expenses, every control there at least 40 px high on touch, no rupee figure in the page once hidden, and a conflict decided by keyboard alone.
+- **Not run.** VoiceOver, an iPhone, Safari, Brave, the packaged desktop app, the full desktop suite, the container build. Screen reader names were read from Chromium's accessibility tree only. A chat draft during a tour of the trackers is covered by unit tests, not in the browser, because no model was set up there.
+
+## 2026-12-27 · Review of PRs #22, #23 and #24 in Codex's place
+
+- **Why.** Codex ran out of tokens, and the owner asked Claude to take over its open tasks. A different Claude session wrote the code under review. It is the same model, so this is weaker than Codex's independent review.
+- **Where.** Branch `claude/project-thread-3ao7lp`, stacked on #24 at `27db81e0`. The three reviewed branches are unchanged.
+- **#22 at `08e9bbc8`.** Codex's four findings are closed: its script `review22.mjs`, unmodified, passes 5 of 5 on a fresh build. One new finding, MEDIUM: a tab left open blocked the next version of the device database, and with it a sign-out made in another tab.
+- **#23 at `8def4c8f`.** Retries, lost answers, kills, two tabs, two devices, revocation and deletions held. Three findings, all MEDIUM for a rehearsal:
+  - A recovered store that had grown past a device's place was not noticed, so the device silently missed records. A recovery now gives the store a new identity.
+  - A full device could not take in the server's answer although room was set aside, and it said the server could not be reached.
+  - A note too long for the server was saved, refused at every sync and held up its record for good. It is now refused before it is kept.
+- **#24 at `27db81e0`.** One HIGH finding: "my knee is sore", "tendonitis", "fracture" and others still got exercises, against ADR 0102. Two MEDIUM: "without machines or cables" asked for cables, and every six-hour backup held the downloaded 3D files, up to 300 MB. One LOW: "push ups" did not find Push Up.
+- **Checks.** Each fix has a test that failed first, except leaving the 3D files out of backups, which only the container test covers. Sync, exercises, egress and trackers in the backend: 144 passed, 1 skipped. Offline interface: 62 passed. Chromium: 21 passed. Access service: 70 passed, before the fixes, which do not touch it. Backup units 20, recovered sessions 7, recovered sync 2 passed.
+- **Not run.** iPhone, Safari, Brave, Tailscale, real GitHub sign-in, the packaged desktop app, the full desktop suite.
+- **Before a tracker uses the sync (item 08).** A device must be able to join a recovered store with its waiting edits, and long notes need more than 48 KB.
+
+## 2026-12-27 · Exercise suggestions
+
+- **Where.** Branch `claude/project-thread-uwersl-exercises`, stacked on item 05. ADR 0102 and `docs/architecture/exercises.md`. The owner asked for it; it is not a roadmap item.
+- **Added.** On the Gym page the owner types what to train, such as "5 chest exercises with dumbbells", and gets exercises from a list of 680, taken from talktofit-3d-exercises at commit `bb23e63e`. Each opens in 3D with the working muscles coloured and common mistakes to try. Nine translations.
+- **Rules.** Fixed rules read the ask, no model. Words that were not used are shown. An ask about pain or an injury gets no exercises. No tracker record is read or written.
+- **Network.** The list ships with the app. A 3D file is downloaded from GitHub on first opening, after consent, at that fixed commit, and kept. The first one took about 2.6 MB.
+- **Checks.** 43 new backend tests; with the tracker, intelligence, egress and sync tests 257 passed, 1 skipped. Bundling 12 passed. Desktop interface tests of exercises, trackers, egress and settings: 342 passed, 2 skipped. Docker mode 246 passed. Types, lint, formatting and docs passed.
+- **Seen working.** In Chromium on the Docker-mode build with the real backend and the real download: suggestion, consent, both figures, desktop and phone width.
+- **Not run.** The packaged desktop app, Safari, an iPhone, the full image. The ask is read in English only, and the equipment is partly derived.
+
+## 2026-12-27 · FrostOS item 05: offline sync engine
+
+- **Where.** Branch `claude/project-thread-uwersl`, stacked on item 04 (PR #22) at `08e9bbc8`. ADR 0101 and `docs/architecture/offline-sync.md`.
+- **Added.** A rehearsal of the sync on `/offline-check.html`. The device writes an edit and its numbered, sealed operation at once. The server proves owner and device by opening the seal, then changes the record and keeps a receipt in one transaction, so a retry changes nothing. Edits of different fields merge. Edits of the same field, and an edit against a deletion, wait for the owner.
+- **Kept apart.** Its own routes, its own file `sync/rehearsal.db` with encrypted contents, and its own stores in the browser. The store's name is part of the seal. No tracker, no PostgreSQL and no real record is touched.
+- **Changed.** `replay.ts` is gone; the sync took over its rules and tests. The browser database moved to version 2 and drops the invented notes of version 1.
+- **Checks.** 31 tests of the rules and routes, 58 of the browser side, and 11 more in Chromium with the real access service and the real routes: lost requests and answers, the server killed three times during 30 notes, the browser killed before it noted an answer, two tabs with and without Web Locks, two devices, a deletion against a late edit, and a sign-out everywhere in the middle. The ten tests of item 04 and Codex's unchanged `review22.mjs` pass on this build. Removing the receipt, its content check, the write lock, the version check or the deletion rule each made a backend test fail.
+- **Not run.** An iPhone, Safari, Brave, Tailscale, the full image. The committed suite has no Caddy in it. Known gaps are listed in the architecture doc; the main one is that a recovery does not yet give a store a new identity.
+
+## 2026-12-27 · FrostOS item 04: encrypted offline copy
+
+- **Where.** Branch `feature/frostos-04-offline-recovery`, stacked on item 03 (PR #21) at `0e1fde65`.
+- **Added.** `/access/device-key`, which gives a live GitHub session the key for this device, the same one after every sign-in. In the browser, an encrypted store for records and unsent edits, a lock on sign-out, expiry, a clock set back or a damaged authorization, a session check before each edit is sent, and a versioned cache of the page's own files. `/offline-check.html` proves it with invented records and is what the owner runs on real devices. ADR 0100 and `docs/architecture/offline-copy.md`.
+- **Changed.** Signing out works without a connection: the copy locks at once, and the server's session ends before the app opens again.
+- **Found.** Chromium reports the same free storage whatever the device has left, so a warning based on it would never come. A download sets 5 MB aside instead, which an edit on a full device takes.
+- **Checks.** Counts are in the pull request. Chromium through real Caddy with a stand-in GitHub passed: restart without a server, two tabs, back navigation, no readable text in the browser's files, another account, revocation from another device, a frozen page past its session, the process killed while writing, a full disk quota, and an incomplete and a complete update. That script is not in the repository, because it needs a Caddy binary and Playwright.
+- **Not run.** An iPhone, Safari, Brave, Tailscale, GitHub itself, a real nearly full device. The app itself does not open offline yet, and no tracker record is stored in a browser.
+
+**Follow-up, Codex's review of `232e9b96`.** Four findings, all reproduced first with Codex's own script `review22.mjs`: 4 of its 5 cases failed on the old build and all 5 pass on the new one, script unchanged.
+
+- **Revoked while away.** The page redrew on reconnect without asking the server. It now asks when it opens, reconnects or is looked at, and every minute. A refusal locks every tab; no answer or a 5xx does not.
+- **Another owner or key** was refused but left the copy open. It now locks every tab and keeps the encrypted edits.
+- **Sign-out with a full localStorage** stopped before the lock. The lock now always runs, and the sign-out still owed is kept in the device store as well, by a deletion that needs no room.
+- **An unsaved note** stayed in other tabs after a lock. Every lock now empties it.
+- **Also found.** Sending edits could open a copy again that another tab had just locked. Asking again now never opens a locked copy or moves its end. A sign-in pressed while a sign-out was owed would have been ended by it; the debt is paid first.
+- **Added.** `surfsense_local/acceptance/`, ten Chromium tests against the real access service, and the workflow that runs them. Nine of the ten fail on the old build.
 
 ## 2026-12-27 · FrostOS item 03: GitHub sign-in and ownership
 

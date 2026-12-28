@@ -38,33 +38,22 @@ export function TopicList({
         topics={topics}
         filters={filters}
         filtering={filtering}
+        count={count}
         onChange={(filters) => onView({ filters, chosen: {} })}
       />
-      <div className="flex flex-wrap items-center gap-2">
-        <p role="status" className="text-xs text-muted-foreground">
-          {intl.formatMessage(
-            {
-              id: "trackers_study_matches_status",
-              defaultMessage:
-                "{count, plural, one {# question} other {# questions}}",
-            },
-            { count }
-          )}
-        </p>
-        <div className="ml-auto flex gap-1">
-          <Button variant="ghost" size="sm" onClick={() => setAll(true)}>
-            {intl.formatMessage({
-              id: "trackers_study_expand_button",
-              defaultMessage: "Expand all",
-            })}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => setAll(false)}>
-            {intl.formatMessage({
-              id: "trackers_study_collapse_button",
-              defaultMessage: "Collapse all",
-            })}
-          </Button>
-        </div>
+      <div className="flex justify-end gap-1">
+        <Button variant="ghost" size="sm" onClick={() => setAll(true)}>
+          {intl.formatMessage({
+            id: "trackers_study_expand_button",
+            defaultMessage: "Expand all",
+          })}
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => setAll(false)}>
+          {intl.formatMessage({
+            id: "trackers_study_collapse_button",
+            defaultMessage: "Collapse all",
+          })}
+        </Button>
       </div>
       {shown.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">

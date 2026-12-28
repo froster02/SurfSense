@@ -2,12 +2,13 @@
 // request, and the app reaches /access/* for its sign-in screen (ADR 0074).
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http"
 
+import { deviceKey, isDevice } from "./device-key.ts"
 import { CALLBACK, GitHubSignIn, type GitHubAccount } from "./github-sign-in.ts"
 import { endEverySession, sessionVersion } from "./github-session-version.ts"
 import { GuessLimit } from "./guess-limit.ts"
 import { hostName, isHostRequest } from "./host-request.ts"
 import { checkPassword, MIN_LENGTH, readPassword, setPassword } from "./password-store.ts"
-import { clearedCookieHeader, cookieHeader, issue, readCookie, sessionKey, valid } from "./session.ts"
+import { clearedCookieHeader, cookieHeader, issue, readCookie, secondsLeft, sessionKey, valid } from "./session.ts"
 import { allowedHost, verify } from "./verify.ts"
 
 const MAX_BODY_BYTES = 4096
@@ -145,24 +146,36 @@ export function startAccess(options: AccessOptions): Promise<Server> {
   /** The browser is back from GitHub: a session for the owner, or the sign-in again. */
   async function finishGitHub(raw: IncomingMessage, response: ServerResponse, request: Request, url: URL) {
     if (!github || request.host !== origin?.host) return end(response, 404)
-    const outcome = await github.finish(url.searchParams, raw.headers.cookie, Date.now())
+    const { outcome, page } = await github.finish(url.searchParams, raw.headers.cookie, Date.now())
     const cookies = [github.clearedCookie()]
     if (outcome === "owner") {
       cookies.push(cookieHeader(issue(key, sessionVersion(options.dataDir), Date.now()), secure(request)))
     }
     end(response, 303, {
-      Location: outcome === "owner" ? "/" : `/?sign-in=${outcome}`,
+      Location: outcome === "owner" ? page : `${page}?sign-in=${outcome}`,
       "Set-Cookie": cookies,
       "Referrer-Policy": "no-referrer",
     })
   }
 
-  function startGitHub(response: ServerResponse, request: Request) {
+  async function startGitHub(raw: IncomingMessage, response: ServerResponse, request: Request) {
     if (!github || !origin) return end(response, 404)
     // The cookie and GitHub's return belong to the one address.
     if (request.host !== origin.host) return end(response, 200, {}, { url: `${origin.origin}/` })
-    const { url, cookie } = github.start(Date.now())
+    const { page } = await readJson(raw)
+    const { url, cookie } = github.start(Date.now(), page)
     end(response, 200, { "Set-Cookie": cookie }, { url })
+  }
+
+  /** For the offline copy, and to learn before a replay whether this session still holds. */
+  async function giveDeviceKey(raw: IncomingMessage, response: ServerResponse, request: Request) {
+    if (!options.github) return end(response, 404)
+    const { device } = await readJson(raw)
+    const left = Math.floor(secondsLeft(key, request.token, sessionVersion(options.dataDir), Date.now()))
+    if (left <= 0) return end(response, 403)
+    if (!isDevice(device)) return end(response, 422)
+    const { userId } = options.github
+    end(response, 200, {}, { key: deviceKey(options.secret, userId, device), owner: userId, expiresInSeconds: left })
   }
 
   const server = createServer(async (raw, response) => {
@@ -201,7 +214,8 @@ export function startAccess(options: AccessOptions): Promise<Server> {
       if (!sameOrigin(raw, request.host)) return end(response, 403)
       const fromHost = isHostRequest(request.host, request.client, options.gateway())
       if (!fromHost && !allowedHost(request.host, allowedHosts)) return end(response, 403)
-      if (url.pathname === "/access/github/start") return startGitHub(response, request)
+      if (url.pathname === "/access/github/start") return await startGitHub(raw, response, request)
+      if (url.pathname === "/access/device-key") return await giveDeviceKey(raw, response, request)
       if (url.pathname === "/access/sign-out-everywhere" && github) {
         if (!signedIn(request)) return end(response, 403)
         endEverySession(options.dataDir)

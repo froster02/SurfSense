@@ -12,6 +12,7 @@ import { AmountsToggle } from "./expenses/amount"
 import { useAmountsHidden } from "./expenses/amounts-visibility"
 import { ExpensesPage } from "./expenses/expenses-page"
 import { GymPage } from "./gym/gym-page"
+import { ExercisePanel } from "@/features/exercises/exercise-panel"
 import { useGymLog } from "./gym/use-gym-log"
 import { HealthPage } from "./health/health-page"
 import { formatClock, formatLongDay, indiaDay } from "./india-time"
@@ -184,7 +185,7 @@ export function TrackerPage({
       hidden={!active}
       // The columns around it make room by this: see dashboard-shell.tsx.
       data-trackers-open={active || undefined}
-      className="@container flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto pointer-coarse:[&_button]:min-h-10 pointer-coarse:[&_button]:min-w-10 pointer-coarse:[&_select]:min-h-10 [&[hidden]]:hidden"
+      className="@container flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto pointer-coarse:[&_[data-slot=input]]:min-h-10 pointer-coarse:[&_button]:min-h-10 pointer-coarse:[&_button]:min-w-10 pointer-coarse:[&_select]:min-h-10 [&[hidden]]:hidden"
     >
       <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-4 p-4 @2xl:p-6">
         <div className="flex flex-wrap items-center gap-2">
@@ -284,6 +285,12 @@ export function TrackerPage({
               <PageSkeleton />
             ))}
         </PanelBoundary>
+        {/* Needs no tracker: it works while Health is away or not connected. */}
+        {view === "gym" ? (
+          <PanelBoundary>
+            <ExercisePanel active={active} />
+          </PanelBoundary>
+        ) : null}
         {feed && (feed.reading || feed.status !== "loading") ? (
           <ConnectionFooter
             feed={feed}

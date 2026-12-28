@@ -6,6 +6,8 @@ import os
 from functools import lru_cache
 
 from cryptography.fernet import Fernet, InvalidToken
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from shared.config import get_storage_settings
 
@@ -43,6 +45,13 @@ def _secret() -> str:
 def install_digest(purpose: str) -> bytes:
     """32 bytes stable for this install and `purpose`, revealing nothing of the secret."""
     return hmac.new(_secret().encode(), purpose.encode(), hashlib.sha256).digest()
+
+
+def derived_key(salt: str, purpose: str) -> bytes:
+    """The HKDF-SHA256 key Node's hkdfSync gives for the same words."""
+    return HKDF(
+        algorithm=hashes.SHA256(), length=32, salt=salt.encode(), info=purpose.encode()
+    ).derive(_secret().encode())
 
 
 def _file_secret() -> str:

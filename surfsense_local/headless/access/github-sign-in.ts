@@ -17,6 +17,8 @@ export type GitHubAccount = {
 export type Outcome = "owner" | "refused" | "failed"
 
 export const CALLBACK = "/access/github/callback"
+// The pages a sign-in may return to. Never an address the request names.
+const PAGES = ["/", "/offline-check.html"]
 const STATE_COOKIE = "surfsense_github_state"
 // As long as GitHub keeps its code.
 const PENDING_MS = 10 * 60_000
@@ -33,19 +35,19 @@ function same(a: string, b: string): boolean {
 
 export class GitHubSignIn {
   private account: GitHubAccount
-  private pending = new Map<string, { verifier: string; until: number }>()
+  private pending = new Map<string, { verifier: string; until: number; page: string }>()
 
   constructor(account: GitHubAccount) {
     this.account = account
   }
 
   /** Where to send the browser, and the cookie that ties the answer to it. */
-  start(now: number): { url: string; cookie: string } {
+  start(now: number, page?: unknown): { url: string; cookie: string } {
     for (const [state, { until }] of this.pending) if (until <= now) this.pending.delete(state)
     if (this.pending.size >= MAX_PENDING) this.pending.delete(this.pending.keys().next().value as string)
     const state = random()
     const verifier = random()
-    this.pending.set(state, { verifier, until: now + PENDING_MS })
+    this.pending.set(state, { verifier, until: now + PENDING_MS, page: PAGES.find((known) => known === page) ?? PAGES[0] })
     const url = new URL("/login/oauth/authorize", this.account.web ?? "https://github.com")
     url.search = new URLSearchParams({
       client_id: this.account.clientId,
@@ -62,23 +64,25 @@ export class GitHubSignIn {
   }
 
   /** Settles a return from GitHub. Each start is used once, right or wrong. */
-  async finish(query: URLSearchParams, cookies: string | undefined, now: number): Promise<Outcome> {
+  async finish(query: URLSearchParams, cookies: string | undefined, now: number): Promise<{ outcome: Outcome; page: string }> {
     const state = query.get("state") ?? ""
     const held = cookies
       ?.split(";")
       .map((part) => part.trim())
       .find((part) => part.startsWith(`${STATE_COOKIE}=`))
       ?.slice(STATE_COOKIE.length + 1)
-    if (!state || !held || !same(state, held)) return "failed"
+    const answer = (outcome: Outcome, page = PAGES[0]) => ({ outcome, page })
+    if (!state || !held || !same(state, held)) return answer("failed")
     const flow = this.pending.get(state)
     this.pending.delete(state)
     const code = query.get("code")
-    if (!flow || flow.until <= now || !code) return "failed"
+    if (!flow || flow.until <= now || !code) return answer("failed", flow?.page)
     try {
-      return (await this.whoIs(code, flow.verifier)) === this.account.userId ? "owner" : "refused"
+      const owner = (await this.whoIs(code, flow.verifier)) === this.account.userId
+      return answer(owner ? "owner" : "refused", flow.page)
     } catch (error) {
       console.error(`[access] GitHub sign-in failed: ${(error as Error).message}`)
-      return "failed"
+      return answer("failed", flow.page)
     }
   }
 

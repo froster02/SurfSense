@@ -1,3 +1,4 @@
+import { matchesSearch } from "../search-match"
 import type { StudyItem, StudyTopic } from "../tracker-readings"
 
 export type StudyFilters = {
@@ -58,14 +59,13 @@ export function filterTopics(
   topics: StudyTopic[],
   { query, topic: name, difficulty, state, mustDo }: StudyFilters
 ): StudyTopic[] {
-  const wanted = query.trim().toLowerCase()
   return topics
     .filter((topic) => !name || topic.name === name)
     .map((topic) => ({
       ...topic,
       items: topic.items.filter(
         (item) =>
-          item.title.toLowerCase().includes(wanted) &&
+          matchesSearch(item.title, query) &&
           (!difficulty || item.difficulty === difficulty) &&
           (state === "all" || item.completed === (state === "completed")) &&
           (!mustDo || item.mustDo)

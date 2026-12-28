@@ -4,15 +4,20 @@ import json
 import os
 import secrets
 import shutil
+import sqlite3
 import subprocess
 import tarfile
+from contextlib import closing
 from pathlib import Path
+from uuid import uuid4
 
 from frostos_backup.archive import DUMP, FILES
 
 STAGING = ".frostos-restore"
 # Read by headless/access/github-session-version.ts.
 SESSIONS = "github-access.json"
+# One file per store, written by backend/modules/sync/ledger.py.
+SYNC = "sync"
 _COUNT = (
     "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace"
     " where n.nspname !~ '^pg_' and n.nspname <> 'information_schema'"
@@ -42,6 +47,7 @@ def restore(archive: Path, identity: str, data: Path) -> None:
             "The database could not be restored",
         )
         _end_earlier_sessions(staging / FILES)
+        _begin_other_histories(staging / FILES)
         for path in (staging / FILES).iterdir():
             path.rename(data / path.name)
     finally:
@@ -54,6 +60,13 @@ def _end_earlier_sessions(files: Path) -> None:
     state.unlink(missing_ok=True)
     with open(os.open(state, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as out:
         json.dump({"version": secrets.randbelow(2**48)}, out)
+
+
+def _begin_other_histories(files: Path) -> None:
+    """A device may have synced after the backup: it must notice, not mix the two."""
+    for store in (files / SYNC).glob("*.db"):
+        with closing(sqlite3.connect(store)) as connection, connection:
+            connection.execute("UPDATE history SET id = ?", (str(uuid4()),))
 
 
 def _require_empty(data: Path) -> None:

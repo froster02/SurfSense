@@ -46,6 +46,7 @@ from modules.embedding.huggingface.router import (
 from modules.embedding.router import router as embedding_router
 from modules.events.broker import EventBroker
 from modules.events.router import router as events_router
+from modules.exercises.routes import router as exercises_router
 from modules.folders.finish_deletes import finish_interrupted_deletes
 from modules.folders.router import router as folders_router
 from modules.health.router import router as health_router
@@ -87,6 +88,7 @@ from modules.plugins.routes import router as plugins_router
 from modules.resource_usage.router import router as resource_usage_router
 from modules.runtime_packs.office.router import router as office_pack_router
 from modules.source_scope.router import router as source_scope_router
+from modules.sync.routes import router as sync_router
 from modules.trackers.routes import router as trackers_router
 from modules.usage_statistics.activity_counts import begin_counting
 from modules.usage_statistics.kept import usage_statistics_kept
@@ -275,6 +277,7 @@ def create_app() -> FastAPI:
     app.include_router(health_router)
     app.include_router(intelligence_router)
     app.include_router(trackers_router)
+    app.include_router(sync_router)
     app.include_router(workspaces_router)
     app.include_router(documents_router)
     app.include_router(web_sources_router)
@@ -298,6 +301,7 @@ def create_app() -> FastAPI:
     app.include_router(job_pack_delivery_router)
     app.include_router(egress_router)
     app.include_router(embedding_router)
+    app.include_router(exercises_router)
     app.include_router(embedding_huggingface_router)
     app.include_router(resource_usage_router)
     if usage_statistics_kept():

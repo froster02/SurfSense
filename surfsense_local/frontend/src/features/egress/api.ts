@@ -298,6 +298,23 @@ function describeOne(destination: string, host: string, purpose?: string) {
       ),
     }
   }
+  if (purpose === "exercise_clip") {
+    return {
+      label: host,
+      title: intl.formatMessage({
+        id: "egress_exercise_clip_prompt_title",
+        defaultMessage: "Allow downloading 3D exercises?",
+      }),
+      body: intl.formatMessage(
+        {
+          id: "egress_exercise_clip_prompt_body",
+          defaultMessage:
+            "The first time you open an exercise in 3D, SurfSense downloads its files from {host}, which belongs to GitHub. The request sends your IP address and the names of the files, nothing else. You can turn this off any time in Settings › Network.",
+        },
+        { host }
+      ),
+    }
+  }
   // A search goes to a SearXNG server, which asks search engines in turn.
   if (purpose === "web_search") {
     return {

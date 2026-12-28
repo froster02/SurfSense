@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
 import { intl } from "@/i18n/intl"
+import { FilterBar } from "../filter-bar"
 import type { StudyTopic } from "../tracker-readings"
 import { difficultyLabel, mustDoLabel } from "./difficulty"
 import { NO_FILTERS, type StudyFilters } from "./study-plan"
@@ -10,11 +10,14 @@ export function StudyFilterBar({
   topics,
   filters,
   filtering,
+  count,
   onChange,
 }: {
   topics: StudyTopic[]
   filters: StudyFilters
   filtering: boolean
+  /** The questions that match. */
+  count: number
   onChange: (filters: StudyFilters) => void
 }) {
   const set = (change: Partial<StudyFilters>) =>
@@ -22,22 +25,26 @@ export function StudyFilterBar({
   const difficulties = [
     ...new Set(topics.flatMap((t) => t.items.map((item) => item.difficulty))),
   ]
-  const search = intl.formatMessage({
-    id: "trackers_study_search_label",
-    defaultMessage: "Search questions",
-  })
   return (
-    <div
-      role="search"
-      className="grid gap-2 @lg:grid-cols-2 @4xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]"
+    <FilterBar
+      label={intl.formatMessage({
+        id: "trackers_study_search_label",
+        defaultMessage: "Search questions",
+      })}
+      query={filters.query}
+      onQuery={(query) => set({ query })}
+      filtering={filtering}
+      onClear={() => onChange(NO_FILTERS)}
+      status={intl.formatMessage(
+        {
+          id: "trackers_study_matches_status",
+          defaultMessage:
+            "{count, plural, one {# question} other {# questions}}",
+        },
+        { count }
+      )}
+      className="@lg:grid-cols-2 @4xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]"
     >
-      <Input
-        type="search"
-        aria-label={search}
-        placeholder={search}
-        value={filters.query}
-        onChange={(event) => set({ query: event.target.value })}
-      />
       <Select
         aria-label={intl.formatMessage({
           id: "trackers_study_topic_label",
@@ -105,23 +112,14 @@ export function StudyFilterBar({
           })}
         </option>
       </Select>
-      <div className="flex gap-1">
-        <Button
-          variant={filters.mustDo ? "default" : "outline"}
-          aria-pressed={filters.mustDo}
-          onClick={() => set({ mustDo: !filters.mustDo })}
-        >
-          {mustDoLabel()}
-        </Button>
-        {filtering ? (
-          <Button variant="ghost" onClick={() => onChange(NO_FILTERS)}>
-            {intl.formatMessage({
-              id: "trackers_filter_clear_button",
-              defaultMessage: "Clear filters",
-            })}
-          </Button>
-        ) : null}
-      </div>
-    </div>
+      <Button
+        variant={filters.mustDo ? "default" : "outline"}
+        className="justify-self-start"
+        aria-pressed={filters.mustDo}
+        onClick={() => set({ mustDo: !filters.mustDo })}
+      >
+        {mustDoLabel()}
+      </Button>
+    </FilterBar>
   )
 }

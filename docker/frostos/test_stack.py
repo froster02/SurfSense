@@ -16,11 +16,12 @@ HERE = Path(__file__).resolve().parent
 MARKER = "invented-marker-7f3a"
 SEED_FILES = f"""
 import os, sqlite3
-os.makedirs("/data/data/workspaces"); os.makedirs("/data/models")
+os.makedirs("/data/data/workspaces"); os.makedirs("/data/models"); os.makedirs("/data/exercises")
 open("/data/data/workspaces/note.txt", "w").write("{MARKER}")
 open("/data/secret", "w").write("invented-app-secret")
 open("/data/github-access.json", "w").write('{{"version": 7}}')
 open("/data/models/weights.gguf", "w").write("downloaded again")
+open("/data/exercises/clip.bin", "w").write("downloaded again")
 db = sqlite3.connect("/data/surfsense.db")
 db.execute("pragma journal_mode=wal"); db.execute("pragma wal_autocheckpoint=0")
 db.execute("create table chats (body text)")
