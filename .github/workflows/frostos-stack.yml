@@ -1,0 +1,39 @@
+name: FrostOS Stack
+
+# PostgreSQL and encrypted backups (docs/architecture/frostos-stack.md): invented
+# records, throwaway containers, and a folder in place of Google Drive.
+
+on:
+  pull_request:
+    paths:
+      - 'docker/frostos/**'
+      - 'docker/surfsense/docker-compose.yml'
+      - 'docker/surfsense/.env.example'
+      - '.github/workflows/frostos-stack.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Back up and restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Schedule and retries
+        working-directory: docker/frostos/backup
+        run: python -m unittest discover -s tests -t .
+      - name: Apart from an installed SurfSense
+        run: python docker/frostos/test_isolation.py
+      # As root, so the test can give its folders to the container's user.
+      - name: Real containers
+        run: |
+          sudo docker/frostos/frostos.sh build backup
+          sudo python3 docker/frostos/test_stack.py

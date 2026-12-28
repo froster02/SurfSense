@@ -1,0 +1,70 @@
+# PostgreSQL for migrated trackers and encrypted backups, added to the app's own
+# compose file (docs/architecture/frostos-stack.md). Run through ./frostos.sh.
+# Not the app's own project, whose data volume an installed SurfSense uses.
+name: frostos
+
+services:
+  surfsense:
+    # The image has no arm64 build; Docker Desktop emulates it on Apple silicon.
+    platform: linux/amd64
+    networks: [default, trackers]
+
+  postgres:
+    image: postgres:16.16
+    environment:
+      POSTGRES_USER: frostos
+      POSTGRES_DB: trackers
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_INITDB_ARGS: --data-checksums
+    secrets: [postgres_password]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # No published port, and a network with no way in or out.
+    networks: [trackers]
+    healthcheck:
+      # Over TCP: the first start answers on the socket before it is ready.
+      test: [CMD, pg_isready, --host=127.0.0.1, --username=frostos, --dbname=trackers]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    stop_grace_period: 60s
+    restart: unless-stopped
+
+  backup:
+    # Compose resolves this from the first file's folder, docker/surfsense.
+    build: ../frostos/backup
+    image: froster02/frostos-backup:local
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: frostos
+      PGDATABASE: trackers
+      PGPASSFILE: /run/secrets/pgpass
+      # An rclone remote and folder, such as drive:FrostOS. Empty: no upload yet.
+      FROSTOS_DRIVE: ${FROSTOS_DRIVE:-}
+      RCLONE_CONFIG: /rclone/rclone.conf
+    secrets: [pgpass]
+    volumes:
+      # Writable, because SQLite needs its shared-memory file to read a live database.
+      - surfsense_data:/data
+      - ${FROSTOS_HOME:?Run this through docker/frostos/frostos.sh}/backups:/backups
+      - ${FROSTOS_HOME}/keys:/keys
+      - ${FROSTOS_HOME}/rclone:/rclone
+    networks: [default, trackers]
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+networks:
+  trackers:
+    internal: true
+
+volumes:
+  postgres_data:
+
+secrets:
+  postgres_password:
+    file: ${FROSTOS_HOME}/secrets/postgres_password
+  pgpass:
+    file: ${FROSTOS_HOME}/secrets/pgpass

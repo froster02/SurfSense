@@ -23,11 +23,25 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Daily planner | Draft stacked on #15. Routine-only scheduling and explicit manual saves |
 | Google Calendar availability | API #17 stacked on #16. Planner controls stacked on #17. Live OAuth setup pending |
 | FrostOS item 01: baseline and feature inventory | Draft stacked on #18, waiting for Codex's review. No tracker can retire yet |
+| FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-27 · FrostOS item 02: PostgreSQL and encrypted backups
+
+- **Where.** Branch `feature/frostos-02-mac-docker`, stacked on PR #19 at `fbd88583`.
+- **Added.** `docker/frostos/`: a compose file that adds PostgreSQL 16 and a backup service to the app's own, a wrapper that keeps private files in `~/.frostos`, and the backup, upload, status and restore code. A workflow, `docs/architecture/frostos-stack.md` and ADR 0098.
+- **Decided.** The owner chose PostgreSQL for migrated trackers only. Backups are encrypted to a public key whose private half is never stored on the Mac. Tailscale runs on the Mac, not in a container.
+- **Checks.** 14 schedule and retry tests on an invented clock passed. 8 tests against real containers passed: records survive new containers; PostgreSQL has no published port and another network cannot reach it; only ciphertext leaves; a failed upload is reported; a restore into a clean project returns the same rows, constraint, time and files, including a SQLite row still in the write-ahead log; a wrong key, a flipped bit and a cut file change nothing.
+- **Found.** The app image is amd64 only and the owner's Mac is Apple silicon, so it would run emulated. rclone's shared Google client is being retired, so the owner needs their own.
+- **Not run.** The app image itself, Docker Desktop on the Mac, real Google Drive, Tailscale, sleep and wake, and an iPhone. Nothing was deployed.
+- **Not in this item.** Installing the app on the iPhone, offline launch and pending edits need items 04 and 05 and a migrated tracker. Backup status inside the app is planned with the shared interface in item 06.
+- **Review.** Codex asked for three changes at `39fc55ed`. FrostOS is now its own Compose project with its own volumes, ports and image name; it had shared the installed SurfSense's data volume. An upload counts only for the destination it went to. After a clock set back, backups from its future no longer hide the newest real one or make it look fresh.
+- **Checks after review.** 9 new tests failed before the changes. 20 schedule and upload tests, 3 isolation tests and 8 container tests pass now.
+- **Decided after review.** The amd64 image is accepted emulated, with a smoke test on the Mac still to do.
 
 ## 2026-12-27 · FrostOS item 01: baseline and inventory
 
