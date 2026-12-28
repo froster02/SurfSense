@@ -137,18 +137,53 @@ test("the server killed again and again while it decides loses and repeats nothi
   await onServerOnce(texts)
 })
 
+/** Diagnosis only: what the page did with a note, in order. */
+function probe() {
+  const probed: string[] = ((window as unknown as { probed: string[] }).probed = [])
+  const at = (what: string) => probed.push(`${Math.round(performance.now())} ${what}`)
+  const value = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!
+  Object.defineProperty(HTMLTextAreaElement.prototype, "value", {
+    ...value,
+    set(next: string) {
+      at(`value=${next} ${next ? "" : new Error().stack!.split("\n").slice(2, 5).join("<").replace(/http\S*assets/g, "")}`)
+      value.set!.call(this, next)
+    },
+  })
+  for (const type of ["mousedown", "mouseup", "click", "input", "keydown", "pageshow", "pagehide", "visibilitychange"])
+    window.addEventListener(type, (event) => at(`${type} ${(event.target as Element)?.id ?? ""}`), true)
+  for (const name of ["add", "put", "delete", "clear"] as const) {
+    const original = IDBObjectStore.prototype[name] as (...given: unknown[]) => IDBRequest
+    ;(IDBObjectStore.prototype as unknown as Record<string, unknown>)[name] = function (this: IDBObjectStore, ...given: unknown[]) {
+      const store = this.name
+      const request = original.apply(this, given)
+      at(`${name} ${store} ${typeof given[1] === "string" ? given[1] : ""}`)
+      request?.addEventListener("success", () => at(`${name} ${store} ok ${String(request.result)}`))
+      this.transaction.addEventListener("complete", () => at(`complete ${store}`))
+      this.transaction.addEventListener("abort", () => at(`abort ${store}`))
+      return request
+    }
+  }
+  document.addEventListener("DOMContentLoaded", () =>
+    new MutationObserver(() => at(`says ${document.querySelector("#message")!.textContent}`)).observe(
+      document.querySelector("#message")!,
+      { childList: true },
+    ),
+  )
+}
+
 // Which write the crash cuts short is chance, so it crashes more than once.
-for (let round = 1; round <= 10; round++)
+for (let round = 1; round <= 40; round++)
   test(`the browser killed before it could note the answer sends the edit again, once applied (${round})`, async (t) => {
     const profile = mkdtempSync(join(tmpdir(), "frostos-profile-"))
     t.after(() => rmSync(profile, { recursive: true, force: true }))
     const first = await chromium.launchPersistentContext(profile)
     t.after(() => first.close().catch(() => undefined))
+    await first.addInitScript(probe)
     const page = await openCopy(first)
     await note(page, "one")
     await note(page, "two")
     await waiting(page, 2).catch(async (error) => {
-      const shown = await page.locator("#facts, #message, #edits").allTextContents()
+      const shown = [JSON.stringify(await page.evaluate(() => (window as unknown as { probed: string[] }).probed))]
       assert.fail(`${shown.join(" | ")} ${frostos.paths.join(", ")} ${frostos.trace.join(", ")} ${String(error)}`)
     })
     frostos.next("answer-held")
