@@ -27,8 +27,8 @@ export function pages({ dossier = ["Red", "Green", "Blue"], javaIds = true } = {
     decsprint: script(`const WEEKS = [{ n: "WEEK 0", t: "Warm-up", goal: "Learn", days: [{ d: "2030-01-01" }] }]
       const ALL = [{ d: "2030-01-01", light: true, items: [
       { id: "2030-01-01:sd", html: '<span class="chip HLD">HLD</span><b>Queue</b><small>Out loud</small>' },
-      { id: "2030-01-01:lc0", html: '<span class="chip LC">LC</span><a href="https://example.invalid/maze" target="_blank">Maze</a><small>Graph</small>' },
-      { id: "2030-01-01:lc1", html: 'Pick two · <a href="https://example.invalid/a">A ↗</a> · <a href="https://example.invalid/b">B ↗</a><small>Timed</small>' }] }]`),
+      { id: "2030-01-01:lc0", star: true, html: '<span class="chip LC">LC</span><a href="https://example.invalid/maze" target="_blank">Maze</a><small>Graph</small>' },
+      { id: "2030-01-01:lc1", star: true, html: 'Pick two · <a href="https://example.invalid/a">A ↗</a> · <a href="https://example.invalid/b">B ↗</a><small>Timed</small>' }] }]`),
     leave: script(`const LC = (s) => "https://example.invalid/" + s, DEALS = [[7, "Maze", "maze"]]
       const BLOCKS = { java: "Java" }, PLAN = [{ name: "Base", goal: "Rebuild", date: "2030-01-01",
       check: { mins: 30, ask: "Explain", rubric: ["Named it"] },

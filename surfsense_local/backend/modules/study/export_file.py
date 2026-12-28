@@ -49,6 +49,9 @@ class _Content(_Part):
     link: str | None = None
     # What the source shows as labels: a difficulty, "Interview", a kind of task.
     tags: list[str] | None = None
+    # The kinds of answer it takes. Its answer of a kind is named `<kind>-<item>`,
+    # so that two devices never answer it twice.
+    answers: list[Name] | None = None
     minutes: int | None = None
     # When the source planned it, as 2030-01-31.
     day: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")] | None = None

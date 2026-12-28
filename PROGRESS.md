@@ -41,12 +41,20 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | FrostOS item 09, part 1: a device's copy of the Study records | Draft stacked on item 08, waiting for Codex's review. No page opens it |
 | FrostOS item 09, part 2: answers, links and days in the Study export | Draft stacked on part 1, waiting for Codex's review. Nothing real is imported |
 | FrostOS item 09, part 3: what there is to read in the Study export | Draft stacked on part 2, waiting for Codex's review. Nothing real is imported |
+| FrostOS item 09, part 4: which answers an item takes | Draft stacked on part 3, waiting for Codex's review. Nothing real is imported |
 | FrostOS item 02: PostgreSQL and encrypted backups | Merged in PR #20. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · FrostOS item 09, part 4: which answers an item takes
+
+- **Where.** Branch `claude/project-thread-avtz4b-study-answers`, on part 3.
+- **Why.** Found while starting the native page. An item without an answer did not say whether it is ticked, has four states, or takes a rating or a note. And an answer's name was a hash only the export could make, so two devices could have answered one question twice.
+- **What it does.** Items carry `answers`, the kinds they take. An answer is named `<kind>-<item>`. Nothing was imported before, so no name changes for anyone.
+- **Checks.** 33 script tests, two of them new and failing first. 38 Study tests on PostgreSQL 16. On the real pages at `9a02590` every item names at least one kind.
 
 ## 2026-12-28 · FrostOS item 09, part 3: what there is to read in the Study export
 
