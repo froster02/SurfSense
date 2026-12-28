@@ -37,6 +37,7 @@ const isoDay = (date) =>
 
 // Each page gives [saved key, what is shown with it], keys as in content.mjs.
 // `under` is the heading: a title, and what the page says about all of it.
+// `answers` only where the items of a section differ: see answersTo in records.mjs.
 const PAGES = {
   *dossier(read) {
     let position = 0
@@ -55,7 +56,7 @@ const PAGES = {
       const under = { title: `${textOf(week.n)}: ${textOf(week.t)}`, body: markdownOf(week.goal) }
       for (const { d } of week.days) {
         const { items, light } = days.get(d)
-        for (const { id, html } of items) {
+        for (const { id, html, star } of items) {
           // The page builds one line for an item: a label, the text, links, a remark.
           const chip = /<span class="chip[^>]*>([^<]*)<\/span>/.exec(html)
           const rest = html.replace(chip?.[0] ?? "", "")
@@ -69,6 +70,7 @@ const PAGES = {
             title: textOf(title),
             under,
             day: d,
+            answers: star ? ["done", "star"] : ["done"],
             tags: [chip && textOf(chip[1]), light && "Light day"],
             ...linked(markdownOf(remark), links),
           }]
@@ -96,8 +98,8 @@ const PAGES = {
           yield [`topic:${id}`, {
             ...common,
             title,
-            // The last two are what the page does with it, not a label there.
-            tags: [names[block], diff, opt && "Optional", deal && "Deals a problem", redo && "Not rated"],
+            tags: [names[block], diff, opt && "Optional"],
+            answers: ["done", ...(redo ? [] : ["rating"]), ...(deal ? ["problem"] : [])],
             ...linked(literal(k), links.map(([name, url]) => ({ title: name, url }))),
           }]
         }

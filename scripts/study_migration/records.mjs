@@ -42,6 +42,13 @@ const PARTS = {
   },
 }
 
+/** The kinds of answer that the items of one section take. */
+export function answersTo(page, section) {
+  if (!PARTS[page]) return ["done"]
+  if (section === "rubric") return ["score"]
+  return Object.values(PARTS[page]).flatMap(([kind, named]) => (named === section ? [kind] : []))
+}
+
 // Written by the pages for themselves, not progress.
 const NOT_PROGRESS = {
   phase2: ["schemaVersion"],

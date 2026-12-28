@@ -14,6 +14,7 @@ import { GOALS } from "./goals.mjs"
 import { pageAt } from "./history.mjs"
 import { materialsOf } from "./materials.mjs"
 import { refuseTracked } from "./private-folder.mjs"
+import { answersTo } from "./records.mjs"
 
 const EARLIER = "No longer on the page"
 
@@ -50,7 +51,7 @@ function contentRecords(page, repository, revision, order) {
   )
   for (const { id } of content.values()) {
     if (!details.has(id)) throw new Error(`${FILES[page]} shows ${id} in a way that is not known here`)
-    add(id, details.get(id))
+    add(id, { answers: answersTo(page, id.split("/")[1]), ...details.get(id) })
   }
   for (const shown of materialsOf(page, html)) {
     const id = `${page}/material/${JSON.stringify([shown.under.title, shown.title])}`
@@ -60,12 +61,14 @@ function contentRecords(page, repository, revision, order) {
   return { records, items, add }
 }
 
-function answerRecord({ id, kind, value }, item) {
-  if (kind === "note") return { id: name("note", id), type: "note", item, text: value }
+/** Named after its item, so that every device gives the same answer the same name. */
+function answerRecord({ kind, value }, item) {
+  const id = `${kind}-${item}`
+  if (kind === "note") return { id, type: "note", item, text: value }
   if (kind === "revision") {
-    return { id: name("revision", id), type: "revision", item, stage: value.stage, next: value.next }
+    return { id, type: "revision", item, stage: value.stage, next: value.next }
   }
-  return { id: name("progress", id), type: "progress", item, kind, value }
+  return { id, type: "progress", item, kind, value }
 }
 
 // Ticked is true, 1 or, on one page, the time of the tick. The time says most.
@@ -105,7 +108,11 @@ export function studyExport({ preview, answered = {}, repository, owner }) {
     for (const answer of answers.values()) {
       if (!answer.id.startsWith(`${page}/`)) continue
       const item = answer.id.slice(0, -answer.kind.length - 1)
-      content.add(item, { title: answer.title, under: { title: EARLIER } })
+      content.add(item, {
+        title: answer.title,
+        under: { title: EARLIER },
+        answers: answersTo(page, item.split("/")[1]),
+      })
       content.records.push(answerRecord(answer, content.items.get(item)))
     }
     return content.records

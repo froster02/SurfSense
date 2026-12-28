@@ -15,7 +15,7 @@ function shown(revision = latest) {
   const { file } = studyExport({ preview: preview({ repository: source, revision }), repository: source, owner: 7 })
   const topics = new Map(file.records.filter(({ type }) => type === "topic").map((topic) => [topic.id, topic]))
   return (title) => {
-    const { id, type, goal, order, topic, ...rest } = file.records.find(
+    const { id, type, goal, order, topic, answers, ...rest } = file.records.find(
       (record) => record.type === "question" && record.title === title
     )
     const { title: under, body: about } = topics.get(topic)

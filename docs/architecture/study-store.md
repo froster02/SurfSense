@@ -12,12 +12,22 @@ Where the owner's Study goals, content and progress go when they move from Study
 |---|---|
 | `goal` | Title, order, archived or not |
 | `topic` | Its goal, title, order and what the page says about all of it |
-| `material`, `question` | Their goal and topic, title and order. Where the source has them: a text in Markdown, a link, labels such as a difficulty, minutes and the planned day |
+| `material`, `question` | Their goal and topic, title and order. Where the source has them: a text in Markdown, a link, labels such as a difficulty, minutes, the planned day and the kinds of answer it takes |
 | `progress` | The item it is about, a kind such as `done` or `status`, and the value |
 | `note` | The item and the text |
 | `revision` | The item, the stage and the next day |
 
 Each has a version and a place in the order of changes, as in [offline sync](offline-sync.md).
+
+An answer is named `<kind>-<item>`, by the export and by every device. Two devices that answer the same question while offline then change one record, and the owner is asked if they differ.
+
+| Kind | Value |
+|---|---|
+| `done`, `star`, `closed` | `true`, or the time of the tick in milliseconds |
+| `status` | 1 learning, 2 mastered, 3 to revise. No record means not started |
+| `rating` | 1 weak, 2 okay, 3 strong |
+| `minutes`, `score`, `problem` | Minutes spent, a mock's score as text, the dealt problem's name in its link |
+| `note`, `revision` | Records of their own type, above |
 
 ## Import
 
