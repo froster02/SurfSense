@@ -62,7 +62,7 @@ It starts a PostgreSQL of its own when one is installed, and is skipped otherwis
 
 ## Known gaps
 
-- What the pages show apart from their items is not exported yet: cheat sheets, flash cards, scenarios, design lists, tips and the problems a topic can deal.
+- Text written straight into a page is not exported yet: most of the archived system design sprint, the interview round notes, the dossier's tips, the company table and the rules above each plan.
 - No real capture has been exported or imported.
 - No page opens the browser's `study` [space](offline-sync.md#what-the-server-answers). Real records may be kept there only after the [device check](offline-copy.md#check-a-device). A device cannot tell an install without a tracker database from a server that is away.
 - A conflict of an import can be seen but not settled.

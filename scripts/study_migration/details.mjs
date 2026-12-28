@@ -6,18 +6,28 @@ import { linkTo, listOf, literal, markdownOf, parts, textOf } from "./markdown.m
 import { run } from "./page-code.mjs"
 
 const DIFFICULTY = { E: "Easy", M: "Medium", H: "Hard" }
-const TIER = { official: "Official", reported: "Reported", custom: "Yours" }
+export const TIER = { official: "Official", reported: "Reported", custom: "Yours" }
 const SOURCE = { F: "Faced", H: "Hot", R: "Reported", C: "Curated" }
 
-const points = (list) => listOf((list ?? []).map(markdownOf))
-const web = ({ url }) => /^https?:/.test(url)
+export const points = (list) => listOf((list ?? []).map(markdownOf))
+export const web = ({ url }) => /^https?:/.test(url)
 
 /** One link is the item's own. Several are part of its text. */
-const linked = (body, links) => {
+export const linked = (body, links) => {
   const kept = links.filter(web)
   return kept.length === 1
     ? { body: parts(body), link: kept[0].url }
     : { body: parts(body, listOf(kept.map(linkTo))) }
+}
+
+/** Without empty labels, and without a link that is no web address. */
+export function labelled({ tags = [], link, ...shown }) {
+  const kept = tags.filter(Boolean).map(String)
+  return {
+    ...shown,
+    ...(kept.length && { tags: kept }),
+    ...(link && web({ url: link }) && { link }),
+  }
 }
 
 const isoDay = (date) =>
@@ -82,11 +92,12 @@ const PAGES = {
       }]
       for (const [block, { mins, topics }] of Object.entries(blocks)) {
         yield [`block:${own}${block}`, { ...common, title: names[block], minutes: mins }]
-        for (const { id, title, k, links = [], diff, opt } of topics) {
+        for (const { id, title, k, links = [], diff, opt, deal, redo } of topics) {
           yield [`topic:${id}`, {
             ...common,
             title,
-            tags: [names[block], diff, opt && "Optional"],
+            // The last two are what the page does with it, not a label there.
+            tags: [names[block], diff, opt && "Optional", deal && "Deals a problem", redo && "Not rated"],
             ...linked(literal(k), links.map(([name, url]) => ({ title: name, url }))),
           }]
         }
@@ -236,14 +247,5 @@ const PAGES = {
 
 /** Saved key to what the page shows with that item. */
 export function detailsOf(page, html) {
-  const details = new Map()
-  for (const [key, { tags = [], link, ...shown }] of PAGES[page](run(html), html)) {
-    const kept = tags.filter(Boolean).map(String)
-    details.set(key, {
-      ...shown,
-      ...(kept.length && { tags: kept }),
-      ...(link && web({ url: link }) && { link }),
-    })
-  }
-  return details
+  return new Map([...PAGES[page](run(html), html)].map(([key, shown]) => [key, labelled(shown)]))
 }
