@@ -16,7 +16,8 @@ The source and its player are MIT licensed. The `gym-*` equipment is another aut
 `POST /exercises/recommendations` takes the text in the body, so it stays out of access logs. Nothing keeps it. [`wish.py`](../../surfsense_local/backend/modules/exercises/wish.py) reads it with fixed rules, in English: muscles or a movement, equipment to use, equipment to leave out, a kind and a number (5 by default, 12 at most). [`recommend.py`](../../surfsense_local/backend/modules/exercises/recommend.py) then picks in a fixed order, takes turns between the muscles asked for and avoids near copies. The same ask gives the same list.
 
 - Words that no rule used are listed under the result, so a misread ask shows.
-- An ask that mentions pain, an injury or a condition such as arthritis gets no exercises and a note to ask a doctor or physiotherapist. The words are a list, which errs on the side of refusing.
+- An ask that mentions pain, an injury or a condition such as arthritis gets no exercises and a note to ask a doctor or physiotherapist. The words are a list, which errs on the side of refusing. Words that also name a movement count only with what they did to a body part: "I rolled my ankle" is refused, "Russian twist" is not.
+- Equipment after "no", "without", "not" or "except" is ruled out, and so is every item after it in a list with commas, "or" or "and". After a comma it is wanted again if the words say so: "no barbell, dumbbells only", "no barbell, with dumbbells", "no barbell, dumbbell press". A bare "no barbell, dumbbells" rules out both.
 - It reads no health or gym record, gives no sets, weights or targets, and logs nothing.
 - The panel is there without a Health connection.
 

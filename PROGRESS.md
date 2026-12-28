@@ -6,7 +6,7 @@ What is happening now, then the work log. Read "Now" first.
 
 ## Now
 
-As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSense/pulls).
+As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSense/pulls).
 
 | Work | State |
 |---|---|
@@ -27,7 +27,7 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | FrostOS item 04: encrypted offline copy | Draft PR #22 stacked on item 03. Codex's four findings fixed, waiting for the re-review. The iPhone check waits for the owner |
 | FrostOS item 05: offline sync engine | Draft stacked on item 04, invented notes only, waiting for Codex's review. No tracker uses it |
 | Exercise suggestions with a 3D view on the Gym page | Draft stacked on item 05, waiting for Codex's review |
-| Review of PRs #22 to #24 in Codex's place, with fixes | Draft stacked on the exercises. Not Codex's approval; the owner decides whether item 06 may start on it |
+| Review of PRs #22 to #24 in Codex's place, with fixes | Draft PR #25 stacked on the exercises. Codex reviewed `8e5920f6` and asked for two exercise fixes; both are in, waiting for the re-review |
 | FrostOS item 06: shared UI | Draft stacked on the review fixes, waiting for review. The owner let it start before Codex's review of the parts below it |
 | FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
@@ -35,6 +35,15 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · Codex's review of PR #25: two exercise findings
+
+- **Where.** Branch `claude/project-thread-3ao7lp`, on top of the reviewed head `8e5920f6`. Codex confirmed the eight earlier fixes and asked for two more.
+- **HIGH, injuries.** "legs I twisted my knee" still got five exercises. The guard now also knows what commonly happens to a body part (twisted, tweaked, rolled, pulled, popped, gave out, "something is wrong with my knee") and more named injuries. The answer is empty, with the same note to ask a doctor or physiotherapist.
+- **MEDIUM, exclusions.** "chest without machines, cables or dumbbells" ruled out only machines, because commas were dropped before the list was read. Every item now counts. Also fixed on the way: "no weights, machines or cables" asked for machines and cables, and "without a cable machine" asked for machines.
+- **Choice.** A bare "no barbell, dumbbells" now rules out both. "Only", "just", "with" or a movement after the comma ask for it.
+- **Checks.** 39 of the new cases failed on the old code. Exercises, sync, trackers, intelligence and egress in the backend: 331 passed, 1 skipped (needs the Study source page). The eight earlier regressions pass again: offline and exercises interface 69, backup units 20, recovered sync 2, recovered sessions 7, and the real backup containers 8, which cover the 3D files left out of a backup.
+- **Limits.** The words are a fixed English list, so unusual wording can still be missed.
 
 ## 2026-12-27 · FrostOS item 06: shared UI
 
