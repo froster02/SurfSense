@@ -244,7 +244,7 @@ def _spell_out(text: str) -> str:
 
 
 def read_wish(ask: str) -> Wish:
-    text = ask.lower().replace("\u2019", "").replace("and/or", "or")
+    text = ask.lower().replace("\u2019", "").replace("'", "").replace("and/or", "or")
     text = re.sub(r"[&+]", " and ", re.sub(r"[,/]", " , ", text))
     text = " ".join(re.sub(r"[^a-z0-9\-, ]+", " ", text).split())
     text = " ".join(_spell_out(text).replace(",", " ").split())

@@ -286,6 +286,12 @@ def test_words_that_were_not_understood_are_named():
     assert "batman" in partly.unused
 
 
+def test_a_typed_apostrophe_leaves_no_stray_letter():
+    """Phones type the curly one, keyboards the straight one."""
+    assert answer("I'm at the gym, chest please").unused == []
+    assert answer("I\u2019m at the gym, chest please").unused == []
+
+
 def test_stretching_and_cardio_are_kinds_of_their_own():
     """Asked for as such, and never mixed into a strength answer."""
     assert {e.kind for e in answer("hamstring stretch").exercises} == {"mobility"}

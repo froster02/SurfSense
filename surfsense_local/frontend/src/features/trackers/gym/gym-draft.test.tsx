@@ -54,6 +54,16 @@ it("comes back to a reviewed workout while the same account is connected", async
   ).toBeTruthy()
 })
 
+it("reviews a workout in an app opened over plain HTTP", async () => {
+  outside()
+  // Browsers leave randomUUID out there.
+  vi.stubGlobal("crypto", {
+    getRandomValues: crypto.getRandomValues.bind(crypto),
+  })
+  render(page("gym"))
+  await draft()
+})
+
 it.each([
   ["replaced by another", (s: Server) => s.connect("health", "another")],
   [

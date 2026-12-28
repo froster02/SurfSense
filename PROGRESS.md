@@ -32,12 +32,21 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Keyboard focus on tracker Refresh buttons and dropdowns | Merged in PR #27 |
 | Repairs the draft checks missed | Draft PR #28 on `main`, waiting for Codex's review |
 | FrostOS item 07: Study migration preview | Draft stacked on #28, waiting for Codex's review. Real captures wait for the owner. Nothing is imported |
+| Small faults the review bot found | Draft stacked on item 07, waiting for Codex's review |
 | FrostOS item 02: PostgreSQL and encrypted backups | Merged in PR #20. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · Small faults the review bot found
+
+- **Where.** Branch `claude/project-thread-avtz4b-small-fixes`, on PR #29. The faults were found by Graphify's bot on #13 and #27 and checked in the code.
+- **Plain HTTP.** Reviewing a gym session and adding a planner task stopped with an error where the app is opened over plain HTTP at another address than localhost, because browsers leave `crypto.randomUUID` out there. Both now use `lib/new-id.ts`. The offline copy still needs HTTPS or localhost, since browsers encrypt only there.
+- **A database that failed to open once** kept failing until the page was reloaded. The next look now tries again.
+- **"I'm" typed with a straight apostrophe** left "m" in the list of words the exercise search did not understand.
+- **Checks.** Each got a test that failed first: the gym form without `randomUUID`, the device store, the exercise search. The planner's use has no test of its own.
 
 ## 2026-12-28 · FrostOS item 07: Study migration preview
 
@@ -56,7 +65,7 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 - **Checks before it.** Codex's acceptance scripts for privacy, account isolation, trackers, Today, planner, Calendar, backups and recovery, and the unit tests at each head. The entry below has the numbers.
 - **Known red on `main` until PR #28 lands.** Security Scan (two false alarms), the names of 44 interface texts, three backend tests on Windows, the updater tests, `test_every_task_is_imported`, and the build of the app image. The image and the updater tests were red before the landing.
 - **Held back, then cleared.** #22 to #27 waited while a note that went missing in CI's crash test was looked into. It was never saved: see the entry below. The proof page on `main` still takes typing too early until PR #28 lands.
-- **Bot review.** Graphify's bot commented on #13 and #27. Two findings are real and small, and wait for a pull request of their own: adding a planner task or a gym session needs `crypto.randomUUID`, which browsers offer only over HTTPS or on localhost, and a failed opening of the device's database is remembered until the page is reloaded. The rest is documented behaviour or cannot happen.
+- **Bot review.** Graphify's bot commented on #13 and #27. The findings that are real are small and fixed in the entry above. The rest is documented behaviour or cannot happen.
 
 ## 2026-12-28 · Checks that a draft never ran
 

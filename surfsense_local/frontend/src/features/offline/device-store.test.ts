@@ -93,6 +93,18 @@ async function onDisk(): Promise<{ text: string; key: CryptoKey | undefined }> {
   return { text, key }
 }
 
+test("a database that could not be opened once is opened at the next try", async () => {
+  const store = tab()
+  const opening = vi.spyOn(indexedDB, "open").mockImplementationOnce(() => {
+    const request = { error: new Error("busy") } as unknown as IDBOpenDBRequest
+    queueMicrotask(() => request.onerror?.(new Event("error")))
+    return request
+  })
+  await expect(store.status()).rejects.toThrow("busy")
+  opening.mockRestore()
+  await expect(store.status()).resolves.toMatchObject({ state: "new" })
+})
+
 test("a trusted device opens again after a restart, with no server", async () => {
   const first = tab()
   expect(await first.status()).toEqual({ state: "new", waiting: 0 })
