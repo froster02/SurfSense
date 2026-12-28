@@ -47,6 +47,9 @@ export type FactsReply = {
     | "unavailable"
     | "stale"
   provenance: {
+    source: Id
+    connection: string
+    expires_at: string
     policy_revision: string
     fetched_at: string
     imported_at: string | null

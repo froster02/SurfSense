@@ -1,4 +1,5 @@
 import {
+  SunIcon,
   Dumbbell01Icon,
   LayoutGridIcon,
   NotebookTextIcon,
@@ -25,6 +26,7 @@ export function sourceTitle(id: TrackerSource["id"]): string {
 // Gym is a page over the Health source: one connection, one read.
 export const trackerPages = [
   "overview",
+  "today",
   "study",
   "leetcode",
   "health",
@@ -44,6 +46,7 @@ export function pageShows(view: TrackerView, source: TrackerSource["id"]) {
 
 /** Icon and accent, written out so Tailwind finds each class. */
 export const trackerLook = {
+  today: { icon: SunIcon, ink: "text-tracker-study", fill: "" },
   overview: { icon: LayoutGridIcon, ink: "text-muted-foreground", fill: "" },
   study: {
     icon: NotebookTextIcon,
@@ -78,6 +81,8 @@ export function trackerPageTitle(view: TrackerView): string {
       return "Study Sprint"
     case "leetcode":
       return "LeetCode"
+    case "today":
+      return intl.formatMessage({ id: "today_title", defaultMessage: "Today" })
     case "overview":
       return intl.formatMessage({
         id: "trackers_nav_overview_label",

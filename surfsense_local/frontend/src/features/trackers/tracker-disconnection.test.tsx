@@ -295,6 +295,8 @@ it("drops what was read when this window changes a network permission", async ()
 })
 
 it("moves between tracker pages without asking twice, however fast", async () => {
+  // Reuse requires the same India day as the pinned tracker replies.
+  vi.setSystemTime(new Date("2026-12-26T09:30:00Z"))
   const { fetch } = outside()
   const shown = render(page("overview"))
   await waitFor(() => expect(text()).toMatch(/4 of 4 updated/))
@@ -309,6 +311,8 @@ it("moves between tracker pages without asking twice, however fast", async () =>
 
 it("polls a reused reading at its original deadline after switching pages", async () => {
   vi.useFakeTimers()
+  // Reuse requires the same India day as the pinned tracker replies.
+  vi.setSystemTime(new Date("2026-12-26T09:30:00Z"))
   const server = outside()
   const shown = render(page("expenses"))
   const requests = () =>

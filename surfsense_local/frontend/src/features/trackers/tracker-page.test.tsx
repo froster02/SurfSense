@@ -202,6 +202,8 @@ it("opens the selected Supabase sign-in in a browser without persisting credenti
 })
 
 it("re-enables refresh after a manual refresh is cut short by navigation", async () => {
+  // Reuse requires the same India day as the pinned tracker replies.
+  vi.setSystemTime(new Date("2026-12-26T09:30:00Z"))
   const user = userEvent.setup()
   let call = 0
   const fetch = vi.fn(async (input: string, init: RequestInit) => {
@@ -320,6 +322,8 @@ it("never runs two reads at once through rapid navigation", async () => {
 })
 
 it("cancels a manual refresh on leaving, even when the page opened on a reused read", async () => {
+  // Reuse requires the same India day as the pinned tracker replies.
+  vi.setSystemTime(new Date("2026-12-26T09:30:00Z"))
   const user = userEvent.setup()
   const signals: AbortSignal[] = []
   const fetch = vi.fn(async (input: string, init: RequestInit) => {

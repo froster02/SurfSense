@@ -53,6 +53,8 @@ export function serve(changes: Partial<Record<Id, Partial<Source>>> = {}) {
       const { revision } = now.sources[id]
       return Response.json({
         ...contract[id],
+        // The pinned fixture restarts numbering per source. Live refs are unique.
+        facts: contract[id].facts.map((f) => ({ ...f, ref: id + "-" + f.ref })),
         provenance: { ...provenance, policy_revision: revision },
       })
     }

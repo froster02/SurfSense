@@ -18,11 +18,18 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | Merged in PR #7 |
 | Action-first Overview and native Study, LeetCode, Health, Gym and Expenses pages | Merged in PR #12 at `727292e`. Read-only live validation passed on its final head |
 | Personal intelligence, increment A: permission and local facts, off by default | Draft PR #13, review fixes tested and awaiting re-review |
-| Today briefing, routine editor and planner, calendar, optional AI | Not started. Each is its own approved piece of work |
+| Today briefing | Draft stacked on PR #13. Retarget to main after the foundation merges. |
+| Routine editor and planner, calendar, optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-27 · Today briefing, increment B
+
+Based on PR #13 at `d1d7313`. Added Today in the tracker sidebar and mobile selector. It combines authorized local facts, explains priorities, and keeps spending opt-in and sleep targets temporary. Reused existing permissions, masking and tracker pages. Added translations and regression coverage. Four navigation tests depended on the wall clock matching their fixture date. They now set the clock explicitly.
+
+Synthetic checks passed including 28 independent composition scenarios, seven Today tests and Chromium at desktop and mobile widths in a non-India time zone. Desktop tracker, dashboard and intelligence run passed 358 with seven skipped before adding four selector tests. Docker tracker and intelligence passed 271 and Docker-tagged checks passed 38. Running the desktop-only dashboard tests in Docker mode also produced 50 failures. The intended project filters passed. No real accounts, real phone, screen reader or packaged desktop verification. No deployment.
 
 ## 2026-12-26 · Personal intelligence, increment A: permission and local facts (PR #13)
 
