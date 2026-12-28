@@ -8,9 +8,16 @@ import { Meter } from "../../charts/meter"
 import { ofTotal } from "../ratio"
 import { GoalItemRow } from "./goal-item-row"
 import type { GoalTopic } from "./goals-of"
+import type { OnAnswer } from "./item-mark"
 import { StudyText } from "./study-text"
 
-export function GoalTopics({ topics }: { topics: GoalTopic[] }) {
+export function GoalTopics({
+  topics,
+  onAnswer,
+}: {
+  topics: GoalTopic[]
+  onAnswer: OnAnswer
+}) {
   if (topics.length === 0)
     return (
       <p className="text-sm text-muted-foreground">
@@ -23,13 +30,13 @@ export function GoalTopics({ topics }: { topics: GoalTopic[] }) {
   return (
     <ul className="divide-y border-y">
       {topics.map((topic) => (
-        <Topic key={topic.id} topic={topic} />
+        <Topic key={topic.id} topic={topic} onAnswer={onAnswer} />
       ))}
     </ul>
   )
 }
 
-function Topic({ topic }: { topic: GoalTopic }) {
+function Topic({ topic, onAnswer }: { topic: GoalTopic; onAnswer: OnAnswer }) {
   const [open, setOpen] = useState(false)
   const id = useId()
   const Chevron = open ? ChevronDownIcon : ChevronRightIcon
@@ -77,7 +84,7 @@ function Topic({ topic }: { topic: GoalTopic }) {
               {topic.body ? <StudyText>{topic.body}</StudyText> : null}
               <ul className="grid">
                 {topic.items.map((item) => (
-                  <GoalItemRow key={item.id} item={item} />
+                  <GoalItemRow key={item.id} item={item} onAnswer={onAnswer} />
                 ))}
               </ul>
             </>

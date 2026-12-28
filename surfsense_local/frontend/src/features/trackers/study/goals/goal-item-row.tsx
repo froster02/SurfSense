@@ -2,12 +2,7 @@ import { useId, useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  CheckCircle2Icon,
-  ChevronDownIcon,
-  ChevronRightIcon,
-  CircleIcon,
-} from "@/components/ui/icons"
+import { ChevronDownIcon, ChevronRightIcon } from "@/components/ui/icons"
 import { intl } from "@/i18n/intl"
 import { cn } from "@/lib/utils"
 
@@ -16,18 +11,27 @@ import { formatDate, isCalendarDay } from "../../india-time"
 import { difficultyLabel } from "../difficulty"
 import { answerText } from "./answer-text"
 import type { GoalItem } from "./goals-of"
+import { ItemMark, type OnAnswer } from "./item-mark"
+import { ItemRating } from "./item-rating"
 import { StudyText } from "./study-text"
 
-/** One question or material. Read only for now: Study Sprint keeps the progress. */
-export function GoalItemRow({ item }: { item: GoalItem }) {
+/** One question or material, with what may be answered about it. */
+export function GoalItemRow({
+  item,
+  onAnswer,
+}: {
+  item: GoalItem
+  onAnswer: OnAnswer
+}) {
   const [open, setOpen] = useState(false)
   const id = useId()
-  const more = item.body ?? item.note ?? item.link
+  const rated = item.takes.includes("rating")
+  const more = item.body || item.note || item.link || rated
   const Chevron = open ? ChevronDownIcon : ChevronRightIcon
   return (
     <li className="py-1 text-sm">
       <div className="flex items-center gap-x-2">
-        <Finished finished={item.finished} />
+        <ItemMark item={item} onAnswer={onAnswer} />
         {more ? (
           <Button
             static
@@ -59,9 +63,10 @@ export function GoalItemRow({ item }: { item: GoalItem }) {
         )}
       </div>
       <Facts item={item} />
-      <div id={id} hidden={!open} className="grid gap-3 py-2 pl-7">
+      <div id={id} hidden={!open} className="grid gap-3 py-2 pl-10">
         {open ? (
           <>
+            {rated ? <ItemRating item={item} onAnswer={onAnswer} /> : null}
             {item.body ? <StudyText>{item.body}</StudyText> : null}
             {item.link ? <StudyText>{`<${item.link}>`}</StudyText> : null}
             {item.note ? (
@@ -79,32 +84,6 @@ export function GoalItemRow({ item }: { item: GoalItem }) {
         ) : null}
       </div>
     </li>
-  )
-}
-
-function Finished({ finished }: { finished: boolean | null }) {
-  if (finished === null) return <span className="size-4 shrink-0" />
-  const Mark = finished ? CheckCircle2Icon : CircleIcon
-  return (
-    <>
-      <Mark
-        className={cn(
-          "size-4 shrink-0",
-          finished ? "text-tracker-study" : "text-muted-foreground"
-        )}
-      />
-      <span className="sr-only">
-        {finished
-          ? intl.formatMessage({
-              id: "trackers_study_item_done_label",
-              defaultMessage: "Completed",
-            })
-          : intl.formatMessage({
-              id: "trackers_study_item_pending_label",
-              defaultMessage: "Pending",
-            })}
-      </span>
-    </>
   )
 }
 
@@ -137,7 +116,7 @@ function Facts({
   ].filter((fact) => fact !== null)
   if (facts.length + tags.length === 0) return null
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pb-1 pl-7">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pb-1 pl-10">
       {tags.map((tag) => (
         <Badge key={tag} variant="secondary">
           {difficultyLabel(tag)}

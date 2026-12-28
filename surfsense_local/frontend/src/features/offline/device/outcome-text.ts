@@ -19,6 +19,16 @@ const signedOut = () =>
     defaultMessage: "Your session ended, so the offline copy is locked.",
   })
 
+export const waitingText = (count: number) =>
+  intl.formatMessage(
+    {
+      id: "offline_waiting_status",
+      defaultMessage:
+        "{count, plural, one {# change waits to be sent.} other {# changes wait to be sent.}}",
+    },
+    { count }
+  )
+
 export function syncedText(outcome: Synced): string {
   switch (outcome) {
     case "done":

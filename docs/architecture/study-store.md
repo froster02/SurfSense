@@ -67,7 +67,9 @@ Whether the item that a note or an answer names still exists is not checked, bec
 [`trackers/study/goals/`](../../surfsense_local/frontend/src/features/trackers/study/goals/) shows this device's copy under the live Study Sprint page, one goal at a time: its topics with how much is finished, and each item with its labels, answers, planned day, next review and, once opened, its text, link and note.
 
 - **Where it appears.** Only with GitHub sign-in, while the device is open and its Study space holds a goal. The desktop app asks for nothing and makes no database.
-- **What it does.** It reads. It neither opens the copy, fetches a record nor changes one.
+- **Answers.** The mark before an item ticks it, or takes it to its next status: learning, mastered, to revise, not started. A rating is in its details. An answer taken back is kept as an empty value, so that other devices hear of it.
+- **Sync.** An answer is kept on the device first and leaves with Sync now, below the list. Where two devices answered differently, the owner decides there, as in [Settings](offline-sync.md). [`record-words.ts`](../../surfsense_local/frontend/src/features/offline/device/record-words.ts) lets the page name an answer by its item.
+- **What it does not do.** It never opens or first fills a copy. Study Sprint does not hear of an answer given here.
 - **Finished** means done, closed or mastered. An item that takes none of those is not counted.
 - **Privacy.** A lock in any tab empties it at once. Behind the chat and in a hidden tab it is not shown. Saved text fetches no picture, and a link asks before it opens.
 
@@ -85,6 +87,6 @@ The backend's tests start a PostgreSQL of their own when one is installed, and a
 
 - Text written straight into a page is not exported yet: most of the archived system design sprint, the interview round notes, the dossier's tips, the company table and the rules above each plan.
 - No real capture has been exported or imported.
-- Nothing in the app opens or fills the browser's `study` [space](offline-sync.md#what-the-server-answers), and the page cannot answer an item yet. Real records may be kept there only after the [device check](offline-copy.md#check-a-device). A device cannot tell an install without a tracker database from a server that is away.
+- Nothing in the app opens or fills the browser's `study` [space](offline-sync.md#what-the-server-answers). The page cannot yet write a note, star an item, record minutes or a score, or plan a review. Real records may be kept there only after the [device check](offline-copy.md#check-a-device). A device cannot tell an install without a tracker database from a server that is away.
 - A conflict of an import can be seen but not settled.
 - Not tried inside the app's container, nor on the Mac.
