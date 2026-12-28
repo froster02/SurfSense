@@ -11,6 +11,10 @@ on:
       - 'surfsense_local/frontend/offline-check.html'
       - 'surfsense_local/frontend/src/features/offline/**'
       - 'surfsense_local/frontend/src/features/access/**'
+      # Their keyboard focus, which only a real browser shows.
+      - 'surfsense_local/frontend/src/features/trackers/**'
+      - 'surfsense_local/frontend/src/components/ui/button.tsx'
+      - 'surfsense_local/frontend/src/components/ui/select.tsx'
       - 'surfsense_local/frontend/vite-plugins/offline-shell*'
       - 'surfsense_local/headless/access/**'
       - 'surfsense_local/backend/modules/sync/**'

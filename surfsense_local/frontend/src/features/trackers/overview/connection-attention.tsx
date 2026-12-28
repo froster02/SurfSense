@@ -46,6 +46,8 @@ export function ConnectionAttention({
                 variant="outline"
                 size="sm"
                 disabled={retry && feed.busy}
+                focusableWhenDisabled
+                className="data-disabled:text-foreground/50"
                 id={`tracker-fix-${feed.id}`}
                 // Its own words first, then the tracker they act on.
                 aria-labelledby={`tracker-fix-${feed.id} tracker-off-${feed.id}`}
