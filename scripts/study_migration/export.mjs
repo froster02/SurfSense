@@ -12,6 +12,7 @@ import { questionsOf, settle, toAnswer } from "./decisions.mjs"
 import { detailsOf } from "./details.mjs"
 import { GOALS } from "./goals.mjs"
 import { pageAt } from "./history.mjs"
+import { materialsOf } from "./materials.mjs"
 import { refuseTracked } from "./private-folder.mjs"
 
 const EARLIER = "No longer on the page"
@@ -25,17 +26,17 @@ function contentRecords(page, repository, revision, order) {
   const records = [{ id: goal, type: "goal", ...GOALS[page], order }]
   const topics = new Map()
   const items = new Map()
-  const add = (id, { under, ...shown }) => {
+  const add = (id, { under, ...shown }, type = "question") => {
     if (items.has(id)) return
     if (!topics.has(under.title)) {
       const topic = name("topic", page, under.title)
       topics.set(under.title, topic)
       records.push({ id: topic, type: "topic", goal, ...under, order: topics.size - 1 })
     }
-    items.set(id, name("question", id))
+    items.set(id, name(type, id))
     records.push({
       id: items.get(id),
-      type: "question",
+      type,
       goal,
       topic: topics.get(under.title),
       ...shown,
@@ -50,6 +51,11 @@ function contentRecords(page, repository, revision, order) {
   for (const { id } of content.values()) {
     if (!details.has(id)) throw new Error(`${FILES[page]} shows ${id} in a way that is not known here`)
     add(id, details.get(id))
+  }
+  for (const shown of materialsOf(page, html)) {
+    const id = `${page}/material/${JSON.stringify([shown.under.title, shown.title])}`
+    if (items.has(id)) throw new Error(`${FILES[page]} has two texts under one name`)
+    add(id, shown, "material")
   }
   return { records, items, add }
 }

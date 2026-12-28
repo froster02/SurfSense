@@ -29,15 +29,19 @@ export function pages({ dossier = ["Red", "Green", "Blue"], javaIds = true } = {
       { id: "2030-01-01:sd", html: '<span class="chip HLD">HLD</span><b>Queue</b><small>Out loud</small>' },
       { id: "2030-01-01:lc0", html: '<span class="chip LC">LC</span><a href="https://example.invalid/maze" target="_blank">Maze</a><small>Graph</small>' },
       { id: "2030-01-01:lc1", html: 'Pick two · <a href="https://example.invalid/a">A ↗</a> · <a href="https://example.invalid/b">B ↗</a><small>Timed</small>' }] }]`),
-    leave: script(`const BLOCKS = { java: "Java" }, PLAN = [{ name: "Base", goal: "Rebuild", date: "2030-01-01",
+    leave: script(`const LC = (s) => "https://example.invalid/" + s, DEALS = [[7, "Maze", "maze"]]
+      const BLOCKS = { java: "Java" }, PLAN = [{ name: "Base", goal: "Rebuild", date: "2030-01-01",
       check: { mins: 30, ask: "Explain", rubric: ["Named it"] },
-      blocks: { java: { mins: 90, topics: [{ id: "t-map", title: "Maps<K,V>", k: "Buckets, not *trees*", opt: 1 }] } } }]`),
+      blocks: { java: { mins: 90, topics: [{ id: "t-map", title: "Maps<K,V>", k: "Buckets, not *trees*", opt: 1, deal: 1 }] } } }]`),
     phase2: script(`const BANKS = [{ name: "Bank", tier: "custom", items: [{ q: "Why?", d: "H", off: true, a: ["Use <code>a_b</code> &lt;T&gt;", "<b>Always</b>"] }] }]
       const WORKED = [{ name: "Shop", tier: "official", round: "Design", note: "First", blocks: [{ h: "Clarify", items: ["Who?"] }] }]
       const PLAN = [{ n: "Week", date: "Mon", focus: "Basics", tasks: [{ t: "Read", tag: "ops" }] }]
       const STORIES = [{ t: "Outage", p: "Ownership", prompt: "What broke?" }]
       const STAR_FIELDS = [{ k: "s", label: "Situation", hint: "short" }]
       const DOMAIN_FIELDS = [{ k: "flow", label: "Flow", hint: "steps", ph: "e.g. one" }]
+      const FRAMEWORKS = [{ name: "Five", tier: "official", tag: "design", sub: "A spine", steps: ["<b>Ask</b>"] }]
+      const CHEATS = [{ name: "Codes", tier: "reported", html: '<table class="t"><tr><th>Code</th><th>Use</th></tr><tr><td><b>1|2</b></td><td>a &lt; b</td></tr></table><pre><code>a -&gt; *b*</code></pre><div style="x">Say it</div>' }]
+      const PITFALLS = [{ name: "Haste", tier: "official", items: ["Wait"] }]
       const bankId = () => "bank.bank.why", workedId = () => "worked.shop", taskId = () => "task.week.read"
       const storyId = (s, f) => "story.outage." + f, domainId = (k) => "domain." + k`),
     sde2: script(`const PLAN = [{ w: "Week 1", title: "Core", focus: "Heaps", tasks: [{ d: "D1", t: "Start" }] }]
@@ -55,6 +59,10 @@ export function pages({ dossier = ["Red", "Green", "Blue"], javaIds = true } = {
         { id: "w0d0t0", type: "dsa", mins: 75, title: "Solve 2", desc: "Graphs", probs: ["maze"] },
         { id: "w0d0t1", type: "java", mins: 20, title: "Cards", desc: "Cache<K,V>", links: [["Open", "#java"]] }]
       const SCHEDULE = [{ w: 0, W: { name: "Graphs I", dsa: "BFS" }, days: [{ date: new Date(2030, 0, 1), tasks }] }]
+      const SCENARIOS = [{ q: "It is slow?", h: ["Look"] }], HLD = [{ t: "Links", co: "Shop", u: "https://example.invalid/links", k: ["Ids"] }]
+      const LLD = [{ t: "Garage", k: ["Spots"] }], FLASH = [["Maps", "What is Map<K,V>?", "A table"]]
+      const RESOURCES = [["Reading", [["One", "https://example.invalid/one"]]]], TIPS = [["Rest", "Sleep"]]
+      const PULSE = [{ t: "News", p: "Quiet", s: [["Source", "https://example.invalid/source"]] }]
       const ALL_TASKS = tasks, MOCKS = [["Sunday", "First mock", "Out loud"]], RUBRIC = ["Clear"]`),
   }
 }

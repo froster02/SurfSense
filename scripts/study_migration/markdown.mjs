@@ -49,6 +49,26 @@ export function markdownOf(html) {
   return out.trim()
 }
 
+/** A page's own block of HTML: tables, code and text. */
+export const blocksOf = (html) =>
+  parts(
+    ...html.split(/(<table[\s\S]*?<\/table>|<pre>[\s\S]*?<\/pre>)/).map((block) => {
+      if (block.startsWith("<table")) return tableOf(block)
+      if (block.startsWith("<pre")) return `\`\`\`\n${decoded(block.replace(/<\/?(pre|code)>/g, ""))}\n\`\`\``
+      return markdownOf(block.replace(/<\/?div[^>]*>/g, "\n"))
+    })
+  )
+
+function tableOf(html) {
+  const rows = [...html.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(([, row]) =>
+    [...row.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map(([, cell]) =>
+      markdownOf(cell).replace(/\|/g, "\\|").replace(/\n/g, " ")
+    )
+  )
+  const line = (cells) => `| ${cells.join(" | ")} |`
+  return [line(rows[0]), line(rows[0].map(() => "---")), ...rows.slice(1).map(line)].join("\n")
+}
+
 export const listOf = (points) => points.map((point) => `- ${point}`).join("\n")
 
 /** Parts that are there, each a paragraph. Nothing at all is undefined. */

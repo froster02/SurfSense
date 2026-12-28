@@ -40,12 +40,20 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | FrostOS item 08, part 5: long notes in sync | Draft stacked on part 4, waiting for Codex's review |
 | FrostOS item 09, part 1: a device's copy of the Study records | Draft stacked on item 08, waiting for Codex's review. No page opens it |
 | FrostOS item 09, part 2: answers, links and days in the Study export | Draft stacked on part 1, waiting for Codex's review. Nothing real is imported |
+| FrostOS item 09, part 3: what there is to read in the Study export | Draft stacked on part 2, waiting for Codex's review. Nothing real is imported |
 | FrostOS item 02: PostgreSQL and encrypted backups | Merged in PR #20. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · FrostOS item 09, part 3: what there is to read in the Study export
+
+- **Where.** Branch `claude/project-thread-avtz4b-study-materials`, on part 2. `scripts/study_migration/materials.mjs`.
+- **What it does.** The lists that no answer is about become `material` records: cheat sheets with their tables and code, frameworks, pitfalls, flash cards, scenarios, design lists, resources, tips, market notes and the problems a topic can deal. Topics that deal a problem or take no rating are labelled so.
+- **Checks.** 30 script tests pass, two of them new. The real pages at `9a02590` gave 153 materials beside the 1,536 items, and FrostOS's own reader took the file of 1,888 records. It was deleted. This file was not imported into PostgreSQL; part 2's was.
+- **Not done.** Text written straight into the pages: most of the system design sprint, the interview round notes, the dossier's tips, the company table and the rules above each plan.
 
 ## 2026-12-28 · FrostOS item 09, part 2: answers, links and days in the Study export
 
