@@ -11,6 +11,7 @@ from tests.unit.sync.device import OWNER, change, sealed
 pytestmark = [pytest.mark.unit, pytest.mark.usefixtures("database")]
 
 GOAL = {"type": "goal", "title": "Java", "order": 0, "archived": False}
+QUESTION = {"type": "question", "goal": "g1", "title": "Why?", "order": 0}
 NOTE = {"type": "note", "item": "g1", "text": "invented private note 7f3a"}
 
 
@@ -65,6 +66,8 @@ def test_a_device_reads_and_edits_study_records(client):
         GOAL | {"order": "first"},
         GOAL | {"colour": "red"},
         {"type": "note", "item": "g1"},
+        QUESTION | {"day": "tomorrow"},
+        QUESTION | {"tags": "Hard"},
         {"type": "expense", "amount": 5},
     ],
 )
@@ -127,3 +130,10 @@ def test_nothing_private_is_readable_in_the_database(client):
         rows = connection.execute("SELECT fields FROM study.records").fetchall()
     assert len(rows) == 1
     assert b"invented private" not in rows[0][0]
+
+
+def test_a_question_keeps_what_its_page_shows(client):
+    """Labels, a day and minutes come back as they were sent."""
+    asked = QUESTION | {"tags": ["Hard"], "day": "2030-01-31", "minutes": 25}
+    assert send(client, change(record="q1", to=asked)).status_code == 200
+    assert records(client).json()["records"][0]["fields"] == asked

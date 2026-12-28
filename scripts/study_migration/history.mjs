@@ -12,9 +12,12 @@ const git = (repository, ...args) =>
     maxBuffer: 64 * 1024 * 1024,
   })
 
+export const pageAt = (page, repository, revision) =>
+  git(repository, "show", `${revision}:${FILES[page]}`)
+
 /** Saved key to { id, title } at one revision. */
 export const contentAt = (page, repository, revision) =>
-  contentOf(page, git(repository, "show", `${revision}:${FILES[page]}`))
+  contentOf(page, pageAt(page, repository, revision))
 
 /** Saved key to its meanings, newest first; more than one is a question for the owner. */
 export function meaningsOf(page, repository, revision) {

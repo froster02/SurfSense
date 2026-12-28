@@ -7,10 +7,11 @@ import { dirname, join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 import { parseArgs } from "node:util"
 
-import { FILES } from "./content.mjs"
+import { contentOf, FILES } from "./content.mjs"
 import { questionsOf, settle, toAnswer } from "./decisions.mjs"
-import { GOALS, SECTIONS } from "./goals.mjs"
-import { contentAt } from "./history.mjs"
+import { detailsOf } from "./details.mjs"
+import { GOALS } from "./goals.mjs"
+import { pageAt } from "./history.mjs"
 import { refuseTracked } from "./private-folder.mjs"
 
 const EARLIER = "No longer on the page"
@@ -24,25 +25,31 @@ function contentRecords(page, repository, revision, order) {
   const records = [{ id: goal, type: "goal", ...GOALS[page], order }]
   const topics = new Map()
   const items = new Map()
-  const add = (id, section, title) => {
+  const add = (id, { under, ...shown }) => {
     if (items.has(id)) return
-    if (!topics.has(section)) {
-      const topic = name("topic", page, section)
-      topics.set(section, topic)
-      records.push({ id: topic, type: "topic", goal, title: section, order: topics.size - 1 })
+    if (!topics.has(under.title)) {
+      const topic = name("topic", page, under.title)
+      topics.set(under.title, topic)
+      records.push({ id: topic, type: "topic", goal, ...under, order: topics.size - 1 })
     }
     items.set(id, name("question", id))
     records.push({
       id: items.get(id),
       type: "question",
       goal,
-      topic: topics.get(section),
-      title,
+      topic: topics.get(under.title),
+      ...shown,
       order: items.size - 1,
     })
   }
-  for (const { id, title } of contentAt(page, repository, revision).values()) {
-    add(id, SECTIONS[id.split("/")[1]], title)
+  const html = pageAt(page, repository, revision)
+  const content = contentOf(page, html)
+  const details = new Map(
+    [...detailsOf(page, html)].map(([key, shown]) => [content.get(key)?.id, shown])
+  )
+  for (const { id } of content.values()) {
+    if (!details.has(id)) throw new Error(`${FILES[page]} shows ${id} in a way that is not known here`)
+    add(id, details.get(id))
   }
   return { records, items, add }
 }
@@ -92,7 +99,7 @@ export function studyExport({ preview, answered = {}, repository, owner }) {
     for (const answer of answers.values()) {
       if (!answer.id.startsWith(`${page}/`)) continue
       const item = answer.id.slice(0, -answer.kind.length - 1)
-      content.add(item, EARLIER, answer.title)
+      content.add(item, { title: answer.title, under: { title: EARLIER } })
       content.records.push(answerRecord(answer, content.items.get(item)))
     }
     return content.records

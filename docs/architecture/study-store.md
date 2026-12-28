@@ -11,8 +11,8 @@ Where the owner's Study goals, content and progress go when they move from Study
 | Type | Says |
 |---|---|
 | `goal` | Title, order, archived or not |
-| `topic` | Its goal, title and order |
-| `material`, `question` | Their goal and topic, title, order, and a text or a link |
+| `topic` | Its goal, title, order and what the page says about all of it |
+| `material`, `question` | Their goal and topic, title and order. Where the source has them: a text in Markdown, a link, labels such as a difficulty, minutes and the planned day |
 | `progress` | The item it is about, a kind such as `done` or `status`, and the value |
 | `note` | The item and the text |
 | `revision` | The item, the stage and the next day |
@@ -62,7 +62,7 @@ It starts a PostgreSQL of its own when one is installed, and is skipped otherwis
 
 ## Known gaps
 
-- The export carries titles only. The pages' written answers, links, days and week names stay in Study Sprint until its pages are rebuilt here.
+- What the pages show apart from their items is not exported yet: cheat sheets, flash cards, scenarios, design lists, tips and the problems a topic can deal.
 - No real capture has been exported or imported.
 - No page opens the browser's `study` [space](offline-sync.md#what-the-server-answers). Real records may be kept there only after the [device check](offline-copy.md#check-a-device). A device cannot tell an install without a tracker database from a server that is away.
 - A conflict of an import can be seen but not settled.
