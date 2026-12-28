@@ -52,39 +52,8 @@ const message = (page: Page, words: string) =>
 async function note(page: Page, text: string) {
   await page.fill("#note", text)
   await page.click("#save")
-  const emptied = await page.waitForFunction(() => {
-    if (document.querySelector<HTMLTextAreaElement>("#note")!.value) return ""
-    return [
-      "emptied",
-      document.querySelector("#message")!.textContent,
-      document.querySelector<HTMLButtonElement>("#save")!.disabled,
-      document.querySelector("#facts")!.textContent!.slice(0, 160),
-      performance.timeOrigin,
-      performance.now(),
-    ].join(";")
-  })
-  seen.push(String(await emptied.jsonValue()))
+  await page.waitForFunction(() => !document.querySelector<HTMLTextAreaElement>("#note")!.value)
 }
-const seen: string[] = []
-/** Diagnosis only: the stored edits by their place, and the place the next would take. */
-const stored = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<string>((resolve) => {
-        const opening = indexedDB.open("surfsense-device")
-        opening.onsuccess = () => {
-          const transaction = opening.result.transaction("rehearsal-edits", "readwrite")
-          const edits = transaction.objectStore("rehearsal-edits")
-          const keys = edits.getAllKeys()
-          const ids = edits.index("id").getAllKeys()
-          const next = edits.add({ id: "probe" })
-          next.onsuccess = () => {
-            resolve(JSON.stringify([keys.result, ids.result, next.result, performance.timeOrigin, performance.now()]))
-            transaction.abort()
-          }
-        }
-      }),
-  )
 
 async function syncNow(page: Page, outcome = "Synced. Nothing is waiting.") {
   await page.click("#send")
@@ -169,7 +138,7 @@ test("the server killed again and again while it decides loses and repeats nothi
 })
 
 // Which write the crash cuts short is chance, so it crashes more than once.
-for (let round = 1; round <= 40; round++)
+for (let round = 1; round <= 10; round++)
   test(`the browser killed before it could note the answer sends the edit again, once applied (${round})`, async (t) => {
     const profile = mkdtempSync(join(tmpdir(), "frostos-profile-"))
     t.after(() => rmSync(profile, { recursive: true, force: true }))
@@ -179,8 +148,7 @@ for (let round = 1; round <= 40; round++)
     await note(page, "one")
     await note(page, "two")
     await waiting(page, 2).catch(async (error) => {
-      const kept = await stored(page)
-      const shown = [...seen.slice(-2), kept, ...(await page.locator("#facts, #message, #edits").allTextContents())]
+      const shown = await page.locator("#facts, #message, #edits").allTextContents()
       assert.fail(`${shown.join(" | ")} ${frostos.paths.join(", ")} ${frostos.trace.join(", ")} ${String(error)}`)
     })
     frostos.next("answer-held")

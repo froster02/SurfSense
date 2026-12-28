@@ -78,6 +78,16 @@ const refuseLocalStorage = () => {
   }
 }
 
+test("nothing can be typed or pressed before the page has looked at the copy", async (t) => {
+  const context = await device(t)
+  // As on a slow phone: the page is there, its script is not yet.
+  await context.route(/\.js$/, (route) => route.abort())
+  const page = await tab(context)
+  await page.waitForSelector("h1")
+  for (const id of ["#trust", "#note", "#save", "#send"])
+    assert.equal(await page.isVisible(id), false, `${id} is offered too early`)
+})
+
 test("a session revoked while away locks every tab on reconnect", async (t) => {
   const context = await device(t)
   const one = await openCopy(context)

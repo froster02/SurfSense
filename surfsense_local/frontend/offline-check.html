@@ -26,20 +26,20 @@
       <p id="message" role="status"></p>
       <dl id="facts"></dl>
 
-      <section data-when="new locked">
+      <section data-when="new locked" hidden>
         <h2>Sign in</h2>
         <p>Opens the copy again for the owner’s GitHub account.</p>
         <button id="sign-in">Continue with GitHub</button>
         <button id="trust">I am signed in, open the copy</button>
       </section>
 
-      <section data-when="open">
+      <section data-when="open" hidden>
         <h2>Download</h2>
         <p>Stores 200 invented records, then reads each one back.</p>
         <button id="download">Download</button>
       </section>
 
-      <section data-when="open">
+      <section data-when="open" hidden>
         <h2>Edit</h2>
         <label for="note">Invented note</label>
         <textarea id="note" rows="2" autocomplete="off"></textarea>
@@ -54,7 +54,7 @@
         <button id="send">Sync now</button>
       </section>
 
-      <section data-when="open">
+      <section data-when="open" hidden>
         <h2 id="decide">To decide</h2>
         <p>
           A note that was changed in two places waits here. Nothing is replaced
@@ -63,12 +63,12 @@
         <ul id="conflicts" aria-labelledby="decide"></ul>
       </section>
 
-      <section data-when="open">
+      <section data-when="open" hidden>
         <h2 id="notes">Notes</h2>
         <ul id="records" aria-labelledby="notes"></ul>
       </section>
 
-      <section data-when="open">
+      <section data-when="open" hidden>
         <h2>Lock</h2>
         <button id="short">End this session in two minutes</button>
         <button id="sign-out">Sign out</button>
