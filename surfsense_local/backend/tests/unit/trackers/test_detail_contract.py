@@ -67,13 +67,15 @@ def test_detail_replies_match_the_contract_the_interface_reads(api):
         for name in ACCOUNTS
     }
     if os.environ.get("UPDATE_TRACKER_CONTRACT"):
-        CONTRACT.write_text(json.dumps(replies, indent=2, ensure_ascii=False) + "\n")
-    assert replies == json.loads(CONTRACT.read_text())
+        CONTRACT.write_text(
+            json.dumps(replies, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+    assert replies == json.loads(CONTRACT.read_text(encoding="utf-8"))
 
 
 def test_summaries_are_the_same_numbers_without_the_details(api):
     """A default request returns a subset, so a page can read either reply."""
-    details = json.loads(CONTRACT.read_text())
+    details = json.loads(CONTRACT.read_text(encoding="utf-8"))
     added = {
         "study": {"total", "topics"},
         "leetcode": {"queue"},

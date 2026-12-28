@@ -17,25 +17,47 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Guide for other LLMs and this log | PR #6, approved by the owner |
 | Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | Merged in PR #7 |
 | Action-first Overview and native Study, LeetCode, Health, Gym and Expenses pages | Merged in PR #12 at `727292e`. Read-only live validation passed on its final head |
-| Personal intelligence, increment A: permission and local facts, off by default | Draft PR #13, review fixes tested and awaiting re-review |
-| Today briefing | Draft stacked on PR #13. Retarget to main after the foundation merges. |
-| Weekly routine | Stacked on #14, explicit save and encrypted local storage |
-| Daily planner | Draft stacked on #15. Routine-only scheduling and explicit manual saves |
-| Google Calendar availability | API #17 stacked on #16. Planner controls stacked on #17. Live OAuth setup pending |
-| FrostOS item 01: baseline and feature inventory | Draft stacked on #18, waiting for Codex's review. No tracker can retire yet |
-| FrostOS item 03: GitHub sign-in and ownership | PR #21 approved by Codex at `0e1fde65`, not merged. Tested against a stand-in GitHub; needs the owner's OAuth app |
-| FrostOS item 04: encrypted offline copy | Draft PR #22 stacked on item 03. Codex's four findings fixed, waiting for the re-review. The iPhone check waits for the owner |
-| FrostOS item 05: offline sync engine | Draft stacked on item 04, invented notes only, waiting for Codex's review. No tracker uses it |
-| Exercise suggestions with a 3D view on the Gym page | Draft stacked on item 05, waiting for Codex's review |
-| Review of PRs #22 to #24 in Codex's place, with fixes | Draft PR #25 stacked on the exercises. Codex reviewed `8e5920f6` and asked for two exercise fixes; both are in, waiting for the re-review |
-| FrostOS item 06: shared UI | Draft PR #26 stacked on #25. Codex reviewed `bfb027e6` and then `3445d056`. Its three fixes and the one for overlapping downloads are in, waiting for the re-review |
-| Keyboard focus on tracker Refresh buttons and dropdowns | Draft PR #27 stacked on #26. Codex found the dropdown test failing on macOS; the test is fixed, waiting for the re-review |
-| FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
+| Personal intelligence, increment A: permission and local facts, off by default | Merged in PR #13 |
+| Today briefing | Merged in PR #14 |
+| Weekly routine | Merged in PR #15 |
+| Daily planner | Merged in PR #16 |
+| Google Calendar availability | Merged in PRs #17 and #18. Live OAuth setup pending |
+| FrostOS item 01: baseline and feature inventory | Merged in PR #19. No tracker can retire yet |
+| FrostOS item 03: GitHub sign-in and ownership | Merged in PR #21. Tested against a stand-in GitHub; needs the owner's OAuth app |
+| FrostOS item 04: encrypted offline copy | Merged in PR #22. The iPhone check waits for the owner |
+| FrostOS item 05: offline sync engine | Merged in PR #23, invented notes only. No tracker uses it |
+| Exercise suggestions with a 3D view on the Gym page | Merged in PR #24 |
+| Fixes from the reviews of PRs #22 to #24 | Merged in PR #25 |
+| FrostOS item 06: shared UI | Merged in PR #26 |
+| Keyboard focus on tracker Refresh buttons and dropdowns | Merged in PR #27 |
+| Repairs the draft checks missed | Draft PR #28 on `main`, waiting for Codex's review |
+| FrostOS item 02: PostgreSQL and encrypted backups | Merged in PR #20. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
-**Waits for the owner:** log one real gym session, and review draft PR #13.
+**Waits for the owner:** log one real gym session.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · PRs #13 to #27 landed on main
+
+- **What landed.** The owner asked for the reviewed stack to land in order. #13 to #21 were retargeted to `main` one after the other and merged at exactly their reviewed heads, each with a merge commit; `main` was then `4e9bea7c`. #22 to #26 landed together, through #26 at `4f55fbad`, because faults of #22 to #24 are fixed only in #25 and #26 (`282ec532`). #27 followed at `ffc1ab02`. **`main` is `595ad6d7f52885e67f741d1e66e0adf26b17cae8`.** After every merge the tree of `main` was the same as the tree of that head, and the heads of all 15 pull requests are in its history. No branch was deleted and nothing was force-pushed.
+- **Checks before it.** Codex's acceptance scripts for privacy, account isolation, trackers, Today, planner, Calendar, backups and recovery, and the unit tests at each head. The entry below has the numbers.
+- **Known red on `main` until PR #28 lands.** Security Scan (two false alarms), the names of 44 interface texts, three backend tests on Windows, the updater tests, `test_every_task_is_imported`, and the build of the app image. The image and the updater tests were red before the landing.
+- **Held back, then cleared.** #22 to #27 waited while a note that went missing in CI's crash test was looked into. It was never saved: see the entry below. The proof page on `main` still takes typing too early until PR #28 lands.
+- **Bot review.** Graphify's bot commented on #13 and #27. Two findings are real and small, and wait for a pull request of their own: adding a planner task or a gym session needs `crypto.randomUUID`, which browsers offer only over HTTPS or on localhost, and a failed opening of the device's database is remembered until the page is reloaded. The rest is documented behaviour or cannot happen.
+
+## 2026-12-28 · Checks that a draft never ran
+
+- **Where.** Branch `claude/project-thread-avtz4b`, on PR #27 at `ffc1ab02`. Marking #13 and #27 ready for the landing started the workflows that skip drafts, for the first time on this fork.
+- **The app image could not be built.** The interface's type check covers the page tests, and those read `detail_contract.json` and `facts_contract.json` from the backend's tests, which the image leaves out. `main` has had this since PR #12. The two files, invented data, are now copied into the build. The build with exactly the files Docker passes on succeeds; before, it stopped with TS2307.
+- **44 names of interface texts** from PRs #14 to #18 did not start with their feature folder, so the Frontend check stopped before its tests. They now start with `personal_intelligence_`. No text changed in any of the ten languages.
+- **Security Scan raised false alarms.** The label of the LeetcodeAgain key field, on `main` since 2026-12-26, and the public commit id of the exercise list. Both were read and are listed in `.secrets.baseline` as no secret.
+- **The stack, checked on `ffc1ab02`.** Backend unit tests: 6089 passed, 13 skipped. Vitest on Node 24.24.0: 2083 desktop and 63 Docker-mode tests passed, none failed. Chromium: 43 passed. Sign-in service: 70. Backup units 20, isolation 3, owner 3, recovered sessions 7, recovered sync 2, real containers 8. Codex's acceptance scripts for the trackers, facts, Today, planner, Calendar, backups, recovery and `review22.mjs` pass, except `today-audit/browser.sh`: it was written for #14 and stops at the routine request that #15 added, after its other checks passed. On #14 it passes.
+- **The seven voice failures are the runtime's.** `server-voices.test.tsx` fails 7 of 14 on Node 22.24.0 and passes 14 of 14 on Node 24.24.0, on `main` and on this stack alike. The repository's CI uses Node 24.
+- **Three backend tests failed on Windows only.** They read contract and source files in the system's encoding. They now say UTF-8. No app code was at fault.
+- **Seven updater tests failed on every system, an eighth on Windows.** Since the project moved to froster02/SurfSense on 2026-12-26 the app asks that address, and `electron-updater-signed-feed.test.mjs` still answered at the original one. `main` fails the same way. Only the test changed.
+- **A file name the job queue reserves.** `test_every_task_is_imported` failed since PR #16: every `modules/<feature>/tasks.py` must hold queue jobs, and the planner's saved tasks had that name. The file is now `daily_tasks.py`. The app behaved the same, as the worker never loaded it.
+- **The note that went missing was never saved.** The Chromium crash test ended now and then with note "two" but not "one", on CI only. A look at the page at the moment it went wrong gave the cause: `/offline-check.html` came with its forms visible, before its script had looked at the copy. The test typed "one" in that moment. The page refused it with "The copy is locked. Sign in." and then cleared the box, as it does for every locked copy; in a second form of the same fault the box was cleared before Save, and an empty note was kept. No edit that was reported as saved was lost, and no sync was involved. The proof page alone was affected. Its sections now start hidden, a new Chromium test holds the script back and checks that nothing is offered, and it failed before. The crash test now crashes ten times and checks each step. CI passed five runs of ten rounds each at `72d6efa1`; before, about one round in 15 failed.
 
 ## 2026-12-28 · Keyboard focus on tracker Refresh buttons and dropdowns
 

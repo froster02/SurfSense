@@ -54,7 +54,7 @@ export function Calendar({
             onClick={() => void c.run("check")}
           >
             {intl.formatMessage({
-              id: "calendar_check_button",
+              id: "personal_intelligence_calendar_check_button",
               defaultMessage: "Check availability",
             })}
           </Button>
@@ -83,7 +83,7 @@ export function Calendar({
         {c.requested && (
           <Button size="sm" variant="outline" onClick={c.reset}>
             {intl.formatMessage({
-              id: "calendar_reset_button",
+              id: "personal_intelligence_calendar_reset_button",
               defaultMessage: "Use routine only",
             })}
           </Button>
@@ -92,7 +92,7 @@ export function Calendar({
       {state === "setup" && (
         <p>
           {intl.formatMessage({
-            id: "calendar_setup_body",
+            id: "personal_intelligence_calendar_setup_body",
             defaultMessage:
               "Configure google-calendar-client.json in the backend data directory.",
           })}
@@ -101,7 +101,7 @@ export function Calendar({
       {state === "network" && (
         <p>
           {intl.formatMessage({
-            id: "calendar_network_body",
+            id: "personal_intelligence_calendar_network_body",
             defaultMessage:
               "Allow these Google hosts for this installation. Save edits first.",
           })}{" "}
@@ -111,7 +111,7 @@ export function Calendar({
       {(state === "disconnected" || state === "pending") && (
         <p>
           {intl.formatMessage({
-            id: "calendar_auth_body",
+            id: "personal_intelligence_calendar_auth_body",
             defaultMessage:
               "Sign in to check busy times on your primary calendar. No event details or writes.",
           })}
@@ -135,7 +135,7 @@ export function Calendar({
       ) : c.failed || c.busy === null ? (
         <p role="alert">
           {intl.formatMessage({
-            id: "calendar_unknown_error",
+            id: "personal_intelligence_calendar_unknown_error",
             defaultMessage: "Availability unknown. Retry or use routine only.",
           })}
         </p>
@@ -145,7 +145,7 @@ export function Calendar({
           <span>
             {intl.formatMessage(
               {
-                id: "calendar_checked_status",
+                id: "personal_intelligence_calendar_checked_status",
                 defaultMessage:
                   "Primary calendar checked at {time}. Only manual tasks are saved.",
               },
@@ -154,7 +154,7 @@ export function Calendar({
           </span>
           <span>
             {intl.formatMessage({
-              id: "calendar_busy_label",
+              id: "personal_intelligence_calendar_busy_label",
               defaultMessage: "Busy intervals",
             })}{" "}
             ·{" "}

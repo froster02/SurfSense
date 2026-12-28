@@ -22,15 +22,15 @@ const example: Routine = {
 }
 const kinds = {
   active: intl.formatMessage({
-    id: "routine_active_label",
+    id: "personal_intelligence_routine_active_label",
     defaultMessage: "Available",
   }),
   protected: intl.formatMessage({
-    id: "routine_protected_label",
+    id: "personal_intelligence_routine_protected_label",
     defaultMessage: "Protected",
   }),
   focus: intl.formatMessage({
-    id: "routine_focus_label",
+    id: "personal_intelligence_routine_focus_label",
     defaultMessage: "Focus",
   }),
   gym: intl.formatMessage({
@@ -49,7 +49,7 @@ export function RoutineEditor({
     <details className="rounded-xl border p-4 text-sm">
       <summary className="cursor-pointer font-medium">
         {intl.formatMessage({
-          id: "routine_title",
+          id: "personal_intelligence_routine_title",
           defaultMessage: "Weekly routine",
         })}{" "}
         · IST
@@ -125,7 +125,7 @@ function Editor({
               <div className="flex flex-wrap items-center gap-3">
                 <Select
                   aria-label={intl.formatMessage({
-                    id: "routine_window_label",
+                    id: "personal_intelligence_routine_window_label",
                     defaultMessage: "Time window",
                   })}
                   value={w.kind}
@@ -144,7 +144,7 @@ function Editor({
                   type="time"
                   required
                   aria-label={intl.formatMessage({
-                    id: "routine_start_label",
+                    id: "personal_intelligence_routine_start_label",
                     defaultMessage: "Start",
                   })}
                   value={Number.isFinite(w.start) ? clock(w.start) : ""}
@@ -155,7 +155,7 @@ function Editor({
                   type="time"
                   required
                   aria-label={intl.formatMessage({
-                    id: "routine_end_label",
+                    id: "personal_intelligence_routine_end_label",
                     defaultMessage: "End",
                   })}
                   value={Number.isFinite(w.end) ? clock(w.end) : ""}
@@ -222,7 +222,7 @@ function Editor({
           }
         >
           {intl.formatMessage({
-            id: "routine_add_button",
+            id: "personal_intelligence_routine_add_button",
             defaultMessage: "Add time window",
           })}
         </Button>
@@ -231,16 +231,16 @@ function Editor({
             <label key={field} className="grid content-end gap-1">
               {field === "duration"
                 ? intl.formatMessage({
-                    id: "routine_duration_label",
+                    id: "personal_intelligence_routine_duration_label",
                     defaultMessage: "Block length (min)",
                   })
                 : field === "buffer"
                   ? intl.formatMessage({
-                      id: "routine_buffer_label",
+                      id: "personal_intelligence_routine_buffer_label",
                       defaultMessage: "Buffer (min)",
                     })
                   : intl.formatMessage({
-                      id: "today_target_label",
+                      id: "personal_intelligence_today_target_label",
                       defaultMessage: "Sleep target (minutes, optional)",
                     })}
               <Input
@@ -262,7 +262,7 @@ function Editor({
         {invalid && (
           <p role="alert">
             {intl.formatMessage({
-              id: "routine_invalid_error",
+              id: "personal_intelligence_routine_invalid_error",
               defaultMessage:
                 "Set available hours. Each window needs days and an end after its start.",
             })}
@@ -286,7 +286,7 @@ function Editor({
           {status === "conflict" && (
             <Button type="button" variant="outline" onClick={state.reload}>
               {intl.formatMessage({
-                id: "routine_conflict_button",
+                id: "personal_intelligence_routine_conflict_button",
                 defaultMessage: "Changed elsewhere. Discard edits and reload",
               })}
             </Button>
@@ -294,7 +294,7 @@ function Editor({
           {status === "error" && (
             <p role="alert">
               {intl.formatMessage({
-                id: "routine_save_error",
+                id: "personal_intelligence_routine_save_error",
                 defaultMessage: "Routine not saved. Try again.",
               })}
             </p>

@@ -44,6 +44,8 @@ export async function startFrostOS({ sync = false } = {}) {
   /** A status every /access request gets instead of the service's own answer. */
   let gateway: number | null = null
   const paths: string[] = []
+  /** What became of each request to the sync API: names and results only. */
+  const trace: string[] = []
   const api = sync ? new SyncApi(dataDir, SECRET, OWNER) : null
   await api?.start()
   const faults: Fault[] = []
@@ -63,7 +65,11 @@ export async function startFrostOS({ sync = false } = {}) {
         "x-forwarded-uri": request.url ?? "",
       },
     })
-    if (!verdict.ok) return response.writeHead(verdict.status).end()
+    const called = `${request.method} ${request.url!.split("?")[0]}`
+    if (!verdict.ok) {
+      trace.push(`${called}: sign-in ${verdict.status}`)
+      return response.writeHead(verdict.status).end()
+    }
     const fault = request.method === "POST" ? faults.shift() : undefined
     if (!api || gateway !== null) return response.writeHead(gateway ?? 502).end()
     if (fault === "lost") return request.socket.destroy()
@@ -74,10 +80,12 @@ export async function startFrostOS({ sync = false } = {}) {
         body: chunks.length ? Buffer.concat(chunks) : undefined,
       })
       const body = await answer.text()
+      trace.push(`${called}: ${answer.status}${fault ? ` ${fault}` : ""}`)
       if (fault === "answer-lost") return request.socket.destroy()
       if (fault === "answer-held") await held
       response.writeHead(answer.status, { "Content-Type": "application/json" }).end(body)
-    } catch {
+    } catch (error) {
+      trace.push(`${called}: ${String((error as Error).cause ?? error)}`)
       response.writeHead(502).end()
     }
   }
@@ -134,6 +142,7 @@ export async function startFrostOS({ sync = false } = {}) {
     page: origin + PAGE,
     dataDir,
     paths,
+    trace,
     api: api!,
     /** For the next operations, one each. */
     next(...given: Fault[]) {

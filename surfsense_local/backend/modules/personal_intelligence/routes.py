@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from api.dependencies import SessionDep
 from modules.personal_intelligence import calendar
 from modules.personal_intelligence.current_facts import current_facts
+from modules.personal_intelligence.daily_tasks import save_tasks, tasks
 from modules.personal_intelligence.facts import SourceFacts
 from modules.personal_intelligence.policy import (
     Policy,
@@ -15,7 +16,6 @@ from modules.personal_intelligence.policy import (
     withdraw,
 )
 from modules.personal_intelligence.routine import routine, save_routine
-from modules.personal_intelligence.tasks import save_tasks, tasks
 from modules.trackers.accounts import account_now
 from modules.trackers.reading import Network, reachable
 from modules.trackers.routes import private

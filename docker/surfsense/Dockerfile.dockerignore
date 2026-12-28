@@ -18,7 +18,10 @@
 **/.ruff_cache/
 **/dist/
 surfsense_local/backend/models/
-surfsense_local/backend/tests/
+surfsense_local/backend/tests/**
+# Read by the page tests, which the interface's type check covers.
+!surfsense_local/backend/tests/unit/trackers/detail_contract.json
+!surfsense_local/backend/tests/unit/personal_intelligence/facts_contract.json
 surfsense_local/frontend/src/i18n/compiled/
 **/*.test.ts
 **/*.test.mjs

@@ -137,29 +137,43 @@ test("the server killed again and again while it decides loses and repeats nothi
   await onServerOnce(texts)
 })
 
-test("the browser killed before it could note the answer sends the edit again, once applied", async (t) => {
-  const profile = mkdtempSync(join(tmpdir(), "frostos-profile-"))
-  t.after(() => rmSync(profile, { recursive: true, force: true }))
-  const first = await chromium.launchPersistentContext(profile)
-  const page = await openCopy(first)
-  await note(page, "one")
-  await note(page, "two")
-  frostos.next("answer-held")
-  await page.click("#send")
-  while ((await frostos.records()).length < 1) await page.waitForTimeout(5)
-  // By its profile folder, which only this browser uses.
-  execFileSync("pkill", ["-KILL", "-f", "--", `--user-data-dir=${profile}`])
-  await first.close().catch(() => undefined)
-  frostos.release()
+// Which write the crash cuts short is chance, so it crashes more than once.
+for (let round = 1; round <= 10; round++)
+  test(`the browser killed before it could note the answer sends the edit again, once applied (${round})`, async (t) => {
+    const profile = mkdtempSync(join(tmpdir(), "frostos-profile-"))
+    t.after(() => rmSync(profile, { recursive: true, force: true }))
+    const first = await chromium.launchPersistentContext(profile)
+    t.after(() => first.close().catch(() => undefined))
+    const page = await openCopy(first)
+    await note(page, "one")
+    await note(page, "two")
+    await waiting(page, 2).catch(async (error) => {
+      const shown = await page.locator("#facts, #message, #edits").allTextContents()
+      assert.fail(`${shown.join(" | ")} ${frostos.paths.join(", ")} ${frostos.trace.join(", ")} ${String(error)}`)
+    })
+    frostos.next("answer-held")
+    await page.click("#send")
+    const until = Date.now() + 8000
+    while ((await frostos.records()).length < 1) {
+      if (Date.now() > until)
+        assert.fail(`nothing arrived: ${await page.locator("#message").textContent()} ${frostos.trace.join(", ")}`)
+      await page.waitForTimeout(5)
+    }
+    // By its profile folder, which only this browser uses.
+    execFileSync("pkill", ["-KILL", "-f", "--", `--user-data-dir=${profile}`])
+    await first.close().catch(() => undefined)
+    // The older edit went first, and the crash left it on the server.
+    await onServerOnce(["one"])
+    frostos.release()
 
-  const again = await chromium.launchPersistentContext(profile)
-  t.after(() => again.close())
-  // Session cookies aside, the device is as the crash left it.
-  await frostos.signIn(again)
-  const back = await tab(again)
-  await waiting(back, 0)
-  await onServerOnce(["one", "two"])
-})
+    const again = await chromium.launchPersistentContext(profile)
+    t.after(() => again.close())
+    // Session cookies aside, the device is as the crash left it.
+    await frostos.signIn(again)
+    const back = await tab(again)
+    await waiting(back, 0)
+    await onServerOnce(["one", "two"])
+  })
 
 for (const locks of [true, false])
   test(`two tabs syncing at once send each edit's effect once (${locks ? "with" : "without"} Web Locks)`, async (t) => {

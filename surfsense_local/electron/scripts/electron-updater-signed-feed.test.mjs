@@ -21,8 +21,8 @@ const updaterRequire = createRequire(require.resolve("electron-updater"))
 const { NsisUpdater } = require("electron-updater")
 const { ElectronHttpExecutor } = updaterRequire("./electronHttpExecutor")
 
-const RELEASE_PATH = "/MODSetter/SurfSense/releases/download/v2.5.0/"
-const MANIFEST_PATH = "/MODSetter/SurfSense/releases/latest/download/release.yml"
+const RELEASE_PATH = "/froster02/SurfSense/releases/download/v2.5.0/"
+const MANIFEST_PATH = "/froster02/SurfSense/releases/latest/download/release.yml"
 
 function keyPair() {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519")
@@ -74,7 +74,7 @@ function installedApp(t) {
   const config = join(dir, "app-update.yml")
   writeFileSync(
     config,
-    "owner: MODSetter\nrepo: SurfSense\nprovider: github\nchannel: stable\npublisherName:\n  - SurfSense\nupdaterCacheDirName: surfsense-test-updater\n"
+    "owner: froster02\nrepo: SurfSense\nprovider: github\nchannel: stable\npublisherName:\n  - SurfSense\nupdaterCacheDirName: surfsense-test-updater\n"
   )
   return {
     version: "2.4.0",
