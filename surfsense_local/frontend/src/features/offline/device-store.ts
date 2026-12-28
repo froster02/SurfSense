@@ -593,6 +593,37 @@ export function deviceStore(
       return found
     },
 
+    /**
+     * Puts `records` in the place of all whose name starts with `prefix`, and
+     * `edits` in the place of those waiting, in one write. False, and nothing is
+     * written, if other edits are waiting by now than `known`.
+     */
+    async replaceAll(
+      prefix: string,
+      records: Record<string, unknown>,
+      known: string[],
+      edits: Edit[]
+    ): Promise<boolean> {
+      const current = await opened()
+      const [sealed, waiting] = await Promise.all([
+        sealRecords(current, records),
+        Promise.all(edits.map((edit) => sealEdit(current, edit))),
+      ])
+      let same = false
+      await withReserve(() =>
+        commit(current, async (kept, queue) => {
+          const now = await answer<StoredEdit[]>(queue.getAll())
+          same = String(now.map(({ id }) => id)) === String(known)
+          if (!same) return
+          kept.delete(IDBKeyRange.bound(prefix, `${prefix}\uffff`))
+          for (const [name, value] of sealed) kept.put(value, name)
+          queue.clear()
+          for (const edit of waiting) queue.add(edit)
+        })
+      )
+      return same
+    },
+
     async close(): Promise<void> {
       channel.close()
       listeners.clear()

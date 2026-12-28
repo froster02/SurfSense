@@ -20,6 +20,7 @@ const server = {
   online: true,
   records: [] as ServerRecord[],
   after: 0,
+  history: "h",
   answers: [] as Answer[],
 }
 const theirs = (over: Partial<ServerRecord> = {}): ServerRecord => ({
@@ -39,6 +40,7 @@ beforeEach(async () => {
     online: true,
     records: [],
     after: 0,
+    history: "h",
     answers: [],
   })
   Object.defineProperty(navigator, "locks", {
@@ -62,7 +64,7 @@ beforeEach(async () => {
     if (path.startsWith("/api/sync/rehearsal/records"))
       return Response.json({
         owner: 1001,
-        history: "h",
+        history: server.history,
         more: false,
         after: server.after,
         records: server.records,
@@ -401,5 +403,32 @@ it("shows nothing private while the page is put away, and keeps the choice", asy
         .getByRole("radio", { name: /from here/ })
         .getAttribute("aria-checked")
     ).toBe("true")
+  )
+})
+
+it("offers to go on with a restored server, and asks about what is newer here", async () => {
+  await store.unlock(askDeviceKey)
+  const late = theirs({ version: 3, fields: { text: "late", done: false } })
+  Object.assign(server, { records: [late], after: 3 })
+  await sync(store, askDeviceKey)
+  Object.assign(server, { records: [theirs()], after: 1, history: "restored" })
+  render(<DeviceCopyPanel />)
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole("button", { name: "Sync now" }))
+  const offer = { name: "Use restored records" }
+  await screen.findByText(/restored from a backup/)
+
+  server.online = false
+  await user.click(screen.getByRole("button", offer))
+  await screen.findByText(/can’t be reached/)
+  server.online = true
+  await user.click(screen.getByRole("button", offer))
+
+  expect(await screen.findByText("1 record changed in two places")).toBeTruthy()
+  expect(screen.getAllByText("late")).not.toHaveLength(0)
+  expect(screen.getAllByText("start")).not.toHaveLength(0)
+  expect(screen.queryByRole("button", offer)).toBeNull()
+  expect(document.activeElement?.textContent).toBe(
+    "Offline copy on this device"
   )
 })

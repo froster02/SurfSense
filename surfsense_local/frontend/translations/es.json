@@ -1264,6 +1264,8 @@
   "offline_panel_title": "Copia sin conexión en este dispositivo",
   "offline_ready_body": "Lista para usar sin conexión hasta el {date}.",
   "offline_record_untitled_label": "Registro sin título",
+  "offline_recovered_body": "Puedes continuar con los registros restaurados. Lo que sea más reciente en este dispositivo aparecerá aquí para que decidas.",
+  "offline_recovered_button": "Usar registros restaurados",
   "offline_refused_body": "«Sincronizar ahora» lo intenta de nuevo. Si sigue fallando, copia lo que necesites y descártalo.",
   "offline_refused_dialog_body": "Nunca se guardó en SurfSense y no se puede recuperar.",
   "offline_refused_dialog_cancel_button": "Cancelar",

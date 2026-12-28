@@ -8,7 +8,7 @@ import { askDeviceKey } from "../device-key"
 import { RecordChangedError, type DeviceStore } from "../device-store"
 import { resolveConflict } from "../sync/change-record"
 import { discardRefused } from "../sync/refused-edit"
-import { sync } from "../sync/sync"
+import { joinRecovered, sync } from "../sync/sync"
 import { CHECK_PAGE } from "./check-page"
 import { ConflictReview } from "./conflict-review"
 import { problemText, syncedText } from "./outcome-text"
@@ -20,6 +20,8 @@ export function DeviceCopyPanel() {
   const { copy, away, act } = useDeviceCopy()
   const [busy, setBusy] = useState(false)
   const [said, setSaid] = useState("")
+  // The last sync found a server that was restored from a backup.
+  const [recovered, setRecovered] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const focused = useRef<Element>(null)
   const id = useId()
@@ -52,6 +54,12 @@ export function DeviceCopyPanel() {
       heading.current?.focus()
       return text
     })
+  const synced = async (how: typeof sync, store: DeviceStore) => {
+    const outcome = await how(store, askDeviceKey)
+    // Not reached this time says nothing about what was found before.
+    if (outcome !== "offline") setRecovered(outcome === "other-history")
+    return syncedText(outcome)
+  }
   const open = copy.state === "open"
 
   return (
@@ -103,10 +111,7 @@ export function DeviceCopyPanel() {
             variant="outline"
             aria-disabled={busy || undefined}
             onClick={() => {
-              if (!busy)
-                void attempt(async (store) =>
-                  syncedText(await sync(store, askDeviceKey))
-                )
+              if (!busy) void attempt((store) => synced(sync, store))
             }}
           >
             {busy ? <Spinner data-icon="inline-start" /> : null}
@@ -131,6 +136,30 @@ export function DeviceCopyPanel() {
       <p role="status" className="text-sm text-pretty">
         {said}
       </p>
+      {open && recovered ? (
+        <div className="grid justify-items-start gap-2">
+          <p className="text-sm text-pretty text-muted-foreground">
+            {intl.formatMessage({
+              id: "offline_recovered_body",
+              defaultMessage:
+                "You can go on with the restored records. Whatever is newer on this device is then listed here for you to decide.",
+            })}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            aria-disabled={busy || undefined}
+            onClick={() => {
+              if (!busy) settle((store) => synced(joinRecovered, store))
+            }}
+          >
+            {intl.formatMessage({
+              id: "offline_recovered_button",
+              defaultMessage: "Use restored records",
+            })}
+          </Button>
+        </div>
+      ) : null}
       {/* Hidden, not unmounted, so a half-made choice survives a look elsewhere. */}
       <div
         hidden={away}

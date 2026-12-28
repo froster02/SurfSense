@@ -1264,6 +1264,8 @@
   "offline_panel_title": "Офлайн-копия на этом устройстве",
   "offline_ready_body": "Готова к работе офлайн до {date}.",
   "offline_record_untitled_label": "Запись без названия",
+  "offline_recovered_body": "Можно продолжить с восстановленными записями. Всё, что новее на этом устройстве, появится здесь, и вы решите, что оставить.",
+  "offline_recovered_button": "Использовать восстановленные записи",
   "offline_refused_body": "Кнопка «Синхронизировать» повторит попытку. Если ошибка остаётся, скопируйте нужное и отмените изменение.",
   "offline_refused_dialog_body": "Оно не сохранялось в SurfSense, и вернуть его нельзя.",
   "offline_refused_dialog_cancel_button": "Отмена",

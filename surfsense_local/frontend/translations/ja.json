@@ -1264,6 +1264,8 @@
   "offline_panel_title": "このデバイスのオフラインコピー",
   "offline_ready_body": "{date}までオフラインで使えます。",
   "offline_record_untitled_label": "無題のレコード",
+  "offline_recovered_body": "復元されたレコードで続けられます。このデバイスのほうが新しいものはここに一覧表示されるので、どちらを残すか選んでください。",
+  "offline_recovered_button": "復元されたレコードを使用",
   "offline_refused_body": "「今すぐ同期」で再試行します。失敗が続く場合は、必要な内容をコピーしてから破棄してください。",
   "offline_refused_dialog_body": "SurfSenseには保存されていないため、元に戻せません。",
   "offline_refused_dialog_cancel_button": "キャンセル",

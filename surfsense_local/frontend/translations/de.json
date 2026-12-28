@@ -1264,6 +1264,8 @@
   "offline_panel_title": "Offline-Kopie auf diesem Gerät",
   "offline_ready_body": "Offline nutzbar bis {date}.",
   "offline_record_untitled_label": "Eintrag ohne Titel",
+  "offline_recovered_body": "Du kannst mit den wiederhergestellten Einträgen weitermachen. Was auf diesem Gerät neuer ist, wird dann hier aufgelistet, damit du entscheidest.",
+  "offline_recovered_button": "Wiederhergestellte Einträge verwenden",
   "offline_refused_body": "„Jetzt synchronisieren“ versucht es erneut. Klappt es weiterhin nicht, kopiere, was du brauchst, und verwirf die Änderung.",
   "offline_refused_dialog_body": "Sie wurde nie in SurfSense gespeichert und lässt sich nicht wiederherstellen.",
   "offline_refused_dialog_cancel_button": "Abbrechen",

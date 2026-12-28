@@ -1264,6 +1264,8 @@
   "offline_panel_title": "Copie hors ligne sur cet appareil",
   "offline_ready_body": "Utilisable hors ligne jusqu’au {date}.",
   "offline_record_untitled_label": "Enregistrement sans titre",
+  "offline_recovered_body": "Vous pouvez continuer avec les enregistrements restaurés. Ce qui est plus récent sur cet appareil sera alors listé ici pour que vous décidiez.",
+  "offline_recovered_button": "Utiliser les enregistrements restaurés",
   "offline_refused_body": "« Synchroniser » réessaie. Si l’échec persiste, copiez ce dont vous avez besoin, puis abandonnez la modification.",
   "offline_refused_dialog_body": "Elle n’a jamais été enregistrée dans SurfSense et ne pourra pas être récupérée.",
   "offline_refused_dialog_cancel_button": "Annuler",

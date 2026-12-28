@@ -3,7 +3,7 @@
 How edits made on a device without a connection reach FrostOS once, and what happens when two devices disagree. Today it is a rehearsal on `/offline-check.html` with invented notes. No tracker uses it. The app shows its state and settles what is left under [Settings › Access](#in-the-app). It exists only with [one GitHub account](docker-access.md#one-github-account).
 
 **Code:** [`backend/modules/sync/`](../../surfsense_local/backend/modules/sync/), [`frontend/src/features/offline/sync/`](../../surfsense_local/frontend/src/features/offline/sync/)
-**Decisions:** [ADR 0101](../adr/0101-an-edit-is-decided-once-by-the-server-and-conflicts-by-the-owner.md)
+**Decisions:** [ADR 0101](../adr/0101-an-edit-is-decided-once-by-the-server-and-conflicts-by-the-owner.md), [ADR 0104](../adr/0104-a-device-joins-a-recovered-store-only-when-told-to.md)
 **Also:** [Offline copy](offline-copy.md), which holds the records and the waiting edits
 
 ## One sync
@@ -57,6 +57,19 @@ It runs when the page opens or comes back, when the connection returns, every mi
 
 Records are shown as the server's last word with the waiting edits on top ([`synced-records.ts`](../../surfsense_local/frontend/src/features/offline/sync/synced-records.ts)). An open form is compared with what it was opened with, not with what the record became behind it.
 
+## After a recovery
+
+A [recovered](frostos-stack.md#recovery) server is another store, so a sync says `other-history` and mixes nothing. In Settings, **Use restored records** then goes on with it ([`recovered-records.ts`](../../surfsense_local/frontend/src/features/offline/sync/recovered-records.ts), [ADR 0104](../adr/0104-a-device-joins-a-recovered-store-only-when-told-to.md)):
+
+| On this device | In the restored store | Result |
+|---|---|---|
+| A later version, or the same version with other content | The record | The owner decides |
+| A record | Nothing | The owner decides |
+| An earlier version | The record | The restored one counts |
+| A waiting edit | Its record, as this device knew it or later | Sent and decided as usual |
+
+The restored records are read whole first and then replace the others in one write. If the server stops answering before that, nothing has changed.
+
 ## In the app
 
 **Settings › Access › Offline copy on this device** ([`device/`](../../surfsense_local/frontend/src/features/offline/device/)) works on the same copy as the check page. It appears only with one GitHub account, in a browser that opened a copy. It sends nothing by itself: only Sync now does.
@@ -84,7 +97,8 @@ The last one needs the [Docker-mode build](offline-copy.md#check-it-in-chromium)
 ## Known gaps
 
 - Only the rehearsal syncs. The [Study store](study-store.md#routes) has the same routes on PostgreSQL, which no device uses yet.
-- After a recovery every device reports `other-history` and keeps its waiting edits. It cannot join the recovered store yet. A tracker needs that before it uses this.
+- After a recovery the owner answers record by record; there is no answer for all of them. If two devices changed the same record since the backup, the second to rejoin may lose its change to it without a question ([ADR 0104](../adr/0104-a-device-joins-a-recovered-store-only-when-told-to.md)).
+- The check page cannot rejoin. Settings can.
 - An edit of more than 48 KB is refused before it is kept. A tracker with long notes needs a larger limit on both sides.
 - The check page still asks about a whole edit and cannot remove a refused one. Settings can do both.
 - A refused edit shows its values, not the server's reason, which the server does not give.

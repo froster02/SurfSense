@@ -1264,6 +1264,8 @@
   "offline_panel_title": "इस डिवाइस पर ऑफ़लाइन कॉपी",
   "offline_ready_body": "{date} तक ऑफ़लाइन इस्तेमाल के लिए तैयार है।",
   "offline_record_untitled_label": "बिना शीर्षक का रिकॉर्ड",
+  "offline_recovered_body": "आप बहाल किए गए रिकॉर्ड के साथ आगे बढ़ सकते हैं। इस डिवाइस पर जो कुछ नया है, वह फिर यहाँ दिखेगा ताकि आप फ़ैसला कर सकें।",
+  "offline_recovered_button": "बहाल किए गए रिकॉर्ड इस्तेमाल करें",
   "offline_refused_body": "“अभी सिंक करें” फिर से कोशिश करता है। अगर यह बार-बार विफल हो, तो ज़रूरी चीज़ें कॉपी करके इसे छोड़ दें।",
   "offline_refused_dialog_body": "यह SurfSense में कभी सहेजा नहीं गया और वापस नहीं लाया जा सकता।",
   "offline_refused_dialog_cancel_button": "रद्द करें",
