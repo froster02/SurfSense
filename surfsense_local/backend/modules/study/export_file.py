@@ -7,6 +7,7 @@ from pydantic import (
     ConfigDict,
     Field,
     JsonValue,
+    TypeAdapter,
     ValidationError,
     model_validator,
 )
@@ -87,6 +88,18 @@ _NAMES = {
     "topic": ("topic",),
     "item": ("goal", "topic", "material", "question"),
 }
+
+
+_RECORD: TypeAdapter[_Record] = TypeAdapter(_Record)
+
+
+def is_record(name: str, fields: dict[str, JsonValue]) -> bool:
+    """Whether a store may hold it, whoever wrote it."""
+    try:
+        _RECORD.validate_python({**fields, "id": name})
+    except ValidationError:
+        return False
+    return True
 
 
 class StudyExport(BaseModel):

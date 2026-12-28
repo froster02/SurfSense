@@ -48,6 +48,10 @@ class ReusedOperationError(Exception):
     """An operation number that already stands for another change."""
 
 
+class RefusedRecordError(Exception):
+    """The change would leave something the store does not hold."""
+
+
 class OtherHistoryError(Exception):
     """The device's records come from a store that this one does not continue."""
 
@@ -77,6 +81,9 @@ class Decisions:
 
     def __init__(self, connection: Connection) -> None:
         self._connection = connection
+
+    def check(self, name: str, record: Record) -> None:
+        """For a store that knows its records: raises RefusedRecordError."""
 
     def prepare(self, bytes_type: str) -> None:
         """Makes the tables of a store that has none yet."""
@@ -116,6 +123,7 @@ class Decisions:
 
         after = merged(current, operation)
         if after is not None and after != current:
+            self.check(operation.record, after)
             self._connection.execute(
                 "INSERT INTO records VALUES (?, ?, ?, ?, ?) "
                 "ON CONFLICT (id) DO UPDATE SET position = excluded.position, "
