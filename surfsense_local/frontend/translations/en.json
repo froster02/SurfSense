@@ -1264,6 +1264,8 @@
   "offline_panel_title": "Offline copy on this device",
   "offline_ready_body": "Ready for use offline until {date}.",
   "offline_record_untitled_label": "Untitled record",
+  "offline_recovered_body": "You can go on with the restored records. Whatever is newer on this device is then listed here for you to decide.",
+  "offline_recovered_button": "Use restored records",
   "offline_refused_body": "Sync now tries again. If it keeps failing, copy what you need and discard it.",
   "offline_refused_dialog_body": "It was never saved in SurfSense and can’t be brought back.",
   "offline_refused_dialog_cancel_button": "Cancel",

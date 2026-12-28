@@ -19,7 +19,7 @@ import {
 } from "./change-record"
 import type { Operation, ServerRecord } from "./operation"
 import { discardRefused } from "./refused-edit"
-import { sync } from "./sync"
+import { joinRecovered, sync } from "./sync"
 import { readRecords } from "./synced-records"
 
 // The server's own rules are tested where they are, in modules/sync. Here it
@@ -214,6 +214,146 @@ test("another history is not mixed with this one", async () => {
   expect(sent).toEqual([])
   expect(await shown()).toHaveLength(2)
   expect(await waiting()).toHaveLength(1)
+})
+
+describe("joining a server restored from a backup", () => {
+  /** What the backup held, under a new identity. */
+  const recover = (records: ServerRecord[], after = 1) => {
+    changes = { records, after, history: "history-2" }
+  }
+  const join = () => joinRecovered(store, session())
+  const conflicts = async () => (await readRecords(store)).conflicts
+
+  test("takes its records, and the next sync goes on from there", async () => {
+    await known()
+    recover([record(), record({ id: "r2", fields: { title: "other" } })])
+    expect(await sync(store, session())).toBe("other-history")
+    expect(await join()).toBe("done")
+    expect((await shown()).map(({ id }) => id)).toEqual(["r1", "r2"])
+    expect(await sync(store, session())).toBe("done")
+  })
+
+  test("asks about a change the backup does not have", async () => {
+    await known(record({ version: 3, fields: { title: "late", done: true } }))
+    recover([record({ version: 1, fields: { title: "early", by: "phone" } })])
+    expect(await join()).toBe("undecided")
+    expect(sent).toEqual([])
+    const [asked] = await conflicts()
+    expect(asked.fields).toEqual(["title", "by", "done"])
+    await resolveConflict(store, asked, {
+      title: "mine",
+      by: "theirs",
+      done: "mine",
+    })
+    const [{ base, was, set }] = await waiting()
+    expect(base).toBe(1)
+    expect(was).toEqual({ title: "early", done: null })
+    expect(set).toEqual({ title: "late", done: true })
+  })
+
+  test("asks about a record made after the backup, and can bring it back", async () => {
+    await known()
+    recover([], 0)
+    expect(await join()).toBe("undecided")
+    const [asked] = await conflicts()
+    expect(asked.fields).toBeNull()
+    await resolveConflict(store, asked, "mine")
+    expect(await waiting()).toMatchObject([
+      { kind: "edit", base: 0, was: {}, set: { title: "a", done: false } },
+    ])
+  })
+
+  test("asks about a deletion the backup does not have", async () => {
+    await known(record({ version: 2, deleted: true, fields: {} }))
+    recover([record()])
+    expect(await join()).toBe("undecided")
+    const [asked] = await conflicts()
+    expect(asked.operation.kind).toBe("delete")
+    await resolveConflict(store, asked, "mine")
+    expect(await waiting()).toMatchObject([
+      { kind: "delete", base: 1, was: { title: "a", done: false } },
+    ])
+  })
+
+  test("the same version with other content is another change", async () => {
+    await known(record({ version: 2, fields: { title: "mine" } }))
+    recover([record({ version: 2, fields: { title: "theirs" } })])
+    expect(await join()).toBe("undecided")
+    expect((await conflicts())[0].fields).toEqual(["title"])
+  })
+
+  test("a server that is further on is taken at its word", async () => {
+    await known()
+    recover([record({ version: 4, fields: { title: "newer" } })])
+    expect(await join()).toBe("done")
+    expect((await shown())[0].fields).toEqual({ title: "newer" })
+  })
+
+  test("waiting edits go to it as they were made", async () => {
+    const seen = await known()
+    await editRecord(store, seen, { title: "b" })
+    await createRecord(store, { title: "new" })
+    const before = await waiting()
+    recover([record()])
+    answers = [applied(record({ version: 2 })), applied(record({ id: "n" }))]
+    expect(await join()).toBe("done")
+    expect(sent.map(({ id }) => id)).toEqual(before.map(({ id }) => id))
+    expect(sent.every(({ history }) => history === "history-2")).toBe(true)
+  })
+
+  test("waiting edits of a record in question become part of the question", async () => {
+    const seen = await known(record({ version: 3, fields: { title: "late" } }))
+    await editRecord(store, seen, { title: "later" })
+    recover([record({ fields: { title: "early" } })])
+    expect(await join()).toBe("undecided")
+    expect(sent).toEqual([])
+    const [asked, ...more] = await conflicts()
+    expect(more).toEqual([])
+    expect(asked.operation.set).toEqual({ title: "later" })
+  })
+
+  test("a conflict with the store that is gone is decided anew", async () => {
+    const seen = await known()
+    await editRecord(store, seen, { title: "b" })
+    const other = record({ version: 2, fields: { title: "c", done: false } })
+    answers = [conflict(other)]
+    expect(await sync(store, session())).toBe("undecided")
+    // The other device's change is in the backup too, so it is asked again.
+    recover([other])
+    answers = [conflict(other)]
+    expect(await join()).toBe("undecided")
+    expect(await conflicts()).toHaveLength(1)
+    expect(sent).toHaveLength(2)
+  })
+
+  test("an edit made while it is read is kept", async () => {
+    await known()
+    recover([record()])
+    const edits = store.edits
+    let asked = 0
+    store.edits = async () => {
+      const found = await edits()
+      if (++asked === 1) await createRecord(store, { title: "meanwhile" })
+      return found
+    }
+    expect(await join()).toBe("offline")
+    expect((await waiting()).map(({ set }) => set)).toEqual([
+      { title: "meanwhile" },
+    ])
+  })
+
+  test("without an answer, or signed out, nothing changes", async () => {
+    await known()
+    const place = await store.read("sync")
+    vi.stubGlobal("fetch", async () => Response.json(null, { status: 503 }))
+    expect(await join()).toBe("offline")
+    expect(await store.read("sync")).toEqual(place)
+    expect(await shown()).toHaveLength(1)
+    const ended = async () => {
+      throw new SignedOutError()
+    }
+    expect(await joinRecovered(store, ended)).toBe("signed-out")
+  })
 })
 
 test("a form opened before a change says what it saw", async () => {

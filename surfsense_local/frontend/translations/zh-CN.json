@@ -1264,6 +1264,8 @@
   "offline_panel_title": "此设备上的离线副本",
   "offline_ready_body": "在 {date} 之前可离线使用。",
   "offline_record_untitled_label": "无标题记录",
+  "offline_recovered_body": "你可以继续使用恢复的记录。此设备上较新的内容会列在这里，由你决定。",
+  "offline_recovered_button": "使用恢复的记录",
   "offline_refused_body": "“立即同步”会重试。如果仍然失败，请复制你需要的内容，然后放弃此更改。",
   "offline_refused_dialog_body": "它从未保存到 SurfSense，放弃后无法恢复。",
   "offline_refused_dialog_cancel_button": "取消",

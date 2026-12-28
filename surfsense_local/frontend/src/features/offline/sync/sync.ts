@@ -2,6 +2,7 @@ import { StorageFullError } from "../device-database"
 import { SignedOutError, type DeviceKey } from "../device-key"
 import { DeviceLockedError, type DeviceStore } from "../device-store"
 import type { LocalNote, Operation, ServerRecord } from "./operation"
+import { takeRecovered } from "./recovered-records"
 import { alone } from "./sync-lock"
 import { conflictOf, RECORD } from "./synced-records"
 import {
@@ -26,7 +27,8 @@ export type Synced =
   | "offline"
 
 const PLACE = "sync"
-type Place = { history: string; after: number }
+type Place = { history: string; after: number; more?: boolean }
+type Ask = (device: string) => Promise<DeviceKey>
 
 /** Stops the run; the message is the outcome. */
 class Stop extends Error {
@@ -42,12 +44,37 @@ class Stop extends Error {
  * session, the owner and the device are proved before each one. An edit leaves
  * the device only in the write that keeps the server's decision about it.
  */
-export async function sync(
+export const sync = (store: DeviceStore, ask: Ask): Promise<Synced> =>
+  outcomeOf(store, () => run(store, ask))
+
+/**
+ * Goes on with a server that was restored from a backup, once the person said
+ * so after "other-history". Nothing this device alone still has is dropped: it
+ * waits for their decision (recovered-records.ts).
+ */
+export const joinRecovered = (store: DeviceStore, ask: Ask): Promise<Synced> =>
+  outcomeOf(store, async () => {
+    await prove(store, ask)
+    const records = new Map<string, ServerRecord>()
+    let place: Place | undefined
+    do {
+      const given = await askChanges(place?.after ?? 0, place?.history ?? null)
+      if (place && given.history !== place.history)
+        throw new OtherHistoryError()
+      for (const record of given.records) records.set(record.id, record)
+      place = given
+    } while (place.more)
+    const { history, after } = place
+    await takeRecovered(store, records, { [PLACE]: { history, after } })
+    return run(store, ask)
+  })
+
+async function outcomeOf(
   store: DeviceStore,
-  ask: (device: string) => Promise<DeviceKey>
+  work: () => Promise<Synced>
 ): Promise<Synced> {
   try {
-    return await alone(() => run(store, ask))
+    return await alone(work)
   } catch (error) {
     if (error instanceof Stop) return error.outcome
     if (error instanceof DeviceLockedError) return "signed-out"
@@ -61,22 +88,21 @@ export async function sync(
   }
 }
 
-async function run(
-  store: DeviceStore,
-  ask: (device: string) => Promise<DeviceKey>
-): Promise<Synced> {
+/** Who is signed in, if this copy is still theirs. */
+async function prove(store: DeviceStore, ask: Ask) {
   let who = { owner: 0, device: "" }
-  const prove = async () => {
-    const renewed = await store.renew(async (device) => {
-      const given = await ask(device)
-      who = { owner: given.owner, device }
-      return given
-    })
-    if (renewed === "locked-meanwhile") throw new Stop("signed-out")
-    if (renewed !== "open") throw new Stop("mismatch")
-  }
+  const renewed = await store.renew(async (device) => {
+    const given = await ask(device)
+    who = { owner: given.owner, device }
+    return given
+  })
+  if (renewed === "locked-meanwhile") throw new Stop("signed-out")
+  if (renewed !== "open") throw new Stop("mismatch")
+  return who
+}
 
-  await prove()
+async function run(store: DeviceStore, ask: Ask): Promise<Synced> {
+  await prove(store, ask)
   const { history } = await takeChanges(store)
 
   const refused = new Set<string>()
@@ -95,7 +121,7 @@ async function run(
         held.add(operation.record)
         continue
       }
-      await prove()
+      const who = await prove(store, ask)
       try {
         const { outcome, record } = await sendOperation(who, edit, history)
         sent++

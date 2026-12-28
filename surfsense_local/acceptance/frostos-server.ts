@@ -1,11 +1,12 @@
 // FrostOS as a browser meets it: the built page and the real access service on
 // one origin, as Caddy puts them, with invented accounts and no GitHub.
-import { mkdtempSync, rmSync } from "node:fs"
+import { copyFileSync, mkdtempSync, rmSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { createServer, request as ask, type IncomingMessage, type Server, type ServerResponse } from "node:http"
 import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import { extname, join, resolve } from "node:path"
+import { DatabaseSync } from "node:sqlite"
 
 import type { BrowserContext } from "playwright"
 
@@ -154,6 +155,26 @@ export async function startFrostOS({ sync = false } = {}) {
     async records(): Promise<{ version: number; deleted: boolean; fields: { text?: string; done?: boolean } }[]> {
       const answer = await fetch(`http://127.0.0.1:${api!.port}/sync/rehearsal/records`)
       return ((await answer.json()) as { records: [] }).records
+    },
+    /** Keeps the sync store as it is now. The answer puts it back, as a recovery does. */
+    async backUp() {
+      const [file, copy] = ["sync/rehearsal.db", "backup.db"].map((name) => join(dataDir, name))
+      await api!.kill()
+      const whole = new DatabaseSync(file)
+      whole.exec("PRAGMA wal_checkpoint(TRUNCATE)")
+      whole.close()
+      copyFileSync(file, copy)
+      await api!.start()
+      return async () => {
+        await api!.kill()
+        for (const end of ["", "-wal", "-shm"]) rmSync(file + end, { force: true })
+        copyFileSync(copy, file)
+        const restored = new DatabaseSync(file)
+        // As docker/frostos/backup/frostos_backup/restore.py does.
+        restored.prepare("UPDATE history SET id = ?").run(crypto.randomUUID())
+        restored.close()
+        await api!.start()
+      }
     },
     /** What a return from GitHub leaves in the browser. */
     async signIn(context: BrowserContext) {

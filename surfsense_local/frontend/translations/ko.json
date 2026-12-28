@@ -1264,6 +1264,8 @@
   "offline_panel_title": "이 기기의 오프라인 사본",
   "offline_ready_body": "{date}까지 오프라인에서 사용할 수 있습니다.",
   "offline_record_untitled_label": "제목 없는 기록",
+  "offline_recovered_body": "복원된 기록으로 계속할 수 있습니다. 이 기기에 있는 더 최신 내용은 여기에 표시되며, 어떻게 할지 직접 결정하면 됩니다.",
+  "offline_recovered_button": "복원된 기록 사용",
   "offline_refused_body": "‘지금 동기화’를 누르면 다시 시도합니다. 계속 실패하면 필요한 내용을 복사한 뒤 버리세요.",
   "offline_refused_dialog_body": "SurfSense에 저장된 적이 없어 되돌릴 수 없습니다.",
   "offline_refused_dialog_cancel_button": "취소",

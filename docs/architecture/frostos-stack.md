@@ -77,6 +77,8 @@ The whole archive must decrypt before anything is put in place. A wrong key, a d
 
 Every device has to sign in with GitHub again after a recovery, also from a backup made before sessions were recorded. A session signed out after the backup was made would otherwise work again. The app's secret is restored as it was, so stored provider keys stay readable.
 
+Then, on each device with an offline copy, press Sync now under Settings › Access and choose [Use restored records](offline-sync.md#after-a-recovery). It asks about whatever that device has and the backup does not.
+
 ## Tests
 
 ```bash

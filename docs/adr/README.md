@@ -132,3 +132,4 @@ The Date is the day the decision was first written down. Source links are permal
 | 0101 | [The server decides an edit once, and the owner decides a conflict](0101-an-edit-is-decided-once-by-the-server-and-conflicts-by-the-owner.md) | Accepted |
 | 0102 | [Exercises come from a pinned catalogue and fixed rules](0102-exercises-come-from-a-pinned-catalogue-and-fixed-rules.md) | Accepted |
 | 0103 | [Study records keep what the source last said, so an import can repeat](0103-study-records-keep-what-the-source-last-said.md) | Accepted |
+| 0104 | [A device joins a recovered store when the owner says so, and asks about what only it has](0104-a-device-joins-a-recovered-store-only-when-told-to.md) | Accepted |

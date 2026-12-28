@@ -36,12 +36,21 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | FrostOS item 08, part 1: Study records in PostgreSQL | Draft stacked on the small fixes, waiting for Codex's review. Invented records only |
 | FrostOS item 08, part 2: the Study export file | Draft stacked on part 1, waiting for Codex's review. Invented answers only |
 | FrostOS item 08, part 3: routes for the Study records | Draft stacked on part 2, waiting for Codex's review. No device uses them yet |
+| FrostOS item 08, part 4: a device rejoins a recovered store | Draft stacked on part 3, waiting for Codex's review. Rehearsal notes only |
 | FrostOS item 02: PostgreSQL and encrypted backups | Merged in PR #20. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · FrostOS item 08, part 4: a device rejoins a recovered store
+
+- **Where.** Branch `claude/project-thread-avtz4b-rejoin`, on part 3. ADR 0104 and "After a recovery" in `docs/architecture/offline-sync.md`.
+- **What it does.** After a sync has found a restored server, Settings › Access offers Use restored records. They replace the device's copy in one write. Whatever only the device has becomes a question in the review that is already there, and waiting edits are sent as usual.
+- **Checks.** 97 offline tests, 12 of them new. One new test in Chromium with the built app and the real sync API: back up, change and add notes, restore, rejoin, and bring both back. It passed 5 of 5 alone. Types, lint and the text checks in ten languages pass; the nine translations were not read by a native speaker.
+- **One unexplained failure.** In the first of four full acceptance runs, the file `sync.test.ts` was reported as failed although all 54 tests passed. Its reason was not kept. It did not come back in three more full runs, 2 runs of the file alone and 18 under load.
+- **Not done.** Notes over 48 KB, and the browser side of the Study store.
 
 ## 2026-12-28 · FrostOS item 08, part 3: routes for the Study records
 
