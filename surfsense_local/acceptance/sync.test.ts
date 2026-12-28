@@ -143,13 +143,22 @@ for (let round = 1; round <= 10; round++)
     const profile = mkdtempSync(join(tmpdir(), "frostos-profile-"))
     t.after(() => rmSync(profile, { recursive: true, force: true }))
     const first = await chromium.launchPersistentContext(profile)
+    t.after(() => first.close().catch(() => undefined))
     const page = await openCopy(first)
     await note(page, "one")
     await note(page, "two")
-    await waiting(page, 2)
+    await waiting(page, 2).catch(async (error) => {
+      const shown = await page.locator("#facts, #message, #edits").allTextContents()
+      assert.fail(`${shown.join(" | ")} ${frostos.paths.join(", ")} ${frostos.trace.join(", ")} ${String(error)}`)
+    })
     frostos.next("answer-held")
     await page.click("#send")
-    while ((await frostos.records()).length < 1) await page.waitForTimeout(5)
+    const until = Date.now() + 8000
+    while ((await frostos.records()).length < 1) {
+      if (Date.now() > until)
+        assert.fail(`nothing arrived: ${await page.locator("#message").textContent()} ${frostos.trace.join(", ")}`)
+      await page.waitForTimeout(5)
+    }
     // By its profile folder, which only this browser uses.
     execFileSync("pkill", ["-KILL", "-f", "--", `--user-data-dir=${profile}`])
     await first.close().catch(() => undefined)

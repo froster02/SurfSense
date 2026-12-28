@@ -17,13 +17,13 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Guide for other LLMs and this log | PR #6, approved by the owner |
 | Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | Merged in PR #7 |
 | Action-first Overview and native Study, LeetCode, Health, Gym and Expenses pages | Merged in PR #12 at `727292e`. Read-only live validation passed on its final head |
-| Personal intelligence, increment A: permission and local facts, off by default | Draft PR #13, review fixes tested and awaiting re-review |
-| Today briefing | Draft stacked on PR #13. Retarget to main after the foundation merges. |
-| Weekly routine | Stacked on #14, explicit save and encrypted local storage |
-| Daily planner | Draft stacked on #15. Routine-only scheduling and explicit manual saves |
-| Google Calendar availability | API #17 stacked on #16. Planner controls stacked on #17. Live OAuth setup pending |
-| FrostOS item 01: baseline and feature inventory | Draft stacked on #18, waiting for Codex's review. No tracker can retire yet |
-| FrostOS item 03: GitHub sign-in and ownership | PR #21 approved by Codex at `0e1fde65`, not merged. Tested against a stand-in GitHub; needs the owner's OAuth app |
+| Personal intelligence, increment A: permission and local facts, off by default | Merged in PR #13 |
+| Today briefing | Merged in PR #14 |
+| Weekly routine | Merged in PR #15 |
+| Daily planner | Merged in PR #16 |
+| Google Calendar availability | Merged in PRs #17 and #18. Live OAuth setup pending |
+| FrostOS item 01: baseline and feature inventory | Merged in PR #19. No tracker can retire yet |
+| FrostOS item 03: GitHub sign-in and ownership | Merged in PR #21. Tested against a stand-in GitHub; needs the owner's OAuth app |
 | FrostOS item 04: encrypted offline copy | Draft PR #22 stacked on item 03. Codex's four findings fixed, waiting for the re-review. The iPhone check waits for the owner |
 | FrostOS item 05: offline sync engine | Draft stacked on item 04, invented notes only, waiting for Codex's review. No tracker uses it |
 | Exercise suggestions with a 3D view on the Gym page | Draft stacked on item 05, waiting for Codex's review |
@@ -32,10 +32,10 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Keyboard focus on tracker Refresh buttons and dropdowns | Draft PR #27 stacked on #26. Codex found the dropdown test failing on macOS; the test is fixed, waiting for the re-review |
 | Repairs the draft checks missed | Draft PR #28 stacked on #27, waiting for Codex's review |
 | FrostOS item 07: Study migration preview | Draft stacked on #28, waiting for Codex's review. Real captures wait for the owner. Nothing is imported |
-| FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
+| FrostOS item 02: PostgreSQL and encrypted backups | Merged in PR #20. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
-**Waits for the owner:** log one real gym session, and review draft PR #13.
+**Waits for the owner:** log one real gym session.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
 
@@ -50,6 +50,14 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 - **Inventory.** Eight Study rows now name this test. `brave-profiles` stays a gap: only the owner can say which profiles count and capture them.
 - **Not done.** `capture.js` ran against a stand-in browser only, not in Brave. No cloud rows were read. The import itself, with its store in PostgreSQL, is item 08.
 
+## 2026-12-28 · PRs #13 to #21 landed on main
+
+- **What landed.** The owner asked for the reviewed stack to land in order. #13 to #21 were retargeted to `main` one after the other and merged at exactly their reviewed heads, each with a merge commit. After each merge the tree of `main` was the same as the tree of that head. `main` is `4e9bea7c5f191e0bbfb847214ff3da36e1bf3eab` after #21. No branch was deleted and nothing was force-pushed.
+- **Checks before it.** Codex's acceptance scripts for privacy, account isolation, trackers, Today, planner, Calendar, backups and recovery, and the unit tests at each head. The entry below has the numbers.
+- **Known red on `main` until PR #28 lands.** Security Scan (two false alarms), the names of 44 interface texts, three backend tests on Windows, the updater tests, `test_every_task_is_imported`, and the build of the app image. The image and the updater tests were red before the landing.
+- **Held back, then cleared.** #22 to #27 waited while a note that went missing in CI's crash test was looked into. It was never saved: see the entry below.
+- **Bot review.** Graphify's bot commented on #13 and #27. Two findings are real and small, and wait for a pull request of their own: adding a planner task or a gym session needs `crypto.randomUUID`, which browsers offer only over HTTPS or on localhost, and a failed opening of the device's database is remembered until the page is reloaded. The rest is documented behaviour or cannot happen.
+
 ## 2026-12-28 · Checks that a draft never ran
 
 - **Where.** Branch `claude/project-thread-avtz4b`, on PR #27 at `ffc1ab02`. Marking #13 and #27 ready for the landing started the workflows that skip drafts, for the first time on this fork.
@@ -60,7 +68,8 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 - **The seven voice failures are the runtime's.** `server-voices.test.tsx` fails 7 of 14 on Node 22.24.0 and passes 14 of 14 on Node 24.24.0, on `main` and on this stack alike. The repository's CI uses Node 24.
 - **Three backend tests failed on Windows only.** They read contract and source files in the system's encoding. They now say UTF-8. No app code was at fault.
 - **Seven updater tests failed on every system, an eighth on Windows.** Since the project moved to froster02/SurfSense on 2026-12-26 the app asks that address, and `electron-updater-signed-feed.test.mjs` still answered at the original one. `main` fails the same way. Only the test changed.
-- **Open: one crash test failed once.** On `7cee841b` the Chromium test that kills the browser before it notes an answer ended with note "two" on the server and note "one" gone. The heads of #25, #26 and #27 passed it. It did not come back here in about 700 rounds, but on Chromium 159, while CI has 153. The server's ledger lost nothing in about 16,000 rounds of concurrent reads and writes. The test now crashes ten times and checks each step: both notes waiting before, the older one on the server after the crash. Until the cause is known, treat it as a possible lost edit. Only invented notes use this sync today.
+- **A file name the job queue reserves.** `test_every_task_is_imported` failed since PR #16: every `modules/<feature>/tasks.py` must hold queue jobs, and the planner's saved tasks had that name. The file is now `daily_tasks.py`. The app behaved the same, as the worker never loaded it.
+- **The note that went missing was never saved.** The Chromium crash test ended now and then with note "two" but not "one", on CI only. A look at the page at the moment it went wrong gave the cause: `/offline-check.html` came with its forms visible, before its script had looked at the copy. The test typed "one" in that moment. The page refused it with "The copy is locked. Sign in." and then cleared the box, as it does for every locked copy; in a second form of the same fault the box was cleared before Save, and an empty note was kept. No edit that was reported as saved was lost, and no sync was involved. The proof page alone was affected. Its sections now start hidden, a new Chromium test holds the script back and checks that nothing is offered, and it failed before. The crash test now crashes ten times and checks each step.
 
 ## 2026-12-28 · Keyboard focus on tracker Refresh buttons and dropdowns
 
