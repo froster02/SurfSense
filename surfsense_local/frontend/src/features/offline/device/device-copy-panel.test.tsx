@@ -52,6 +52,7 @@ beforeEach(async () => {
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
     if (!server.online) throw new TypeError("offline")
     if (!server.signedIn) return new Response(null, { status: 403 })
+    if (path === "/access/sign-out") return new Response(null, { status: 204 })
     if (path === "/access/device-key")
       return Response.json({
         key: btoa("k".repeat(32)),
@@ -136,6 +137,58 @@ it("says ready only after a whole download, and only with the page kept", async 
   expect(await screen.findByText(/^Not ready for use offline/)).toBeTruthy()
 })
 
+it("takes ready back while a replacement is not whole, in a panel left open", async () => {
+  await open()
+  await download(store, "v1", [{ a: 1 }])
+  render(<DeviceCopyPanel />)
+  expect(await screen.findByText(/^Ready for use offline until/)).toBeTruthy()
+
+  const other = deviceStore()
+  let lose = () => {}
+  const cut = download(
+    other,
+    "v2",
+    (async function* () {
+      yield { a: 2 }
+      await new Promise<void>((resolve) => (lose = resolve))
+      throw new Error("connection lost")
+    })()
+  ).catch(() => "cut")
+  expect(await screen.findByText(/^Not ready for use offline/)).toBeTruthy()
+  expect(screen.queryByText(/^Ready/)).toBeNull()
+  await act(async () => {
+    lose()
+    expect(await cut).toBe("cut")
+    await new Promise((later) => setTimeout(later, 50))
+  })
+  expect(screen.getByText(/^Not ready for use offline/)).toBeTruthy()
+
+  await download(other, "v2", [{ a: 2 }])
+  expect(await screen.findByText(/^Ready for use offline until/)).toBeTruthy()
+
+  // Whole again, but without the page that opens it.
+  Object.defineProperty(navigator, "serviceWorker", {
+    configurable: true,
+    value: { getRegistration: async () => undefined },
+  })
+  await download(other, "v3", [{ a: 3 }])
+  expect(await screen.findByText(/^Not ready for use offline/)).toBeTruthy()
+  await other.close()
+})
+
+it("says the day and the time the copy ends", async () => {
+  // The test zone is UTC (vite.config.ts).
+  const now = Date.parse("2026-12-28T04:41:00Z")
+  vi.spyOn(Date, "now").mockReturnValue(now)
+  await open()
+  await download(store, "v1", [{ a: 1 }])
+  render(<DeviceCopyPanel />)
+  const ready = await screen.findByText(/^Ready for use offline until/)
+  expect(ready.textContent!.replace(/\s/g, " ")).toBe(
+    "Ready for use offline until Dec 28, 2026, 5:41 AM."
+  )
+})
+
 it("retries a sync that found no connection", async () => {
   await open()
   await createRecord(store, { text: "a" })
@@ -182,6 +235,105 @@ it("decides a conflict field by field, with nothing picked beforehand", async ()
   const [record] = (await readRecords(store)).records
   expect(record.fields).toEqual({ text: "from here", done: null })
 })
+
+const newest = theirs({
+  version: 3,
+  fields: { text: "even newer", done: null },
+})
+/** Another tab takes in the record's next version. */
+async function syncedElsewhere() {
+  const other = deviceStore()
+  Object.assign(server, { records: [newest], after: 3 })
+  expect(await sync(other, askDeviceKey)).toBe("undecided")
+  await other.close()
+}
+async function choose(side: RegExp) {
+  const user = userEvent.setup()
+  for (const name of ["Text", "Done"])
+    await user.click(
+      within(await screen.findByRole("radiogroup", { name })).getByRole(
+        "radio",
+        { name: side }
+      )
+    )
+}
+const confirm = () =>
+  userEvent.setup().click(screen.getByRole("button", { name: "Keep selected" }))
+
+it("does not take a choice made on an older value", async () => {
+  await inConflict()
+  render(<DeviceCopyPanel />)
+  await choose(/SurfSense/)
+  // The other tab's word of it has not arrived yet.
+  vi.spyOn(BroadcastChannel.prototype, "postMessage").mockReturnValue()
+  await syncedElsewhere()
+  expect(screen.getAllByText("from there")).not.toHaveLength(0)
+  await confirm()
+
+  expect(
+    await screen.findByText(
+      /^This record changed again, so nothing was decided/
+    )
+  ).toBeTruthy()
+  expect(await screen.findAllByText("even newer")).not.toHaveLength(0)
+  expect(screen.queryByText("from there")).toBeNull()
+  expect(screen.queryByRole("radio", { checked: true })).toBeNull()
+  expect(document.activeElement).toBe(
+    screen.getByRole("heading", { name: "Offline copy on this device" })
+  )
+  const kept = await readRecords(store)
+  expect(kept.conflicts).toHaveLength(1)
+  expect(kept.records[0].fields).toEqual({ text: "from here", done: true })
+
+  await confirm()
+  expect(screen.getByRole("alert").textContent).toBe(
+    "Choose which value to keep."
+  )
+  await choose(/This device/)
+  await confirm()
+  expect(await screen.findByText(/^Decided/)).toBeTruthy()
+  expect((await store.edits())[0].value).toMatchObject({
+    base: 3,
+    was: { text: "even newer" },
+    set: { text: "from here", done: true },
+  })
+})
+
+it("asks again as soon as another tab takes in a newer value", async () => {
+  await inConflict()
+  render(<DeviceCopyPanel />)
+  await choose(/SurfSense/)
+  await act(syncedElsewhere)
+  expect(await screen.findAllByText("even newer")).not.toHaveLength(0)
+  expect(screen.queryByRole("radio", { checked: true })).toBeNull()
+  // The focus was in the question that is gone.
+  expect(document.activeElement?.textContent).toBe(
+    "Offline copy on this device"
+  )
+})
+
+it.each(["lock", "leave"] as const)(
+  "settles nothing after a %s in another tab, and shows none of it",
+  async (how) => {
+    await inConflict()
+    render(<DeviceCopyPanel />)
+    await choose(/SurfSense/)
+    const other = deviceStore()
+    // Its word of the lock is late: the confirmation comes first.
+    const late = vi
+      .spyOn(BroadcastChannel.prototype, "postMessage")
+      .mockReturnValue()
+    await other[how]()
+    late.mockRestore()
+    await other.close()
+    await confirm()
+    expect(await screen.findByText(/^Locked/)).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(/from (here|there)/)
+    expect(screen.queryByRole("radio")).toBeNull()
+    await open()
+    expect((await readRecords(store)).conflicts).toHaveLength(1)
+  }
+)
 
 it("asks before it discards a change the server refused", async () => {
   await open()

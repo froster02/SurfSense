@@ -50,8 +50,24 @@ type Open = {
   expiresAt: number
 }
 
-/** Told to every tab at once: "locked" means nothing private may stay on screen. */
-export type DeviceChange = "locked" | "opened"
+/**
+ * Told to every tab at once: "locked" means nothing private may stay on screen.
+ * "changed" is told to the others only: what they read may be out of date.
+ */
+export type DeviceChange = "locked" | "opened" | "changed"
+
+/** What a decision was based on, checked in the very write that settles it. */
+export type Basis<T> = {
+  record: string
+  holds: (now: T | undefined) => boolean
+}
+
+/** The record is no longer what the decision was based on. Nothing was written. */
+export class RecordChangedError extends Error {}
+
+/** No two writes are sealed under the same number. */
+const sameSeal = (one?: Sealed, two?: Sealed) =>
+  String(one?.iv) === String(two?.iv)
 
 /** What every lock changes, also one on a device too full to count it. */
 async function lockMark(store: IDBObjectStore): Promise<string> {
@@ -334,6 +350,7 @@ export function deviceStore(
       )
     await done
     if (locked) throw new DeviceLockedError()
+    channel.postMessage("changed" satisfies DeviceChange)
   }
 
   async function write(
@@ -360,6 +377,11 @@ export function deviceStore(
       if (!full || !(await giveUpReserve())) throw error
       await work()
     }
+  }
+
+  async function sealedRecord(id: string): Promise<Sealed | undefined> {
+    const records = (await connect()).transaction(RECORDS).objectStore(RECORDS)
+    return answer<Sealed | undefined>(records.get(id))
   }
 
   const queue = (
@@ -438,10 +460,7 @@ export function deviceStore(
 
     async read<T>(id: string): Promise<T | undefined> {
       const current = await opened()
-      const records = (await connect())
-        .transaction(RECORDS)
-        .objectStore(RECORDS)
-      const sealed = await answer<Sealed | undefined>(records.get(id))
+      const sealed = await sealedRecord(id)
       if (!sealed) return undefined
       return stillOpen(
         current,
@@ -525,12 +544,14 @@ export function deviceStore(
     /**
      * Ends an edit the server has decided, together with what that made of its
      * record. `next` takes its place in the order. False, and nothing is
-     * written, if another tab was there first.
+     * written, if another tab was there first. RecordChangedError, and nothing
+     * is written, if `basis` no longer holds.
      */
-    async settle(
+    async settle<T>(
       id: string,
       records: Record<string, unknown> = {},
-      next?: Edit
+      next?: Edit,
+      basis?: Basis<T>
     ): Promise<boolean> {
       const current = await opened()
       const [sealed, follower] = await Promise.all([
@@ -538,16 +559,32 @@ export function deviceStore(
         next && sealEdit(current, next),
       ])
       let found = false
-      const write = () =>
-        commit(current, async (kept, edits) => {
+      let [replaced, holds] = [false, true]
+      const write = async () => {
+        // Opening a seal outlasts a transaction, so it is opened before, and the
+        // transaction only checks that the same one is still there.
+        const seen = basis && (await sealedRecord(basis.record))
+        const where = basis && place(current.owner, RECORDS, basis.record)
+        holds =
+          !basis ||
+          basis.holds(seen && (await open<T>(current.key, where!, seen)))
+        await commit(current, async (kept, edits) => {
           const at = await answer(edits.index("id").getKey(id))
+          found = at !== undefined
           if (at === undefined) return
-          found = true
+          if (basis) {
+            const now = await answer<Sealed | undefined>(kept.get(basis.record))
+            replaced = !sameSeal(now, seen)
+            if (replaced || !holds) return
+          }
           for (const [name, value] of sealed) kept.put(value, name)
           if (follower) edits.put(follower, at)
           else edits.delete(at)
         })
-      await withReserve(write)
+      }
+      do await withReserve(write)
+      while (found && replaced)
+      if (found && !holds) throw new RecordChangedError()
       return found
     },
 

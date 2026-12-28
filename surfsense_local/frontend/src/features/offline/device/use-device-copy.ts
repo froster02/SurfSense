@@ -92,7 +92,21 @@ export function useDeviceCopy() {
     }
     current.current = { store, look }
 
+    // A download changes the copy many times a second. One look at a time will do.
+    let following = false
+    let again = false
+    const follow = async () => {
+      again = true
+      if (following) return
+      following = true
+      while (again) {
+        again = false
+        await look()
+      }
+      following = false
+    }
     store.onChange((change) => {
+      if (change === "changed") return void follow()
       if (change === "locked")
         setCopy((now) => now && { ...now, state: "locked", ...NOTHING_PRIVATE })
       void look()

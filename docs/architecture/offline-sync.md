@@ -61,8 +61,8 @@ Records are shown as the server's last word with the waiting edits on top ([`syn
 
 **Settings › Access › Offline copy on this device** ([`device/`](../../surfsense_local/frontend/src/features/offline/device/)) works on the same copy as the check page. It appears only with one GitHub account, in a browser that opened a copy. It sends nothing by itself: only Sync now does.
 
-- **Ready** is said only when the copy is open, [every record was read back](offline-copy.md#records-and-edits) and the browser holds the page that opens it offline.
-- **A conflict** shows both values for each field in question. Nothing is picked beforehand, and nothing is written until every field has a choice. A newer value from the server starts the question again.
+- **Ready** is said only when the copy is open, [every record was read back](offline-copy.md#records-and-edits) and the browser holds the page that opens it offline. It gives the date and the time this ends. Every change of the copy is told to the browser's other tabs, so an open panel stops saying it the moment another tab starts a new download, and says it again only after that download was read back whole.
+- **A conflict** shows both values for each field in question. Nothing is picked beforehand, and nothing is written until every field has a choice. A newer value from the server starts the question again. The choice counts only for the version it was made on: [`change-record.ts`](../../surfsense_local/frontend/src/features/offline/sync/change-record.ts) checks that in the same transaction that settles it. If another tab brought a newer one, nothing is written, the edit keeps waiting, and the panel shows the new value and asks again.
 - **A refused edit** (409, 413, 422) is marked on the device, sent again at every sync, and can be discarded after a confirmation. Only that edit goes. A later edit of the same record stays and is decided on its own.
 - **Private values** leave the page with a lock in any tab, and are hidden while the page is put away. Nothing here is logged, searched or sent to a model.
 
@@ -86,6 +86,7 @@ The last one needs the [Docker-mode build](offline-copy.md#check-it-in-chromium)
 - Only the rehearsal exists. The PostgreSQL store of a tracker comes with that tracker's roadmap item.
 - After a recovery every device reports `other-history` and keeps its waiting edits. It cannot join the recovered store yet. A tracker needs that before it uses this.
 - An edit of more than 48 KB is refused before it is kept. A tracker with long notes needs a larger limit on both sides.
+- Two tabs that download at the same time write to the same records. Each reads back what is there, so the copy may be called ready with records from both. A tracker with real downloads needs one at a time.
 - The check page still asks about a whole edit and cannot remove a refused one. Settings can do both.
 - A refused edit shows its values, not the server's reason, which the server does not give.
 - Receipts are never cleaned up.

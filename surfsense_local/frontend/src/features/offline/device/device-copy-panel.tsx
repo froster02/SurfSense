@@ -1,11 +1,11 @@
-import { useId, useRef, useState } from "react"
+import { useId, useLayoutEffect, useRef, useState } from "react"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { intl } from "@/i18n/intl"
 
 import { askDeviceKey } from "../device-key"
-import type { DeviceStore } from "../device-store"
+import { RecordChangedError, type DeviceStore } from "../device-store"
 import { resolveConflict } from "../sync/change-record"
 import { discardRefused } from "../sync/refused-edit"
 import { sync } from "../sync/sync"
@@ -21,7 +21,14 @@ export function DeviceCopyPanel() {
   const [busy, setBusy] = useState(false)
   const [said, setSaid] = useState("")
   const heading = useRef<HTMLHeadingElement>(null)
+  const focused = useRef<Element>(null)
   const id = useId()
+  // A question replaced from another tab takes the focus with it.
+  useLayoutEffect(() => {
+    if (!focused.current || focused.current.isConnected) return
+    focused.current = null
+    heading.current?.focus()
+  }, [copy])
   if (!copy || copy.state === "new") return null
 
   const attempt = async (work: (store: DeviceStore) => Promise<string>) => {
@@ -37,7 +44,11 @@ export function DeviceCopyPanel() {
   /** Before the item goes: the dialog around it would take a focus that fell. */
   const settle = (work: (store: DeviceStore) => Promise<string>) =>
     void attempt(async (store) => {
-      const text = await work(store)
+      const text = await work(store).catch((error: unknown) => {
+        // Asked anew, so this question goes too.
+        if (error instanceof RecordChangedError) return problemText(error)
+        throw error
+      })
       heading.current?.focus()
       return text
     })
@@ -46,6 +57,8 @@ export function DeviceCopyPanel() {
   return (
     <section
       aria-labelledby={id}
+      onFocus={(event) => (focused.current = event.target)}
+      onBlur={() => (focused.current = null)}
       className="@container flex flex-col gap-1 pointer-coarse:[&_[data-slot=button]]:min-h-10"
     >
       <h3
@@ -222,9 +235,14 @@ function readiness({ state, ready, expiresAt }: DeviceCopy): string {
   return intl.formatMessage(
     {
       id: "offline_ready_body",
-      defaultMessage:
-        "Ready for use offline until {date, date, ::yyyyMMMdjmm}.",
+      defaultMessage: "Ready for use offline until {date}.",
     },
-    { date: new Date(expiresAt!) }
+    // Formatted here: a message's own skeleton loses the hour once compiled.
+    {
+      date: intl.formatDate(expiresAt, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }),
+    }
   )
 }

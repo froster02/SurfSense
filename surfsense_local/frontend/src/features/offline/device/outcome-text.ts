@@ -2,7 +2,7 @@ import { intl } from "@/i18n/intl"
 
 import { StorageFullError } from "../device-database"
 import { SignedOutError } from "../device-key"
-import { DeviceLockedError } from "../device-store"
+import { DeviceLockedError, RecordChangedError } from "../device-store"
 import { EditTooLongError } from "../sync/change-record"
 import type { Synced } from "../sync/sync"
 
@@ -60,6 +60,12 @@ export function problemText(error: unknown): string {
   if (error instanceof StorageFullError) return full()
   if (error instanceof SignedOutError || error instanceof DeviceLockedError)
     return signedOut()
+  if (error instanceof RecordChangedError)
+    return intl.formatMessage({
+      id: "offline_conflict_changed_status",
+      defaultMessage:
+        "This record changed again, so nothing was decided. Choose again.",
+    })
   if (error instanceof EditTooLongError)
     return intl.formatMessage({
       id: "offline_too_long_error",

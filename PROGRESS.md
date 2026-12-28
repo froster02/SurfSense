@@ -28,13 +28,27 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | FrostOS item 05: offline sync engine | Draft stacked on item 04, invented notes only, waiting for Codex's review. No tracker uses it |
 | Exercise suggestions with a 3D view on the Gym page | Draft stacked on item 05, waiting for Codex's review |
 | Review of PRs #22 to #24 in Codex's place, with fixes | Draft PR #25 stacked on the exercises. Codex reviewed `8e5920f6` and asked for two exercise fixes; both are in, waiting for the re-review |
-| FrostOS item 06: shared UI | Draft stacked on the review fixes, waiting for review. The owner let it start before Codex's review of the parts below it |
+| FrostOS item 06: shared UI | Draft PR #26 stacked on #25. Codex reviewed `bfb027e6` and asked for three fixes in the offline copy; all are in, waiting for the re-review |
 | FrostOS item 02: PostgreSQL and encrypted backups | Draft stacked on #19. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · Codex's review of PR #26: three faults in the offline copy
+
+- **Where.** Branch `claude/project-thread-3ao7lp-shared-ui`, on top of the reviewed head `bfb027e6`. The exercise fixes of PR #25 are merged in, not copied.
+- **HIGH, stale choice.** A conflict left open could accept a value chosen for an older version. The version shown is now checked in the same transaction that settles the record. If it changed, nothing is written, the edit keeps waiting, and the panel shows the current value with nothing picked and asks again. A lock or a sign-out empties the open question, and a settlement already on its way writes nothing.
+- **MEDIUM, readiness.** Settings kept saying Ready while another tab replaced the download. Every change of the copy is now told to the other tabs. The open panel drops Ready when the replacement starts, stays that way if it is cut short, and says Ready again only after a whole download was read back and the offline page is kept.
+- **MEDIUM, expiry.** The compiled message lost the hour ("Dec 28, 2026, 41."). The date and time now come from the locale's own medium date and short time: "Dec 28, 2026, 6:41 AM".
+- **Failed first.** The new cases for all three faults failed on the old code. In Chromium the old build also failed them: a date without a time, Ready still shown during a cut download, and no word of the conflict in the open panel.
+- **Interface tests.** Offline: 82 passed. Full desktop project: 2059 passed, 63 skipped, 7 failed. The 7 are all in `voices/server-voices.test.tsx`, which this branch does not touch; they fail the same way on `bfb027e6`. They were run with Node 22, and the cause was not looked into. Docker mode: 63 passed.
+- **Other tests.** Backend exercises, sync, trackers and intelligence: 330 passed, 1 skipped (needs the Study source page). Sign-in service: 35 passed. Types, lint of the offline code, translations, docs and the inventory check passed. Chromium acceptance: 21 passed. Codex's `review22.mjs`, unmodified, passes 5 of 5 on a new Docker-mode build.
+- **Codex's F1 to F3, in Chromium with the real backend and invented sources.** F1: 18 checks passed; the answer kept streaming, and the draft, sidebar and right panel survived a tour of every tracker page. F2 at 1280 and 390 px: no sideways overflow, every control named and at least 40 px high on touch, and no amount in text, names, titles, chart readouts or copied text once hidden. F3 at 1280 and 390 px: 41 checks each, covering the stale choice, the cut download, offline retry, a discard during a held sync, expiry, remote lock and logout, with the focus checked after each.
+- **Found, not fixed.** Refresh on a tracker page is switched off while it runs, so the keyboard focus falls back to the page. It is older than this branch.
+- **Limits.** Two tabs downloading at once can still mix their records; see Known gaps in `docs/architecture/offline-sync.md`. The browser checks of the Settings panel were run from a scratch script and are not in the repository's acceptance suite.
+- **Not run.** VoiceOver, an iPhone, Safari, Brave, the packaged desktop app, the container image, and sign-in against GitHub itself.
 
 ## 2026-12-28 · Codex's review of PR #25: two exercise findings
 

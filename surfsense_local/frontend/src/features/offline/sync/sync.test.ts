@@ -4,7 +4,12 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { StorageFullError } from "../device-database"
 import { SignedOutError, type DeviceKey } from "../device-key"
-import { deviceStore, type DeviceStore } from "../device-store"
+import {
+  DeviceLockedError,
+  deviceStore,
+  RecordChangedError,
+  type DeviceStore,
+} from "../device-store"
 import {
   createRecord,
   deleteRecord,
@@ -273,6 +278,59 @@ describe("a conflict", () => {
       done: true,
       note: "n",
     })
+  })
+
+  test("answered on values that are not the latest stays open", async () => {
+    const stale = await arise()
+    const newer = { ...theirs, version: 4, fields: { title: "newest" } }
+    // Another tab took it in while this one still showed the old value.
+    const other = deviceStore("sync-test")
+    changes = { ...changes, records: [newer], after: 4 }
+    expect(await sync(other, session())).toBe("undecided")
+    await other.close()
+    const before = await waiting()
+    for (const side of ["mine", "theirs"] as const)
+      await expect(resolveConflict(store, stale, side)).rejects.toThrow(
+        RecordChangedError
+      )
+    expect(await waiting()).toEqual(before)
+
+    const [current] = (await readRecords(store)).conflicts
+    expect(current).toMatchObject({ theirs: newer })
+    expect(await resolveConflict(store, current, "mine")).toBe(true)
+    expect(await waiting()).toMatchObject([
+      { base: 4, was: { title: "newest" } },
+    ])
+  })
+
+  test("sees a newer value that arrives while the answer is being written", async () => {
+    const stale = await arise()
+    const encrypt = crypto.subtle.encrypt.bind(crypto.subtle)
+    let raced = false
+    const writing = vi
+      .spyOn(crypto.subtle, "encrypt")
+      .mockImplementation(async (...given) => {
+        if (!raced) {
+          raced = true
+          await store.save({ "record:r1": { ...theirs, version: 4 } })
+        }
+        return encrypt(...given)
+      })
+    await expect(resolveConflict(store, stale, "mine")).rejects.toThrow(
+      RecordChangedError
+    )
+    writing.mockRestore()
+    expect((await readRecords(store)).conflicts).toHaveLength(1)
+  })
+
+  test("cannot be settled once the device was locked", async () => {
+    const found = await arise()
+    await store.leave()
+    await expect(resolveConflict(store, found, "theirs")).rejects.toThrow(
+      DeviceLockedError
+    )
+    await store.unlock(session())
+    expect((await readRecords(store)).conflicts).toEqual([found])
   })
 
   test("over the same values is no question", async () => {

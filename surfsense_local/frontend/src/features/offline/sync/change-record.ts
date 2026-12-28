@@ -1,6 +1,12 @@
-import type { DeviceStore } from "../device-store"
-import { same, type Fields, type LocalNote, type Operation } from "./operation"
-import type { Conflict, ShownRecord } from "./synced-records"
+import type { Basis, DeviceStore } from "../device-store"
+import {
+  same,
+  type Fields,
+  type LocalNote,
+  type Operation,
+  type ServerRecord,
+} from "./operation"
+import { RECORD, type Conflict, type ShownRecord } from "./synced-records"
 
 /** What the form was opened with, not what the record became meanwhile. */
 export type Seen = Pick<ShownRecord, "id" | "version" | "fields">
@@ -84,8 +90,10 @@ export type Side = "mine" | "theirs"
 
 /**
  * The person's decision, made on the values in `conflict`. It becomes a new
- * operation with a new number that saw exactly those values, so if the record
- * changed again since, they are asked again. False if it was decided already.
+ * operation with a new number that saw exactly those values. If this device has
+ * taken in another version since, RecordChangedError: they are asked again. The
+ * server checks the same when it gets the operation. False if it was decided
+ * already.
  */
 export async function resolveConflict(
   store: DeviceStore,
@@ -93,13 +101,17 @@ export async function resolveConflict(
   keep: Side | Record<string, Side>
 ): Promise<boolean> {
   const side = (name: string) => (typeof keep === "string" ? keep : keep[name])
+  const basis: Basis<ServerRecord> = {
+    record: RECORD + operation.record,
+    holds: (now) => (now?.version ?? 0) === theirs.version,
+  }
   const settle = (next?: Pick<Operation, "kind" | "was" | "set">) => {
-    if (!next) return store.settle(operation.id)
+    if (!next) return store.settle(operation.id, {}, undefined, basis)
     const id = crypto.randomUUID()
     const base = theirs.version
     const value = fitting({ id, record: operation.record, base, ...next })
     const local: LocalNote = { seen: theirs.deleted ? seen : theirs.fields }
-    return store.settle(operation.id, {}, { id, value, local })
+    return store.settle(operation.id, {}, { id, value, local }, basis)
   }
 
   if (fields === null) {

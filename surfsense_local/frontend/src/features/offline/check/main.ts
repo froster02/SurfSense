@@ -2,7 +2,12 @@ import { startGitHubSignIn } from "@/features/access/api"
 
 import { StorageFullError } from "../device-database"
 import { askDeviceKey, SignedOutError } from "../device-key"
-import { DeviceLockedError, deviceStore, type Unlocked } from "../device-store"
+import {
+  DeviceLockedError,
+  deviceStore,
+  RecordChangedError,
+  type Unlocked,
+} from "../device-store"
 import { download, readyCopy } from "../download"
 import { leaveDevice } from "../leave-device"
 import { settleSignOut } from "../sign-out-owed"
@@ -152,6 +157,8 @@ function problem(error: unknown): string {
     return "There is too little storage on this device. Earlier edits are safe."
   if (error instanceof EditTooLongError)
     return "This note is too long to sync, so it was not saved."
+  if (error instanceof RecordChangedError)
+    return "This note changed again, so nothing was decided. Choose again."
   if (error instanceof DeviceLockedError) return "The copy is locked. Sign in."
   return "The server could not be reached."
 }
@@ -234,6 +241,8 @@ press("copy", async () => {
 })
 
 store.onChange((change) => {
+  // Put away, it shows nothing. It looks again when it comes back.
+  if (change === "changed" && document.hidden) return
   if (change === "locked") clear()
   show()
 })
