@@ -105,10 +105,75 @@ def test_what_was_ruled_out_stays_out():
             assert not {"machine", "smith machine", "cable"} & set(exercise.equipment)
 
 
-def test_what_is_wanted_after_something_ruled_out_is_still_wanted():
+THREE = {"machine", "smith machine", "cable", "dumbbell"}
+
+
+@pytest.mark.parametrize(
+    ("ask", "without"),
+    [
+        ("chest without machines, cables or dumbbells", THREE),
+        ("chest without machines, cables, or dumbbells", THREE),
+        ("chest without machines, cables, dumbbells", THREE),
+        ("chest without any machines, a cable and the dumbbells please", THREE),
+        ("without machines, cables or dumbbells, chest", THREE),
+        ("chest, no machines/cables & dumbbells", THREE),
+        ("chest except machines, no cables, dumbbells", THREE),
+        (
+            "chest without a cable machine, barbell or bands",
+            {"cable", "barbell", "band"},
+        ),
+    ],
+)
+def test_every_item_of_a_list_is_ruled_out(ask, without):
+    """Commas go on with a list as "or" and "and" do."""
+    wish = read_wish(ask)
+    assert set(wish.without) == without
+    assert wish.equipment is None
+    found = answer(f"12 {ask}").exercises
+    assert found
+    assert not [e.id for e in found if without & set(e.equipment)]
+
+
+def test_no_weights_or_anything_else_is_nothing_at_all():
+    """The rest of the list must not turn into what the person has."""
+    for ask in ("legs, no weights, machines or cables", "legs without cables, weights"):
+        found = answer(ask).exercises
+        assert found
+        assert all(exercise.equipment == [] for exercise in found)
+
+
+@pytest.mark.parametrize(
+    ("ask", "equipment", "without"),
+    [
+        ("chest, no barbell, dumbbells only", ["dumbbell"], ["barbell"]),
+        ("chest, no barbell, just dumbbells", ["dumbbell"], ["barbell"]),
+        (
+            "chest, no barbell, dumbbells and bands only",
+            ["dumbbell", "band"],
+            ["barbell"],
+        ),
+        ("chest, no barbell, dumbbells are fine", ["dumbbell"], ["barbell"]),
+        (
+            "chest, no barbell, with dumbbells, cables",
+            ["dumbbell", "cable"],
+            ["barbell"],
+        ),
+        (
+            "chest with dumbbells, cables, no barbell",
+            ["dumbbell", "cable"],
+            ["barbell"],
+        ),
+        ("no barbell, dumbbell press", ["dumbbell"], ["barbell"]),
+        ("no barbell, 3 dumbbell exercises for chest", ["dumbbell"], ["barbell"]),
+        ("no barbell, dumbbell exercises for chest", ["dumbbell"], ["barbell"]),
+        ("chest with dumbbells, cables or bands", ["dumbbell", "cable", "band"], []),
+    ],
+)
+def test_what_is_wanted_is_still_wanted(ask, equipment, without):
     """Only a list goes on being ruled out."""
-    wish = read_wish("chest, no barbell, dumbbells only")
-    assert (wish.equipment, wish.without) == (["dumbbell"], ["barbell"])
+    wish = read_wish(ask)
+    assert (wish.equipment, wish.without) == (equipment, without)
+    assert answer(ask).exercises
 
 
 @pytest.mark.parametrize(
@@ -144,12 +209,66 @@ def test_a_movement_is_found_by_its_name(ask, first):
         "core with a bulging disc",
         "postpartum core",
         "cardio with a heart condition",
+        "legs I twisted my knee",
+        "legs, I've twisted my left ankle",
+        "I keep twisting my knee, leg day",
+        "I tweaked my back, pull day",
+        "legs, rolled my ankle yesterday",
+        "I pulled my hamstring, leg exercises",
+        "chest, I tore my pec",
+        "I threw my back out, core",
+        "shoulders, my shoulder popped",
+        "legs but my knee gave out",
+        "legs, my knee keeps giving way",
+        "my knee is stiff, legs",
+        "legs, my knees are really bad",
+        "knee problems, leg exercises",
+        "legs, something is wrong with my knee",
+        "legs, my knee is acting up",
+        "I messed up my shoulder, chest day",
+        "legs, I banged my knee",
+        "legs, I fell on my hip",
+        "arms with tennis elbow",
+        "arms with golfer's elbow",
+        "legs with shin splints",
+        "legs after an ACL tear",
+        "legs, meniscus",
+        "neck, pinched nerve",
+        "back spasms, back exercises",
+        "legs, I can't bend my knee",
+        "legs, bruised shin",
+        "legs, hyperextended knee",
+        "legs, my knee is killing me",
+        "I did my back in, core",
     ],
 )
 def test_an_injury_gets_no_exercises(ask):
     """How hard a muscle works says nothing about what is safe."""
     assert read_wish(ask).injury
     assert ids(ask) == []
+
+
+@pytest.mark.parametrize(
+    "ask",
+    [
+        "legs",
+        "5 leg exercises for stronger knees",
+        "russian twist",
+        "core with twists",
+        "pull day",
+        "back and shoulders, no machines",
+        "back extension",
+        "hit my chest",
+        "step-ups",
+        "legs, I had a bad day",
+        "legs, I did back in the morning",
+        "legs, I fell off my routine",
+    ],
+)
+def test_an_ordinary_ask_still_gets_exercises(ask):
+    """Words that also name a movement or a muscle are no injury by themselves."""
+    assert not read_wish(ask).injury
+    assert ids(ask)
 
 
 def test_no_exercise_is_named_like_an_injury():
