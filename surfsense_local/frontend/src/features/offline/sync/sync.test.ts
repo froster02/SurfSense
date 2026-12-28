@@ -553,7 +553,7 @@ test("a device too full to keep the answer says so, and keeps the edit", async (
 
 test("a change too long for the server is refused before it is kept", async () => {
   const seen = await known()
-  const title = "x".repeat(60_000)
+  const title = "x".repeat(400_000)
   await expect(createRecord(store, { title })).rejects.toThrow(EditTooLongError)
   await expect(editRecord(store, seen, { title })).rejects.toThrow(
     EditTooLongError
@@ -561,8 +561,11 @@ test("a change too long for the server is refused before it is kept", async () =
   expect(await waiting()).toEqual([])
   // Counted in bytes, as the server does.
   await expect(
-    createRecord(store, { title: "ह".repeat(20_000) })
+    createRecord(store, { title: "ह".repeat(140_000) })
   ).rejects.toThrow(EditTooLongError)
+  // A long note changed as a whole holds its text twice, before and after.
+  await createRecord(store, { title: "x".repeat(380_000) })
+  expect(await waiting()).toHaveLength(1)
 })
 
 describe("an edit the server refuses", () => {

@@ -7,6 +7,7 @@ receipt, so an operation takes effect once however often it arrives.
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import accumulate
 from typing import Any, Literal, Protocol
 from uuid import uuid4
 
@@ -36,6 +37,8 @@ CREATE TABLE receipts (
 );
 """
 _PAGE = 500
+# Long notes: a part must reach a phone before it gives up.
+_PAGE_BYTES = 1024 * 1024
 
 
 class Connection(Protocol):
@@ -160,16 +163,26 @@ class Decisions:
         # A restored store may be the same one, but earlier.
         if (history is not None and history != here) or after > position:
             raise OtherHistoryError
-        rows = self._connection.execute(
-            "SELECT position, id, version, deleted, fields FROM records "
+        # Sizes first: a backlog of long notes must not be read to send one part.
+        sizes = self._connection.execute(
+            "SELECT position, length(fields) FROM records "
             "WHERE position > ? ORDER BY position LIMIT ?",
             (after, _PAGE),
         ).fetchall()
+        totals = accumulate(size for _, size in sizes)
+        # The first always goes, however long it is.
+        fitting = max(1, sum(total <= _PAGE_BYTES for total in totals))
+        until = sizes[:fitting][-1][0] if sizes else after
+        rows = self._connection.execute(
+            "SELECT id, version, deleted, fields FROM records "
+            "WHERE position > ? AND position <= ? ORDER BY position",
+            (after, until),
+        ).fetchall()
         return Changes(
             history=here,
-            records=[Kept(row[1], _opened(*row[2:])) for row in rows],
-            after=rows[-1][0] if rows else after,
-            more=len(rows) == _PAGE,
+            records=[Kept(row[0], _opened(*row[1:])) for row in rows],
+            after=until,
+            more=len(rows) < len(sizes) or len(sizes) == _PAGE,
         )
 
 

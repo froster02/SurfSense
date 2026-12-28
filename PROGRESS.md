@@ -37,12 +37,20 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | FrostOS item 08, part 2: the Study export file | Draft stacked on part 1, waiting for Codex's review. Invented answers only |
 | FrostOS item 08, part 3: routes for the Study records | Draft stacked on part 2, waiting for Codex's review. No device uses them yet |
 | FrostOS item 08, part 4: a device rejoins a recovered store | Draft stacked on part 3, waiting for Codex's review. Rehearsal notes only |
+| FrostOS item 08, part 5: long notes in sync | Draft stacked on part 4, waiting for Codex's review |
 | FrostOS item 02: PostgreSQL and encrypted backups | Merged in PR #20. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · FrostOS item 08, part 5: long notes in sync
+
+- **Where.** Branch `claude/project-thread-avtz4b-long-notes`, on part 4.
+- **What it does.** One edit may be 384 KB instead of 48 KB, on the device and on the server. An edit holds the text before and after, so a note may be about 190 KB. Changes now come in parts of about 1 MB as well as 500 records, so that many long notes cannot outlast the ten seconds a device waits.
+- **Checks.** Two new tests failed first: the longest edit the browser keeps is taken and one byte more is not, and eight such notes come in several parts, each once. 33 sync tests, 35 Study tests on a real PostgreSQL 16 and 97 offline tests pass. Not timed on a real phone or a slow line.
+- **After Codex's check of `81caf150`.** Its finding was right: the 1 MB limit was applied after up to 500 whole records had been read, so a backlog of long notes could put about 190 MB in memory for one part. The sizes are now asked first and only the records of that part are read. A new test counts the bytes the database hands over and failed before the change. 34 sync tests, and 35 Study tests on a real PostgreSQL 16, pass.
 
 ## 2026-12-28 · FrostOS item 08, part 4: a device rejoins a recovered store
 
