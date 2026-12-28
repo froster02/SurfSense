@@ -1,5 +1,6 @@
 import { useRef, useState } from "react"
 import { requestJson } from "@/lib/api"
+import { newId } from "@/lib/new-id"
 import { indiaDay } from "../india-time"
 import type { TrackerFeed } from "../use-tracker-source"
 import type { WorkoutType } from "./workout-type"
@@ -108,7 +109,7 @@ export function useGymLog(health: TrackerFeed<"health">) {
       change({
         outcome: null,
         draft: {
-          id: crypto.randomUUID(),
+          id: newId(),
           connection: reading.connection,
           day: today,
           minutes: Number(entry.minutes),

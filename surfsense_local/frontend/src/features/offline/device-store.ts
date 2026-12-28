@@ -90,7 +90,12 @@ export function deviceStore(
 ) {
   const [RECORDS, EDITS] = [`${space}-records`, `${space}-edits`]
   let database: Promise<IDBDatabase> | undefined
-  const connect = () => (database ??= openDatabase(name))
+  const connect = () =>
+    (database ??= openDatabase(name).catch((error: unknown) => {
+      // Not remembered: the next look tries again.
+      database = undefined
+      throw error
+    }))
   const channel = new BroadcastChannel(name)
   const listeners = new Set<(change: DeviceChange) => void>()
   const tell = (change: DeviceChange) =>

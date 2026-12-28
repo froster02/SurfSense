@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { intl } from "@/i18n/intl"
+import { newId } from "@/lib/new-id"
 import type { Action } from "../today/compose"
 import { clock, minutes, type Routine } from "./routine"
 import { schedule, type Task } from "./schedule"
@@ -72,7 +73,7 @@ export function DailyPlan({ day, routine, actions, labels }: Props) {
     manual.change([
       ...manual.tasks,
       {
-        id: "manual-" + crypto.randomUUID(),
+        id: "manual-" + newId(),
         kind: "manual",
         title: title.trim(),
         duration: routine.duration,
