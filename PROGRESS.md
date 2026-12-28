@@ -24,12 +24,13 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Google Calendar availability | Merged in PRs #17 and #18. Live OAuth setup pending |
 | FrostOS item 01: baseline and feature inventory | Merged in PR #19. No tracker can retire yet |
 | FrostOS item 03: GitHub sign-in and ownership | Merged in PR #21. Tested against a stand-in GitHub; needs the owner's OAuth app |
-| FrostOS item 04: encrypted offline copy | Draft PR #22 stacked on item 03. Codex's four findings fixed, waiting for the re-review. The iPhone check waits for the owner |
-| FrostOS item 05: offline sync engine | Draft stacked on item 04, invented notes only, waiting for Codex's review. No tracker uses it |
-| Exercise suggestions with a 3D view on the Gym page | Draft stacked on item 05, waiting for Codex's review |
-| Review of PRs #22 to #24 in Codex's place, with fixes | Draft PR #25 stacked on the exercises. Codex reviewed `8e5920f6` and asked for two exercise fixes; both are in, waiting for the re-review |
-| FrostOS item 06: shared UI | Draft PR #26 stacked on #25. Codex reviewed `bfb027e6` and then `3445d056`. Its three fixes and the one for overlapping downloads are in, waiting for the re-review |
-| Keyboard focus on tracker Refresh buttons and dropdowns | Draft PR #27 stacked on #26. Codex found the dropdown test failing on macOS; the test is fixed, waiting for the re-review |
+| FrostOS item 04: encrypted offline copy | Merged in PR #22. The iPhone check waits for the owner |
+| FrostOS item 05: offline sync engine | Merged in PR #23, invented notes only. No tracker uses it |
+| Exercise suggestions with a 3D view on the Gym page | Merged in PR #24 |
+| Fixes from the reviews of PRs #22 to #24 | Merged in PR #25 |
+| FrostOS item 06: shared UI | Merged in PR #26 |
+| Keyboard focus on tracker Refresh buttons and dropdowns | Merged in PR #27 |
+| Repairs the draft checks missed | Draft PR #28 on `main`, waiting for Codex's review |
 | FrostOS item 02: PostgreSQL and encrypted backups | Merged in PR #20. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
@@ -37,12 +38,12 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
 
-## 2026-12-28 · PRs #13 to #21 landed on main
+## 2026-12-28 · PRs #13 to #27 landed on main
 
-- **What landed.** The owner asked for the reviewed stack to land in order. #13 to #21 were retargeted to `main` one after the other and merged at exactly their reviewed heads, each with a merge commit. After each merge the tree of `main` was the same as the tree of that head. `main` is `4e9bea7c5f191e0bbfb847214ff3da36e1bf3eab` after #21. No branch was deleted and nothing was force-pushed.
+- **What landed.** The owner asked for the reviewed stack to land in order. #13 to #21 were retargeted to `main` one after the other and merged at exactly their reviewed heads, each with a merge commit; `main` was then `4e9bea7c`. #22 to #26 landed together, through #26 at `4f55fbad`, because faults of #22 to #24 are fixed only in #25 and #26 (`282ec532`). #27 followed at `ffc1ab02`. **`main` is `595ad6d7f52885e67f741d1e66e0adf26b17cae8`.** After every merge the tree of `main` was the same as the tree of that head, and the heads of all 15 pull requests are in its history. No branch was deleted and nothing was force-pushed.
 - **Checks before it.** Codex's acceptance scripts for privacy, account isolation, trackers, Today, planner, Calendar, backups and recovery, and the unit tests at each head. The entry below has the numbers.
 - **Known red on `main` until PR #28 lands.** Security Scan (two false alarms), the names of 44 interface texts, three backend tests on Windows, the updater tests, `test_every_task_is_imported`, and the build of the app image. The image and the updater tests were red before the landing.
-- **Held back, then cleared.** #22 to #27 waited while a note that went missing in CI's crash test was looked into. It was never saved: see the entry below.
+- **Held back, then cleared.** #22 to #27 waited while a note that went missing in CI's crash test was looked into. It was never saved: see the entry below. The proof page on `main` still takes typing too early until PR #28 lands.
 - **Bot review.** Graphify's bot commented on #13 and #27. Two findings are real and small, and wait for a pull request of their own: adding a planner task or a gym session needs `crypto.randomUUID`, which browsers offer only over HTTPS or on localhost, and a failed opening of the device's database is remembered until the page is reloaded. The rest is documented behaviour or cannot happen.
 
 ## 2026-12-28 · Checks that a draft never ran
@@ -56,7 +57,7 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 - **Three backend tests failed on Windows only.** They read contract and source files in the system's encoding. They now say UTF-8. No app code was at fault.
 - **Seven updater tests failed on every system, an eighth on Windows.** Since the project moved to froster02/SurfSense on 2026-12-26 the app asks that address, and `electron-updater-signed-feed.test.mjs` still answered at the original one. `main` fails the same way. Only the test changed.
 - **A file name the job queue reserves.** `test_every_task_is_imported` failed since PR #16: every `modules/<feature>/tasks.py` must hold queue jobs, and the planner's saved tasks had that name. The file is now `daily_tasks.py`. The app behaved the same, as the worker never loaded it.
-- **The note that went missing was never saved.** The Chromium crash test ended now and then with note "two" but not "one", on CI only. A look at the page at the moment it went wrong gave the cause: `/offline-check.html` came with its forms visible, before its script had looked at the copy. The test typed "one" in that moment. The page refused it with "The copy is locked. Sign in." and then cleared the box, as it does for every locked copy; in a second form of the same fault the box was cleared before Save, and an empty note was kept. No edit that was reported as saved was lost, and no sync was involved. The proof page alone was affected. Its sections now start hidden, a new Chromium test holds the script back and checks that nothing is offered, and it failed before. The crash test now crashes ten times and checks each step.
+- **The note that went missing was never saved.** The Chromium crash test ended now and then with note "two" but not "one", on CI only. A look at the page at the moment it went wrong gave the cause: `/offline-check.html` came with its forms visible, before its script had looked at the copy. The test typed "one" in that moment. The page refused it with "The copy is locked. Sign in." and then cleared the box, as it does for every locked copy; in a second form of the same fault the box was cleared before Save, and an empty note was kept. No edit that was reported as saved was lost, and no sync was involved. The proof page alone was affected. Its sections now start hidden, a new Chromium test holds the script back and checks that nothing is offered, and it failed before. The crash test now crashes ten times and checks each step. CI passed five runs of ten rounds each at `72d6efa1`; before, about one round in 15 failed.
 
 ## 2026-12-28 · Keyboard focus on tracker Refresh buttons and dropdowns
 
