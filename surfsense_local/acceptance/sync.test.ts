@@ -149,7 +149,12 @@ for (let round = 1; round <= 10; round++)
     await waiting(page, 2)
     frostos.next("answer-held")
     await page.click("#send")
-    while ((await frostos.records()).length < 1) await page.waitForTimeout(5)
+    const until = Date.now() + 8000
+    while ((await frostos.records()).length < 1) {
+      if (Date.now() > until)
+        assert.fail(`nothing arrived: ${await page.locator("#message").textContent()} ${frostos.trace.join(", ")}`)
+      await page.waitForTimeout(5)
+    }
     // By its profile folder, which only this browser uses.
     execFileSync("pkill", ["-KILL", "-f", "--", `--user-data-dir=${profile}`])
     await first.close().catch(() => undefined)
