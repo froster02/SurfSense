@@ -51,7 +51,9 @@ An answer counts only while its question reads as it did. After a new capture, a
 What the file holds:
 
 - **Every goal and item of the nine pages** at the preview's revision, answered or not. An answer to an item that has left its page keeps the item, under the topic "No longer on the page".
+- **What the page shows with each item**: its heading (a week, a day, a pattern), written answer, links, labels, planned day and minutes ([`details.mjs`](details.mjs)). HTML becomes Markdown. An item that a page shows in an unknown way stops the export.
 - **Names that stay.** A record is named after its content, not its place, so a later export of the same answer is the same record.
+- **Not yet what stands apart from the items**, such as cheat sheets, flash cards and tips.
 - **Not the pages' own settings**: the colour theme, the place in the flash cards and the version of the saved data. `preview.json` still has them.
 
 ## Check it

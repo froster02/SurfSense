@@ -39,12 +39,20 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | FrostOS item 08, part 4: a device rejoins a recovered store | Draft stacked on part 3, waiting for Codex's review. Rehearsal notes only |
 | FrostOS item 08, part 5: long notes in sync | Draft stacked on part 4, waiting for Codex's review |
 | FrostOS item 09, part 1: a device's copy of the Study records | Draft stacked on item 08, waiting for Codex's review. No page opens it |
+| FrostOS item 09, part 2: answers, links and days in the Study export | Draft stacked on part 1, waiting for Codex's review. Nothing real is imported |
 | FrostOS item 02: PostgreSQL and encrypted backups | Merged in PR #20. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · FrostOS item 09, part 2: answers, links and days in the Study export
+
+- **Where.** Branch `claude/project-thread-avtz4b-study-content`, on part 1. `scripts/study_migration/details.mjs` and `markdown.mjs`.
+- **What it does.** Each item now comes with what its page shows: the heading it stands under, the written answer, links, labels such as Easy or Interview, the planned day and the minutes. The pages' HTML becomes Markdown and everything else in it is escaped, so FrostOS never gets HTML to show. Record names of the items are unchanged; the headings are new topics.
+- **Checks.** 29 script tests pass, five of them new, with FrostOS's own reader. 38 Study tests on PostgreSQL 16 pass. The nine real pages at `9a02590`, without any answers, gave 9 goals, 170 topics and 1,536 items with none unexplained. They were imported into an empty PostgreSQL 16 in under two seconds, repeated without a change, read back in four parts and undone. That file was deleted.
+- **Not done.** What stands apart from the items: cheat sheets, flash cards, scenarios, design lists, tips and the problems a topic deals.
 
 ## 2026-12-28 · FrostOS item 09, part 1: a device's copy of the Study records
 

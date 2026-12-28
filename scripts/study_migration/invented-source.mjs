@@ -20,26 +20,42 @@ const git = (...args) =>
 const script = (code) => `<html><script src="sync.js"></script><script>${code}</script></html>`
 
 export function pages({ dossier = ["Red", "Green", "Blue"], javaIds = true } = {}) {
-  const items = dossier.map((q) => ({ q }))
+  const items = dossier.map((q) => ({ q, d: "E", f: "—", must: q === "Red" }))
   return {
-    dossier: script(`const patterns = ${JSON.stringify([{ name: "Colours", items }])}
+    dossier: script(`const patterns = ${JSON.stringify([{ name: "Colours &amp; more", pct: "30%", items }])}
       document.getElementById("x").innerHTML = "never needed"`),
-    decsprint: script(`const ALL = [{ d: "2030-01-01", items: [
-      { id: "2030-01-01:sd", html: "<b>Queue</b>" }, { id: "2030-01-01:lc0", html: "Maze" }] }]`),
-    leave: script(`const PLAN = [{ name: "Base", blocks: { java: { topics: [{ id: "t-map", title: "Maps" }] } } }]`),
-    phase2: script(`const BANKS = [{ name: "Bank", items: [{ q: "Why?" }] }], WORKED = [{ name: "Shop" }]
-      const PLAN = [{ n: "Week", tasks: [{ t: "Read" }] }], STORIES = [{ t: "Outage" }]
-      const STAR_FIELDS = [{ k: "s", label: "Situation" }], DOMAIN_FIELDS = [{ k: "flow", label: "Flow" }]
+    decsprint: script(`const WEEKS = [{ n: "WEEK 0", t: "Warm-up", goal: "Learn", days: [{ d: "2030-01-01" }] }]
+      const ALL = [{ d: "2030-01-01", light: true, items: [
+      { id: "2030-01-01:sd", html: '<span class="chip HLD">HLD</span><b>Queue</b><small>Out loud</small>' },
+      { id: "2030-01-01:lc0", html: '<span class="chip LC">LC</span><a href="https://example.invalid/maze" target="_blank">Maze</a><small>Graph</small>' },
+      { id: "2030-01-01:lc1", html: 'Pick two · <a href="https://example.invalid/a">A ↗</a> · <a href="https://example.invalid/b">B ↗</a><small>Timed</small>' }] }]`),
+    leave: script(`const BLOCKS = { java: "Java" }, PLAN = [{ name: "Base", goal: "Rebuild", date: "2030-01-01",
+      check: { mins: 30, ask: "Explain", rubric: ["Named it"] },
+      blocks: { java: { mins: 90, topics: [{ id: "t-map", title: "Maps<K,V>", k: "Buckets, not *trees*", opt: 1 }] } } }]`),
+    phase2: script(`const BANKS = [{ name: "Bank", tier: "custom", items: [{ q: "Why?", d: "H", off: true, a: ["Use <code>a_b</code> &lt;T&gt;", "<b>Always</b>"] }] }]
+      const WORKED = [{ name: "Shop", tier: "official", round: "Design", note: "First", blocks: [{ h: "Clarify", items: ["Who?"] }] }]
+      const PLAN = [{ n: "Week", date: "Mon", focus: "Basics", tasks: [{ t: "Read", tag: "ops" }] }]
+      const STORIES = [{ t: "Outage", p: "Ownership", prompt: "What broke?" }]
+      const STAR_FIELDS = [{ k: "s", label: "Situation", hint: "short" }]
+      const DOMAIN_FIELDS = [{ k: "flow", label: "Flow", hint: "steps", ph: "e.g. one" }]
       const bankId = () => "bank.bank.why", workedId = () => "worked.shop", taskId = () => "task.week.read"
       const storyId = (s, f) => "story.outage." + f, domainId = (k) => "domain." + k`),
-    sde2: script(`const PLAN = [{ tasks: [{ t: "Start" }] }], DSA = [{ items: [["Two sum", "E"]] }]
-      const QUESTIONS = [{ q: "What is a heap?" }]`),
-    studyplan: script(`const PLAN = [{ tasks: [{ x: "Deploy" }, { x: "Tear down" }] }]`),
-    superjava: script(`const TOPICS = [{ name: "Core", items: [{ q: "What is a teapot?" }] }]
+    sde2: script(`const PLAN = [{ w: "Week 1", title: "Core", focus: "Heaps", tasks: [{ d: "D1", t: "Start" }] }]
+      const DSA = [{ p: "Arrays", items: [["Two sum", "E"]] }]
+      const QUESTIONS = [{ c: "Java", s: "F", q: "What is a heap?" }]`),
+    studyplan: script(`const PLAN = [{ n: "Week 01", t: "Base", goal: "Runs", tasks: [{ x: "Deploy", s: "Twice", trap: 1 }, { x: "Tear down" }] }]`),
+    superjava: script(`const TOPICS = [{ name: "Core", links: [{ t: "Guide", url: "https://example.invalid/guide" }],
+      items: [{ q: "What is a teapot?", d: "M", iv: true, a: ["A pot"], url: "https://example.invalid/teapot" }] }]
       ${javaIds ? 'function idOf() { return "core.what-is-a-teapot" }' : ""}`),
-    sysdesign: `<label><input type="checkbox" data-id="sd_1" data-day="0"><span>Draw it</span></label>`,
-    vd: script(`const ALL_TASKS = [{ id: "w0d0t0", title: "Solve 2", probs: ["maze"] }], P = { maze: { title: "Maze" } }
-      const MOCKS = [["First mock"]], RUBRIC = ["Clear"]`),
+    sysdesign: `<h2>Day 1</h2><h3 class="sec">Schedule</h3>
+      <label><input type="checkbox" data-id="sd_1" data-day="0"><span>Draw it<small>On paper</small></span></label>`,
+    vd: script(`const LC = (s) => "https://example.invalid/" + s, TYPE = { dsa: "DSA", java: "Java" }
+      const P = { maze: { n: 7, title: "Maze", d: "H", pat: "Graphs", co: "Shop, Bank" } }
+      const tasks = [
+        { id: "w0d0t0", type: "dsa", mins: 75, title: "Solve 2", desc: "Graphs", probs: ["maze"] },
+        { id: "w0d0t1", type: "java", mins: 20, title: "Cards", desc: "Cache<K,V>", links: [["Open", "#java"]] }]
+      const SCHEDULE = [{ w: 0, W: { name: "Graphs I", dsa: "BFS" }, days: [{ date: new Date(2030, 0, 1), tasks }] }]
+      const ALL_TASKS = tasks, MOCKS = [["Sunday", "First mock", "Out loud"]], RUBRIC = ["Clear"]`),
   }
 }
 

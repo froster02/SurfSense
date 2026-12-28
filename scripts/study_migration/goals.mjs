@@ -10,18 +10,3 @@ export const GOALS = {
   sysdesign: { title: "System design sprint", archived: true },
   vd: { title: "Interview sprint", archived: false },
 }
-
-/** What the sections of content.mjs hold, in words. */
-export const SECTIONS = {
-  item: "Checklist",
-  topic: "Topics",
-  block: "Blocks",
-  day: "Days",
-  q: "Questions",
-  notes: "Stories and notes",
-  tasks: "Tasks",
-  task: "Tasks",
-  dsa: "Problems",
-  problem: "Problems",
-  rubric: "Mock interviews",
-}

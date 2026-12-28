@@ -1,9 +1,8 @@
 // What each saved key stands for in one revision of a Study page.
-// The page's own code runs to build its lists, so nothing is copied from the
-// private source repository into this one.
 
 import { createHash } from "node:crypto"
-import vm from "node:vm"
+
+import { run } from "./page-code.mjs"
 
 const plain = (html) =>
   String(html ?? "")
@@ -15,52 +14,6 @@ const plain = (html) =>
 export function contentId(page, section, text) {
   const hash = createHash("sha256").update(plain(text)).digest("hex").slice(0, 12)
   return `${page}/${section}/${hash}`
-}
-
-// Enough of a browser for the pages' start-up code: every lookup gives another
-// stand-in. A list that is built before the first failure is still readable.
-function standIn() {
-  const target = () => {}
-  const proxy = new Proxy(target, {
-    get(_, name) {
-      if (name === Symbol.toPrimitive) return () => ""
-      if (name === Symbol.iterator) return () => [][Symbol.iterator]()
-      if (name === "length") return 0
-      return proxy
-    },
-    set: () => true,
-    apply: () => proxy,
-    construct: () => proxy,
-  })
-  return proxy
-}
-
-function run(html) {
-  const page = standIn()
-  const context = vm.createContext({
-    window: page,
-    document: page,
-    navigator: page,
-    location: page,
-    Chart: page,
-    ESS: page,
-    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-    addEventListener() {},
-    getComputedStyle: () => page,
-    setTimeout() {},
-    setInterval() {},
-    clearTimeout() {},
-    clearInterval() {},
-    console: { log() {}, warn() {}, error() {} },
-  })
-  for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
-    try {
-      vm.runInContext(code, context, { timeout: 5000 })
-    } catch {
-      // The lists above the failure are read below; a missing one is an error there.
-    }
-  }
-  return (expression) => vm.runInContext(expression, context, { timeout: 5000 })
 }
 
 const at = (section, key) => `${section}:${key}`
