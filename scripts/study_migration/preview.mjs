@@ -16,7 +16,7 @@ import { report } from "./report.mjs"
 import { readSources } from "./sources.mjs"
 
 // The revision docs/proposals/frostos/README.md pins.
-const PIN = "9a02590a576d906e70804724bdda542ca579f58f"
+const PIN = "9a02590a576d906e70804724bdda542ca579f58f" // pragma: allowlist secret (a public commit id)
 
 /** One source's records under content ids, and what has no single id. */
 function mapped(page, state, meanings) {
