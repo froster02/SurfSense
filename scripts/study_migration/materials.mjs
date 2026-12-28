@@ -2,7 +2,7 @@
 // cards, scenarios, design lists, tips. Only lists in the pages' code; text
 // written straight into a page is not read.
 
-import { labelled, linked, points, TIER } from "./details.mjs"
+import { labelled, linked, points, TIER, web } from "./details.mjs"
 import { blocksOf, linkTo, listOf, literal, markdownOf, parts, textOf } from "./markdown.mjs"
 import { run } from "./page-code.mjs"
 
@@ -46,7 +46,7 @@ const PAGES = {
       yield { under: { title: `Flash cards: ${about}` }, title: question, tags: ["Flash card"], body: literal(answer) }
     }
     for (const [about, links] of read("RESOURCES")) {
-      yield { under: { title: "Resources" }, title: about, body: listOf(linksOf(links).map(linkTo)) }
+      yield { under: { title: "Resources" }, title: about, body: listOf(linksOf(links).filter(web).map(linkTo)) }
     }
     for (const [title, text] of read("TIPS")) {
       yield { under: { title: "Tips" }, title, body: literal(text) }

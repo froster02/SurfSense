@@ -68,6 +68,12 @@ test("text from a page is never HTML, and never markup it did not have", () => {
   assert.equal(markdownOf("&lt;script&gt;"), "\\<script>")
 })
 
+test("a link that is no web address is left out", () => {
+  const odd = pages()
+  odd.superjava = odd.superjava.replace("https://example.invalid/teapot", "javascript:go()")
+  assert.equal(shown(commit(odd))("What is a teapot?").link, undefined)
+})
+
 test("an item that the page shows in no known way stops the export", () => {
   const changed = pages()
   changed.sde2 = changed.sde2.replace("const QUESTIONS", "const TYPE = 1; let QUESTIONS")

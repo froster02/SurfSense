@@ -10,7 +10,7 @@ export const TIER = { official: "Official", reported: "Reported", custom: "Yours
 const SOURCE = { F: "Faced", H: "Hot", R: "Reported", C: "Curated" }
 
 export const points = (list) => listOf((list ?? []).map(markdownOf))
-const web = ({ url }) => /^https?:/.test(url)
+export const web = ({ url }) => /^https?:/.test(url)
 
 /** One link is the item's own. Several are part of its text. */
 export const linked = (body, links) => {
@@ -20,10 +20,14 @@ export const linked = (body, links) => {
     : { body: parts(body, listOf(kept.map(linkTo))) }
 }
 
-/** Without the labels that a page left empty. */
-export function labelled({ tags = [], ...shown }) {
+/** Without empty labels, and without a link that is no web address. */
+export function labelled({ tags = [], link, ...shown }) {
   const kept = tags.filter(Boolean).map(String)
-  return kept.length ? { ...shown, tags: kept } : shown
+  return {
+    ...shown,
+    ...(kept.length && { tags: kept }),
+    ...(link && web({ url: link }) && { link }),
+  }
 }
 
 const isoDay = (date) =>
