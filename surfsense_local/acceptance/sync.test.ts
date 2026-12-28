@@ -52,8 +52,39 @@ const message = (page: Page, words: string) =>
 async function note(page: Page, text: string) {
   await page.fill("#note", text)
   await page.click("#save")
-  await page.waitForFunction(() => !document.querySelector<HTMLTextAreaElement>("#note")!.value)
+  const emptied = await page.waitForFunction(() => {
+    if (document.querySelector<HTMLTextAreaElement>("#note")!.value) return ""
+    return [
+      "emptied",
+      document.querySelector("#message")!.textContent,
+      document.querySelector<HTMLButtonElement>("#save")!.disabled,
+      document.querySelector("#facts")!.textContent!.slice(0, 160),
+      performance.timeOrigin,
+      performance.now(),
+    ].join(";")
+  })
+  seen.push(String(await emptied.jsonValue()))
 }
+const seen: string[] = []
+/** Diagnosis only: the stored edits by their place, and the place the next would take. */
+const stored = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<string>((resolve) => {
+        const opening = indexedDB.open("surfsense-device")
+        opening.onsuccess = () => {
+          const transaction = opening.result.transaction("rehearsal-edits", "readwrite")
+          const edits = transaction.objectStore("rehearsal-edits")
+          const keys = edits.getAllKeys()
+          const ids = edits.index("id").getAllKeys()
+          const next = edits.add({ id: "probe" })
+          next.onsuccess = () => {
+            resolve(JSON.stringify([keys.result, ids.result, next.result, performance.timeOrigin, performance.now()]))
+            transaction.abort()
+          }
+        }
+      }),
+  )
 
 async function syncNow(page: Page, outcome = "Synced. Nothing is waiting.") {
   await page.click("#send")
@@ -137,40 +168,6 @@ test("the server killed again and again while it decides loses and repeats nothi
   await onServerOnce(texts)
 })
 
-/** Diagnosis only: what the page did with a note, in order. */
-function probe() {
-  const probed: string[] = ((window as unknown as { probed: string[] }).probed = [])
-  const at = (what: string) => probed.push(`${Math.round(performance.now())} ${what}`)
-  const value = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!
-  Object.defineProperty(HTMLTextAreaElement.prototype, "value", {
-    ...value,
-    set(next: string) {
-      at(`value=${next} ${next ? "" : new Error().stack!.split("\n").slice(2, 5).join("<").replace(/http\S*assets/g, "")}`)
-      value.set!.call(this, next)
-    },
-  })
-  for (const type of ["mousedown", "mouseup", "click", "input", "keydown", "pageshow", "pagehide", "visibilitychange"])
-    window.addEventListener(type, (event) => at(`${type} ${(event.target as Element)?.id ?? ""}`), true)
-  for (const name of ["add", "put", "delete", "clear"] as const) {
-    const original = IDBObjectStore.prototype[name] as (...given: unknown[]) => IDBRequest
-    ;(IDBObjectStore.prototype as unknown as Record<string, unknown>)[name] = function (this: IDBObjectStore, ...given: unknown[]) {
-      const store = this.name
-      const request = original.apply(this, given)
-      at(`${name} ${store} ${typeof given[1] === "string" ? given[1] : ""}`)
-      request?.addEventListener("success", () => at(`${name} ${store} ok ${String(request.result)}`))
-      this.transaction.addEventListener("complete", () => at(`complete ${store}`))
-      this.transaction.addEventListener("abort", () => at(`abort ${store}`))
-      return request
-    }
-  }
-  document.addEventListener("DOMContentLoaded", () =>
-    new MutationObserver(() => at(`says ${document.querySelector("#message")!.textContent}`)).observe(
-      document.querySelector("#message")!,
-      { childList: true },
-    ),
-  )
-}
-
 // Which write the crash cuts short is chance, so it crashes more than once.
 for (let round = 1; round <= 40; round++)
   test(`the browser killed before it could note the answer sends the edit again, once applied (${round})`, async (t) => {
@@ -178,12 +175,12 @@ for (let round = 1; round <= 40; round++)
     t.after(() => rmSync(profile, { recursive: true, force: true }))
     const first = await chromium.launchPersistentContext(profile)
     t.after(() => first.close().catch(() => undefined))
-    await first.addInitScript(probe)
     const page = await openCopy(first)
     await note(page, "one")
     await note(page, "two")
     await waiting(page, 2).catch(async (error) => {
-      const shown = [JSON.stringify(await page.evaluate(() => (window as unknown as { probed: string[] }).probed))]
+      const kept = await stored(page)
+      const shown = [...seen.slice(-2), kept, ...(await page.locator("#facts, #message, #edits").allTextContents())]
       assert.fail(`${shown.join(" | ")} ${frostos.paths.join(", ")} ${frostos.trace.join(", ")} ${String(error)}`)
     })
     frostos.next("answer-held")
