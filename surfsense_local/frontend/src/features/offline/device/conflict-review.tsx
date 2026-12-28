@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ReactNode } from "react"
+import { use, useId, useRef, useState, type ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
@@ -6,8 +6,9 @@ import { intl } from "@/i18n/intl"
 
 import type { Side } from "../sync/change-record"
 import type { Conflict } from "../sync/synced-records"
-import { deletedText, fieldLabel, recordTitle, valueText } from "./field-text"
+import { deletedText, fieldLabel } from "./field-text"
 import { FieldValues } from "./field-values"
+import { RecordWordsContext, type RecordWords } from "./record-words"
 
 export type Decision = Side | Record<string, Side>
 
@@ -21,15 +22,18 @@ type Question = {
 // Not a field: the choice between a record and its deletion.
 const WHOLE = ""
 
-function questionsOf({ operation, seen, theirs, fields }: Conflict) {
+function questionsOf(
+  { operation, seen, theirs, fields }: Conflict,
+  words: RecordWords
+) {
+  const mine = { ...seen, ...operation.set }
   if (fields)
     return fields.map((name): Question => ({
       name,
-      label: fieldLabel(name),
-      mine: valueText(operation.set[name]),
-      theirs: valueText(theirs.fields[name]),
+      label: words.label(name, mine) ?? fieldLabel(name),
+      mine: words.value(operation.set[name], name, mine),
+      theirs: words.value(theirs.fields[name], name, mine),
     }))
-  const mine = { ...seen, ...operation.set }
   return [
     {
       name: WHOLE,
@@ -66,7 +70,8 @@ export function ConflictReview({
   const [missing, setMissing] = useState(false)
   const form = useRef<HTMLFormElement>(null)
   const id = useId()
-  const questions = questionsOf(conflict)
+  const words = use(RecordWordsContext)
+  const questions = questionsOf(conflict, words)
   const open = questions.filter(({ name }) => !sides[name])
 
   const decide = () => {
@@ -92,11 +97,11 @@ export function ConflictReview({
         id={`${id}-title`}
         className="line-clamp-2 text-sm font-medium break-words"
       >
-        {recordTitle(
-          conflict.theirs.fields,
-          conflict.seen,
-          conflict.operation.set
-        )}
+        {words.title({
+          ...conflict.operation.set,
+          ...conflict.seen,
+          ...conflict.theirs.fields,
+        })}
       </h5>
       {questions.map(({ name, label, mine, theirs }, at) => {
         const named = `${id}-${at}-label`

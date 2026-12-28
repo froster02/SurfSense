@@ -1,3 +1,5 @@
+import { use } from "react"
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,8 +15,9 @@ import { Button } from "@/components/ui/button"
 import { intl } from "@/i18n/intl"
 
 import type { Waiting } from "../sync/synced-records"
-import { deletedText, recordTitle } from "./field-text"
+import { deletedText } from "./field-text"
 import { FieldValues } from "./field-values"
+import { RecordWordsContext } from "./record-words"
 
 /** An edit the server did not take, whole, so it can be copied before it goes. */
 export function RefusedEdit({
@@ -26,7 +29,10 @@ export function RefusedEdit({
   busy: boolean
   onDiscard: () => void
 }) {
-  const title = recordTitle(operation.set, local.seen)
+  const title = use(RecordWordsContext).title({
+    ...local.seen,
+    ...operation.set,
+  })
   return (
     <div className="grid gap-3 rounded-lg border p-4 text-sm">
       {operation.kind === "delete" ? (
@@ -34,7 +40,10 @@ export function RefusedEdit({
           {title}: {deletedText()}
         </p>
       ) : (
-        <FieldValues fields={operation.set} />
+        <>
+          <p className="font-medium break-words">{title}</p>
+          <FieldValues fields={operation.set} of={local.seen} />
+        </>
       )}
       <AlertDialog>
         <AlertDialogTrigger

@@ -14,6 +14,8 @@ export type GoalItem = {
   review: string | null
   /** By kind, as docs/architecture/study-store.md lists them. */
   answers: Record<string, Json>
+  /** The kinds of answer it takes. */
+  takes: string[]
   /** Null when nothing about it can be finished. */
   finished: boolean | null
 }
@@ -98,6 +100,7 @@ export function goalsOf(records: ShownRecord[]): StudyGoal[] {
       note: text(notes.get(id)?.text),
       review: text(reviews.get(id)?.next),
       answers,
+      takes: words(fields.answers),
       finished: finishedOf(words(fields.answers), answers),
     }
   }
