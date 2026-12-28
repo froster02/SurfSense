@@ -214,6 +214,20 @@ def test_undo_goes_back_one_import_and_spares_later_edits():
     assert bring(export(p1={"value": 3}, p2={"value": 7})).counts["changed"] == 1
 
 
+def test_a_database_that_names_no_encoding(monkeypatch):
+    """A server set up without a locale makes one, and gives text back as bytes."""
+    import psycopg
+
+    with psycopg.connect(autocommit=True) as connection:
+        connection.execute("DROP DATABASE IF EXISTS plain")
+        connection.execute(
+            "CREATE DATABASE plain ENCODING 'SQL_ASCII' LOCALE 'C' TEMPLATE template0"
+        )
+    monkeypatch.setenv("PGDATABASE", "plain")
+    bring()
+    assert set(undo().counts) == {"undone"}
+
+
 def test_undo_with_nothing_to_undo():
     """It says so and does not fail."""
     assert undo().counts == {}

@@ -39,7 +39,7 @@ def study_store(owner: int) -> Iterator[StudyStore]:
 
     password = os.environ.get("SURFSENSE_LOCAL_TRACKERS_PASSWORD_FILE")
     secret = {"password": Path(password).read_text().strip()} if password else {}
-    with psycopg.connect(**secret) as connection:
+    with psycopg.connect(client_encoding="utf8", **secret) as connection:
         connection.execute("SELECT pg_advisory_xact_lock(%s)", (_LOCK,))
         connection.execute(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}")
         connection.execute(f"SET LOCAL search_path TO {SCHEMA}")
