@@ -237,9 +237,13 @@ const PAGES = {
 /** Saved key to what the page shows with that item. */
 export function detailsOf(page, html) {
   const details = new Map()
-  for (const [key, { tags = [], ...shown }] of PAGES[page](run(html), html)) {
+  for (const [key, { tags = [], link, ...shown }] of PAGES[page](run(html), html)) {
     const kept = tags.filter(Boolean).map(String)
-    details.set(key, { ...shown, ...(kept.length && { tags: kept }) })
+    details.set(key, {
+      ...shown,
+      ...(kept.length && { tags: kept }),
+      ...(link && web({ url: link }) && { link }),
+    })
   }
   return details
 }
