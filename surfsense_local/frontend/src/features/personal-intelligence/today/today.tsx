@@ -65,7 +65,7 @@ export function Today(props: Props) {
     return (
       <p className="rounded-xl border p-5">
         {intl.formatMessage({
-          id: "today_enable_body",
+          id: "personal_intelligence_today_enable_body",
           defaultMessage:
             "Open Settings › Personal intelligence to enable Today and choose trackers.",
         })}
@@ -160,20 +160,20 @@ function Briefing({
   }
   const labels = {
     review: intl.formatMessage({
-      id: "today_review_title",
+      id: "personal_intelligence_today_review_title",
       defaultMessage: "Start with due reviews",
     }),
     study: intl.formatMessage({
-      id: "today_study_title",
+      id: "personal_intelligence_today_study_title",
       defaultMessage: "Continue your next question",
     }),
     pace: intl.formatMessage({
-      id: "today_pace_title",
+      id: "personal_intelligence_today_pace_title",
       defaultMessage:
         "Sleep was below your target. Consider a shorter first session.",
     }),
     expenses: intl.formatMessage({
-      id: "today_expenses_title",
+      id: "personal_intelligence_today_expenses_title",
       defaultMessage: "Review this month’s spending",
     }),
   }
@@ -184,7 +184,7 @@ function Briefing({
     expenses: "expenses",
   } as const
   const sleepLabel = intl.formatMessage({
-    id: "today_target_label",
+    id: "personal_intelligence_today_target_label",
     defaultMessage: "Sleep target (minutes, optional)",
   })
   return (
@@ -212,7 +212,7 @@ function Briefing({
               ? statusLabel("consent")
               : !s.allowed
                 ? intl.formatMessage({
-                    id: "today_permission_status",
+                    id: "personal_intelligence_today_permission_status",
                     defaultMessage: "Allow in Settings",
                   })
                 : !chosen(id)
@@ -278,7 +278,7 @@ function Briefing({
       ) : (
         <p className="text-sm text-muted-foreground">
           {intl.formatMessage({
-            id: "plan_setup_body",
+            id: "personal_intelligence_plan_setup_body",
             defaultMessage: "Save a weekly routine to preview your daily plan.",
           })}
         </p>
@@ -310,7 +310,7 @@ function Briefing({
               <details className="mt-3 text-sm">
                 <summary className="cursor-pointer text-muted-foreground">
                   {intl.formatMessage({
-                    id: "today_why_label",
+                    id: "personal_intelligence_today_why_label",
                     defaultMessage: "Why?",
                   })}
                 </summary>
@@ -335,7 +335,7 @@ function Briefing({
           )
             ? statusLabel("loading")
             : intl.formatMessage({
-                id: "today_empty",
+                id: "personal_intelligence_today_empty",
                 defaultMessage: "No next action from the available facts.",
               })}
         </p>
@@ -355,7 +355,7 @@ function Briefing({
           ) && (
             <p className="text-sm text-muted-foreground">
               {intl.formatMessage({
-                id: "today_missing_status",
+                id: "personal_intelligence_today_missing_status",
                 defaultMessage: "No confirmed sleep duration for last night.",
               })}
             </p>

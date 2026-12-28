@@ -82,7 +82,7 @@ export function trackerPageTitle(view: TrackerView): string {
     case "leetcode":
       return "LeetCode"
     case "today":
-      return intl.formatMessage({ id: "today_title", defaultMessage: "Today" })
+      return intl.formatMessage({ id: "personal_intelligence_today_title", defaultMessage: "Today" })
     case "overview":
       return intl.formatMessage({
         id: "trackers_nav_overview_label",

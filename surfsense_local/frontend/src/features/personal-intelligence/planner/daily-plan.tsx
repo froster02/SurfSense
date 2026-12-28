@@ -86,15 +86,15 @@ export function DailyPlan({ day, routine, actions, labels }: Props) {
     defaultMessage: "Done",
   })
   const unscheduled = intl.formatMessage({
-    id: "plan_remaining_label",
+    id: "personal_intelligence_plan_remaining_label",
     defaultMessage: "Unscheduled",
   })
   const pinned = intl.formatMessage({
-    id: "plan_pin_label",
+    id: "personal_intelligence_plan_pin_label",
     defaultMessage: "Pinned start",
   })
   const newTask = intl.formatMessage({
-    id: "plan_task_label",
+    id: "personal_intelligence_plan_task_label",
     defaultMessage: "New task",
   })
   const rows = [
@@ -117,7 +117,7 @@ export function DailyPlan({ day, routine, actions, labels }: Props) {
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-heading text-lg font-medium">
           {intl.formatMessage({
-            id: "plan_title",
+            id: "personal_intelligence_plan_title",
             defaultMessage: "Daily plan",
           })}{" "}
           · IST
@@ -128,7 +128,7 @@ export function DailyPlan({ day, routine, actions, labels }: Props) {
           onClick={() => from(currentMinute())}
         >
           {intl.formatMessage({
-            id: "plan_now_button",
+            id: "personal_intelligence_plan_now_button",
             defaultMessage: "Replan from now",
           })}
         </Button>
@@ -137,7 +137,7 @@ export function DailyPlan({ day, routine, actions, labels }: Props) {
       {!calendar.requested && (
         <p className="text-muted-foreground">
           {intl.formatMessage({
-            id: "plan_notice_body",
+            id: "personal_intelligence_plan_notice_body",
             defaultMessage:
               "Routine only. Calendar availability unverified. Only manual tasks are saved.",
           })}
@@ -240,7 +240,7 @@ export function DailyPlan({ day, routine, actions, labels }: Props) {
                     </label>
                     <label>
                       {intl.formatMessage({
-                        id: "plan_priority_label",
+                        id: "personal_intelligence_plan_priority_label",
                         defaultMessage: "Priority (3 highest)",
                       })}
                       <Input
@@ -260,7 +260,7 @@ export function DailyPlan({ day, routine, actions, labels }: Props) {
                     </label>
                     <label>
                       {intl.formatMessage({
-                        id: "plan_deadline_label",
+                        id: "personal_intelligence_plan_deadline_label",
                         defaultMessage: "Finish by",
                       })}
                       <Input
@@ -333,7 +333,7 @@ export function DailyPlan({ day, routine, actions, labels }: Props) {
                 {when === unscheduled && (
                   <p className="mt-1 text-xs text-muted-foreground">
                     {intl.formatMessage({
-                      id: "plan_fit_body",
+                      id: "personal_intelligence_plan_fit_body",
                       defaultMessage:
                         "Check available time, deadline, duration and pinned conflicts.",
                     })}
@@ -353,7 +353,7 @@ export function DailyPlan({ day, routine, actions, labels }: Props) {
               onClick={() => void manual.save()}
             >
               {intl.formatMessage({
-                id: "plan_save_button",
+                id: "personal_intelligence_plan_save_button",
                 defaultMessage: "Save manual tasks",
               })}
             </Button>
@@ -368,7 +368,7 @@ export function DailyPlan({ day, routine, actions, labels }: Props) {
             {manual.status === "conflict" && (
               <Button variant="outline" onClick={manual.reload}>
                 {intl.formatMessage({
-                  id: "routine_conflict_button",
+                  id: "personal_intelligence_routine_conflict_button",
                   defaultMessage: "Changed elsewhere. Discard edits and reload",
                 })}
               </Button>
@@ -376,7 +376,7 @@ export function DailyPlan({ day, routine, actions, labels }: Props) {
             {manual.status === "error" && (
               <p role="alert">
                 {intl.formatMessage({
-                  id: "plan_error",
+                  id: "personal_intelligence_plan_error",
                   defaultMessage: "Tasks not saved. Try again.",
                 })}
               </p>
