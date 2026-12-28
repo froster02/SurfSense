@@ -21,8 +21,12 @@ export function schedule(
   routine: Routine,
   weekday: number,
   now: number,
-  tasks: Task[]
+  tasks: Task[],
+  calendar?: [number, number][] | null
 ) {
+  // A requested check without full coverage cannot establish any free slots.
+  if (calendar === null)
+    return { blocks: [] as Block[], remaining: tasks.filter((t) => !t.done) }
   const masks = {
     active: new Uint8Array(1440),
     protected: new Uint8Array(1440),
@@ -31,6 +35,7 @@ export function schedule(
   }
   for (const w of routine.windows)
     if (w.days.includes(weekday)) masks[w.kind].fill(1, w.start, w.end)
+  for (const [start, end] of calendar ?? []) masks.protected.fill(1, start, end)
   const { buffer } = routine
   const busy = new Uint8Array(1440)
   const blocks: Block[] = []

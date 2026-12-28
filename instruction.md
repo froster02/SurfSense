@@ -19,6 +19,7 @@ GitHub keeps the fork link for history only. Every branch and PR belongs to `fro
 | Trackers interface | `surfsense_local/frontend/src/features/trackers/`: `tracker-page.tsx` (header, which page), `use-viewing.ts` (how long a read may be shown), `use-tracker-source.ts` (fetching, polling, clearing), `tracker-readings.ts` (typed replies), `tracker-sources.ts` (sources and pages), one folder per page (`overview/`, `study/`, `leetcode/`, `health/`, `gym/`, `expenses/`), `charts/`, `connection/`. Wired in `features/dashboard/dashboard-page.tsx` |
 | Docker sign-in and the lock after a 401 | `surfsense_local/frontend/src/features/access/`, `docs/architecture/docker-access.md` |
 | Trackers API | `surfsense_local/backend/modules/trackers/`: `routes.py`, `accounts.py` (encrypted accounts), `reading.py` (the one authorized read), `sync.py` (each source's requests), `signin.py` (OAuth), `spending.py` (totals), `links.py` (trackers without an API) |
+| Calendar availability | See ADR 0097 and `docs/architecture/calendar.md`. In `planner/schedule.ts`, undefined means routine only, null blocks scheduling and an array means complete coverage. Never treat an error as an empty list. |
 | Daily plan | `planner/schedule.ts` is deterministic. `manual.ts` persists only manual tasks via `modules/personal_intelligence/tasks.py`. Never persist tracker suggestions. See the personal intelligence architecture for the draft lifecycle. |
 | Weekly routine | Backend `modules/personal_intelligence/routine.py`, frontend `features/personal-intelligence/planner/`. Keep India minutes, explicit save and revision checks. |
 | Today briefing, increment B | `surfsense_local/frontend/src/features/personal-intelligence/today/`. Keep composition pure, use authorized per-source facts and preserve the expense opt-in. The tracker sidebar and mobile selector share `tracker-sources.ts`. See `docs/architecture/personal-intelligence.md`. |
@@ -96,6 +97,6 @@ Use invented records and mocked HTTP in tests. Tracker fixtures come from `tests
 
 Done: tracker connections, gym logging, the four detail endpoints (PRs #8 to #11), native navigation (PR #7), native tracker pages (PR #12).
 
-In review: the privacy and facts foundation of personal intelligence. It has no briefing, planner or model.
+In review: #13 through #17 and the Calendar UI. Keep each draft separate until the owner approves merging.
 
 Today, routine and local daily planning are in stacked drafts. For Calendar see ADR 0097 and docs/architecture/calendar.md. Only foreground primary FreeBusy reads are allowed. AI, publishing and background work remain separate. Also open: writing back to the trackers, encrypted offline cache, exercise-level gym log. The pages were kept free of scaffolding for them.
