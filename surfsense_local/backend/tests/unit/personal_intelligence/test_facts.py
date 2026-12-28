@@ -346,5 +346,7 @@ def test_the_replies_the_interface_is_built_on(allowed):
         for number, row in enumerate(reply["facts"]):
             row["ref"] = f"fact-{number}"
     if os.environ.get("UPDATE_TRACKER_CONTRACT"):
-        CONTRACT.write_text(json.dumps(replies, indent=2, ensure_ascii=False) + "\n")
-    assert replies == json.loads(CONTRACT.read_text())
+        CONTRACT.write_text(
+            json.dumps(replies, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+    assert replies == json.loads(CONTRACT.read_text(encoding="utf-8"))
