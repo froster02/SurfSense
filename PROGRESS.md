@@ -35,12 +35,22 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Small faults the review bot found | Draft stacked on item 07, waiting for Codex's review |
 | FrostOS item 08, part 1: Study records in PostgreSQL | Draft stacked on the small fixes, waiting for Codex's review. Invented records only |
 | FrostOS item 08, part 2: the Study export file | Draft stacked on part 1, waiting for Codex's review. Invented answers only |
+| FrostOS item 08, part 3: routes for the Study records | Draft stacked on part 2, waiting for Codex's review. No device uses them yet |
 | FrostOS item 02: PostgreSQL and encrypted backups | Merged in PR #20. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · FrostOS item 08, part 3: routes for the Study records
+
+- **Where.** Branch `claude/project-thread-avtz4b-study-routes`, on part 2. `modules/study/routes.py`, described in `docs/architecture/study-store.md`.
+- **What it does.** The two sync routes of the rehearsal are now made by one function for any store, and the Study store has its own pair. The rehearsal's 31 tests pass with their checks unchanged.
+- **Stricter than the rehearsal.** An edit that would leave something other than a Study record is refused, and nothing of it is kept. The import and the routes share that rule.
+- **Off elsewhere.** Without a GitHub owner or a tracker database the routes answer 404. If PostgreSQL is away they answer 503, and a device keeps its edits.
+- **Checks.** 35 Study tests against a real PostgreSQL 16, 12 of them new.
+- **Not done.** The browser side, joining a recovered store, and edits over 48 KB.
 
 ## 2026-12-28 · FrostOS item 08, part 2: the Study export file
 

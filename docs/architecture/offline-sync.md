@@ -42,7 +42,7 @@ It runs when the page opens or comes back, when the connection returns, every mi
 | 404 | The install has no GitHub owner |
 | 409 | The number already stands for another change |
 | 412 | Another store, or an earlier one |
-| 422 | Not an operation. The answer never quotes the content |
+| 422 | Not an operation, or its result is not a record of a store that knows its records. The answer never quotes the content |
 
 ## When two devices disagree
 
@@ -83,7 +83,7 @@ The last one needs the [Docker-mode build](offline-copy.md#check-it-in-chromium)
 
 ## Known gaps
 
-- Only the rehearsal syncs. The [Study store](study-store.md) follows the same rules in PostgreSQL, without a route yet.
+- Only the rehearsal syncs. The [Study store](study-store.md#routes) has the same routes on PostgreSQL, which no device uses yet.
 - After a recovery every device reports `other-history` and keeps its waiting edits. It cannot join the recovered store yet. A tracker needs that before it uses this.
 - An edit of more than 48 KB is refused before it is kept. A tracker with long notes needs a larger limit on both sides.
 - The check page still asks about a whole edit and cannot remove a refused one. Settings can do both.

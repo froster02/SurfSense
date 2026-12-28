@@ -1,12 +1,9 @@
 import base64
-import json
-import os
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
 import pytest
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -14,11 +11,10 @@ from api.config import get_settings
 from modules.sync.ledger import Ledger
 from modules.sync.routes import ledger, router
 from shared.secrets import derived_key
+from tests.unit.sync.device import OWNER, PHONE, change, sealed
 
 pytestmark = pytest.mark.unit
 
-OWNER = 1001
-PHONE = "phone-0123456789abcdef"
 SECRET_WORDS = "invented private words 7f3a"  # pragma: allowlist secret
 
 
@@ -39,33 +35,6 @@ def client(monkeypatch, path):
     with TestClient(app) as client:
         yield client
     get_settings.cache_clear()
-
-
-def change(kind="edit", record="r1", base=0, was=None, to=None, id=None) -> dict:
-    """An operation as the device words it."""
-    return {
-        "id": id or str(uuid4()),
-        "record": record,
-        "kind": kind,
-        "base": base,
-        "was": was or {},
-        "set": to or {},
-    }
-
-
-def sealed(operation, device=PHONE, owner=OWNER, store="rehearsal-edits", **over):
-    """An operation as the device seals it, or as a stranger would."""
-    key = derived_key(device, f"surfsense-device-key-github-{owner}")
-    iv = os.urandom(12)
-    place = json.dumps([owner, store, operation["id"]], separators=(",", ":"))
-    data = AESGCM(key).encrypt(iv, json.dumps(operation).encode(), place.encode())
-    return {
-        "owner": owner,
-        "device": device,
-        "id": operation["id"],
-        "iv": base64.b64encode(iv).decode(),
-        "data": base64.b64encode(data).decode(),
-    } | over
 
 
 def send(client, operation, **over):

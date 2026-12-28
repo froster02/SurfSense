@@ -6,7 +6,9 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from modules.sync.decisions import Decisions
+from modules.study.export_file import is_record
+from modules.sync.decisions import Decisions, RefusedRecordError
+from modules.sync.merge import Record
 
 SCHEMA = "study"
 # Any fixed number: whoever holds it decides alone.
@@ -21,6 +23,10 @@ class StudyStore(Decisions):
     def execute(self, statement: str, values: Sequence[Any] = ()) -> Any:
         """For what is kept beside the records, in the same transaction."""
         return self._connection.execute(statement, values)
+
+    def check(self, name: str, record: Record) -> None:
+        if not record.deleted and not is_record(name, record.fields):
+            raise RefusedRecordError
 
 
 class _Connection:
@@ -39,7 +45,9 @@ def study_store(owner: int) -> Iterator[StudyStore]:
 
     password = os.environ.get("SURFSENSE_LOCAL_TRACKERS_PASSWORD_FILE")
     secret = {"password": Path(password).read_text().strip()} if password else {}
-    with psycopg.connect(client_encoding="utf8", **secret) as connection:
+    with psycopg.connect(
+        client_encoding="utf8", connect_timeout=5, **secret
+    ) as connection:
         connection.execute("SELECT pg_advisory_xact_lock(%s)", (_LOCK,))
         connection.execute(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}")
         connection.execute(f"SET LOCAL search_path TO {SCHEMA}")

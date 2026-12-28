@@ -1,6 +1,6 @@
 # Study store
 
-Where the owner's Study goals, content and progress go when they move from Study Sprint into FrostOS. Today it can be filled and emptied by hand, with invented records only. No page shows it and no device syncs with it. Study Sprint stays the source.
+Where the owner's Study goals, content and progress go when they move from Study Sprint into FrostOS. Today it can be filled and emptied by hand, with invented records only, and it has the routes that a device needs. No page shows it and no device uses the routes yet. Study Sprint stays the source.
 
 **Code:** [`backend/modules/study/`](../../surfsense_local/backend/modules/study/), on the rules in [`backend/modules/sync/decisions.py`](../../surfsense_local/backend/modules/sync/decisions.py)
 **Decisions:** [ADR 0103](../adr/0103-study-records-keep-what-the-source-last-said.md), [ADR 0098](../adr/0098-postgresql-holds-migrated-trackers-and-backups-leave-encrypted.md)
@@ -39,6 +39,19 @@ study undo                    # takes back the last import that changed somethin
 
 Only counts and record names are printed.
 
+## Routes
+
+`POST /api/sync/study/operations` and `GET /api/sync/study/records` work and answer as those of the [rehearsal](offline-sync.md#what-the-server-answers), behind the same sign-in and with the same proof of the device. An edit must be sealed for this store. What differs:
+
+| Status | When |
+|---|---|
+| 404 | Also where the install has no tracker database, as in the desktop app |
+| 412 | Also when the store belongs to another account |
+| 422 | Also when the edit would leave something that is not one of the records above. Nothing of it is kept |
+| 503 | PostgreSQL does not answer. The device keeps its edits and asks again |
+
+Whether the item that a note or an answer names still exists is not checked, because undoing an import may take it away first.
+
 ## Check it
 
 ```bash
@@ -51,6 +64,6 @@ It starts a PostgreSQL of its own when one is installed, and is skipped otherwis
 
 - The export carries titles only. The pages' written answers, links, days and week names stay in Study Sprint until its pages are rebuilt here.
 - No real capture has been exported or imported.
-- No route serves these records, so no device can sync with them.
-- A conflict can be seen but not settled.
+- No device uses the routes: the browser side still knows the rehearsal only. Before it does, a device must be able to join a recovered store, and an edit over 48 KB must fit ([Offline sync](offline-sync.md#known-gaps)).
+- A conflict of an import can be seen but not settled.
 - Not tried inside the app's container, nor on the Mac.
