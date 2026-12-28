@@ -153,13 +153,16 @@ async function around(page: Page, box: { x: number; y: number; width: number; he
   )
 }
 
+// On a Mac an arrow opens the system's own menu, which no page can see into. A
+// letter picks the option it starts on every platform, with the menu closed.
+const ARROWS_PICK = process.platform !== "darwin"
 const DROPDOWNS = [
-  { title: "Study Sprint", name: "Status", key: "ArrowDown", value: "pending", rows: /^\d+ questions?$/ },
-  { title: "LeetCode", name: "Sort", key: "ArrowDown", value: "title", rows: /^\d+ problems?$/ },
+  { title: "Study Sprint", name: "Status", first: "all", letter: "p", value: "pending", rows: /^\d+ questions?$/ },
+  { title: "LeetCode", name: "Sort", first: "due", letter: "n", value: "title", rows: /^\d+ problems?$/ },
 ]
 for (const size of ["desktop", "phone"] as const)
   for (const dark of [false, true])
-    for (const { title, name, key, value, rows } of DROPDOWNS)
+    for (const { title, name, first, letter, value, rows } of DROPDOWNS)
       test(`a dropdown shows the ring and takes the keys: ${title}, ${size}, ${dark ? "dark" : "light"}`, async (t) => {
         const { page } = await tracker(t, title, { size, dark })
         if (title === "LeetCode") await page.getByRole("button", { name: /^Show / }).click()
@@ -181,13 +184,19 @@ for (const size of ["desktop", "phone"] as const)
           assert.notEqual(painted[side], colour, `no ring on side ${side}`)
         await tabTo(page, "combobox", name)
 
-        await page.keyboard.press(key)
+        assert.equal(await select.inputValue(), first)
+        if (ARROWS_PICK) {
+          await page.keyboard.press("ArrowDown")
+          assert.equal(await select.inputValue(), value)
+          await page.keyboard.press("Home")
+          assert.equal(await select.inputValue(), first)
+        }
+        await page.keyboard.press(letter)
         assert.equal(await select.inputValue(), value)
         assert.equal(await focused(page), name)
         await page.getByText(rows).first().waitFor()
-        await page.keyboard.press("Home")
-        assert.notEqual(await select.inputValue(), value)
         await page.keyboard.press("Tab")
+        assert.equal(await select.inputValue(), value)
         assert.notEqual(await focused(page), name)
         assert.notEqual(await select.evaluate(ring), expected)
       })
