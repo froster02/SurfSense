@@ -69,6 +69,8 @@ beforeEach(async () => {
 })
 afterEach(async () => {
   cleanup()
+  // Also after a failure, or the next test has no room to write either.
+  vi.restoreAllMocks()
   await store.close()
   vi.unstubAllGlobals()
 })
@@ -140,7 +142,10 @@ it("says why when an answer could not be kept", async () => {
     throw new DOMException("full", "QuotaExceededError")
   })
   await user.click(screen.getByRole("button", { name: "Done: Pour" }))
-  expect((await screen.findByRole("alert")).textContent).not.toBe("")
+  // The region is always there; its words come once the write has failed.
+  await waitFor(() =>
+    expect(screen.getByRole("alert").textContent).not.toBe("")
+  )
   vi.restoreAllMocks()
   expect((await kept("done-q1"))?.fields.value).toBe(true)
 })
@@ -148,6 +153,7 @@ it("says why when an answer could not be kept", async () => {
 it("asks about an answer two devices gave, by the item's name", async () => {
   const user = await open()
   await user.click(screen.getByRole("button", { name: "Done: Pour" }))
+  await screen.findByRole("button", { name: "Done: Pour", pressed: true })
   decide = (id) => ({
     outcome: "conflict",
     record: {
