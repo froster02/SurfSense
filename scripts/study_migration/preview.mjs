@@ -2,7 +2,6 @@
 // Usage and safety: README.md. What it prints holds counts only; the questions,
 // notes and answers go into the two private files.
 
-import { execFileSync } from "node:child_process"
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
@@ -11,6 +10,7 @@ import { parseArgs } from "node:util"
 import { compare } from "./compare.mjs"
 import { contentOf, FILES } from "./content.mjs"
 import { meaningsOf } from "./history.mjs"
+import { refuseTracked } from "./private-folder.mjs"
 import { recordsOf } from "./records.mjs"
 import { report } from "./report.mjs"
 import { readSources } from "./sources.mjs"
@@ -77,25 +77,6 @@ export function preview({ repository, revision = PIN, ...files }) {
   return { revision, sources: sources.map(({ label, kind }) => ({ label, kind })), pages }
 }
 
-/** Private answers never land where git could pick them up. */
-function refuseTracked(directory) {
-  let inside
-  try {
-    inside = execFileSync("git", ["-C", directory, "rev-parse", "--is-inside-work-tree"], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim()
-  } catch {
-    return
-  }
-  if (inside !== "true") return
-  try {
-    execFileSync("git", ["-C", directory, "check-ignore", "-q", join(directory, "preview.json")])
-  } catch {
-    throw new Error("--out is inside a git repository that does not ignore it; choose a private folder")
-  }
-}
-
 function main() {
   const { values } = parseArgs({
     options: {
@@ -112,7 +93,7 @@ function main() {
   }
   const out = resolve(values.out)
   mkdirSync(out, { recursive: true, mode: 0o700 })
-  refuseTracked(out)
+  refuseTracked(out, ["preview.json", "report.md"])
   const result = preview({
     repository: values.source,
     revision: values.revision,

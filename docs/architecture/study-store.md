@@ -21,7 +21,7 @@ Each has a version and a place in the order of changes, as in [offline sync](off
 
 ## Import
 
-The file is JSON: `format` (`frostos-study-1`), `owner` (the GitHub account number) and `records`. [`export_file.py`](../../surfsense_local/backend/modules/study/export_file.py) has every field. A file with an unknown field, a record twice or a name that leads nowhere is refused whole, and the reason never quotes it.
+[`export.mjs`](../../scripts/study_migration/README.md#make-the-export) makes the file. It is JSON: `format` (`frostos-study-1`), `owner` (the GitHub account number) and `records`. [`export_file.py`](../../surfsense_local/backend/modules/study/export_file.py) has every field. A file with an unknown field, a record twice or a name that leads nowhere is refused whole, and the reason never quotes it.
 
 ```bash
 study() { docker/frostos/frostos.sh exec -T --workdir /app/surfsense_local/backend surfsense .venv/bin/python -m modules.study "$@"; }
@@ -49,7 +49,8 @@ It starts a PostgreSQL of its own when one is installed, and is skipped otherwis
 
 ## Known gaps
 
-- Nothing makes the export file from a real capture yet.
+- The export carries titles only. The pages' written answers, links, days and week names stay in Study Sprint until its pages are rebuilt here.
+- No real capture has been exported or imported.
 - No route serves these records, so no device can sync with them.
 - A conflict can be seen but not settled.
 - Not tried inside the app's container, nor on the Mac.

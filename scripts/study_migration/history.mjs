@@ -12,6 +12,10 @@ const git = (repository, ...args) =>
     maxBuffer: 64 * 1024 * 1024,
   })
 
+/** Saved key to { id, title } at one revision. */
+export const contentAt = (page, repository, revision) =>
+  contentOf(page, git(repository, "show", `${revision}:${FILES[page]}`))
+
 /** Saved key to its meanings, newest first; more than one is a question for the owner. */
 export function meaningsOf(page, repository, revision) {
   if (git(repository, "rev-parse", "--is-shallow-repository").trim() === "true") {
@@ -26,7 +30,7 @@ export function meaningsOf(page, repository, revision) {
   for (const commit of revisions) {
     // A revision that removed the page has no content to read.
     if (!git(repository, "ls-tree", commit, "--", file)) continue
-    for (const [key, { id, title }] of contentOf(page, git(repository, "show", `${commit}:${file}`))) {
+    for (const [key, { id, title }] of contentAt(page, repository, commit)) {
       const known = meanings.get(key) ?? []
       if (!known.some((meaning) => meaning.title === title)) {
         known.push({ id, title, lastSeen: commit })
