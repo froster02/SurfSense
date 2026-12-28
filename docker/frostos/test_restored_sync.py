@@ -23,7 +23,9 @@ sys.path[:0] = [
 os.environ["SURFSENSE_LOCAL_SECRET"] = "synthetic"  # pragma: allowlist secret
 
 from frostos_backup import restore
-from modules.sync.ledger import Ledger, OtherHistoryError
+
+from modules.sync.decisions import OtherHistoryError
+from modules.sync.ledger import Ledger
 from modules.sync.operation import Operation
 
 

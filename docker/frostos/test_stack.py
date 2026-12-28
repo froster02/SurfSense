@@ -115,7 +115,9 @@ class Recovery(unittest.TestCase):
         cls.source.start()
         cls.source.sql(
             "create table notes (id int primary key, body text, at timestamptz);"
-            f"insert into notes values (1, '{MARKER}', '2026-12-27 00:30+05:30')"
+            f"insert into notes values (1, '{MARKER}', '2026-12-27 00:30+05:30');"
+            "create schema study; create table study.history (id text not null);"
+            "insert into study.history values ('before the backup')"
         )
         cls.source.python(SEED_FILES)
         cls.source.backup("now")
@@ -177,6 +179,10 @@ class Recovery(unittest.TestCase):
         fresh.backup("restore", f"/backups/{name}", stdin=self.key)
         rows = "select id, body, at at time zone 'UTC' from notes"
         self.assertEqual(fresh.sql(rows), self.source.sql(rows))
+        # A device that synced after the backup must notice (ADR 0101).
+        history = "select id from study.history"
+        self.assertEqual(self.source.sql(history), "before the backup")
+        self.assertRegex(fresh.sql(history), r"^[0-9a-f-]{36}$")
         schema = "select conname, pg_get_constraintdef(oid) from pg_constraint where conrelid='notes'::regclass order by 1"
         self.assertEqual(fresh.sql(schema), self.source.sql(schema))
         files = json.loads(fresh.python(READ_FILES))

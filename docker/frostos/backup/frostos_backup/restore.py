@@ -18,6 +18,15 @@ STAGING = ".frostos-restore"
 SESSIONS = "github-access.json"
 # One file per store, written by backend/modules/sync/ledger.py.
 SYNC = "sync"
+# The stores in PostgreSQL, such as backend/modules/study/store.py: one schema each.
+_OTHER_HISTORIES = """
+do $$ declare store text; begin
+  for store in select schemaname from pg_tables where tablename = 'history'
+    and schemaname not in ('information_schema', 'pg_catalog') loop
+    execute format('update %I.history set id = gen_random_uuid()::text', store);
+  end loop;
+end $$
+"""
 _COUNT = (
     "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace"
     " where n.nspname !~ '^pg_' and n.nspname <> 'information_schema'"
@@ -45,6 +54,16 @@ def restore(archive: Path, identity: str, data: Path) -> None:
                 str(staging / DUMP),
             ],
             "The database could not be restored",
+        )
+        _run(
+            [
+                "psql",
+                "--no-psqlrc",
+                "--quiet",
+                "--set=ON_ERROR_STOP=1",
+                f"--command={_OTHER_HISTORIES}",
+            ],
+            "The restored stores could not be told apart from the old ones",
         )
         _end_earlier_sessions(staging / FILES)
         _begin_other_histories(staging / FILES)

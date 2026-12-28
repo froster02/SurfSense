@@ -82,9 +82,9 @@ ENV UV_PYTHON=/usr/bin/python3.12 UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy UV
 COPY backend/plugins/bundles/core/manifest/ /app/backend/plugins/bundles/core/manifest/
 WORKDIR /app/surfsense_local/backend
 COPY surfsense_local/backend/pyproject.toml surfsense_local/backend/uv.lock ./
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --no-install-project
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --extra trackers --no-install-project
 COPY surfsense_local/backend/ ./
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --extra trackers
 
 # The bundled models: embeddings, the parser pack, speech detection and the voice
 # the installers ship, so podcasts work from the first start; nothing downloads them later.
@@ -97,7 +97,7 @@ RUN .venv/bin/python scripts/fetch_embedding_model.py models \
 # The backend's `image`-marked tests on the image's Ubuntu, Python and bundled models,
 # never shipped. docker-tests.yml mounts tests/ in, which the build context leaves out.
 FROM models AS backend-tests
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen \
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --extra trackers \
     && apt-get update && apt-get install -y --no-install-recommends tini \
     && rm -rf /var/lib/apt/lists/*
 # uid 1000 under tini, as the image runs: a script's read-only source and its reaped helpers depend on both.
