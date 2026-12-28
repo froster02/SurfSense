@@ -79,6 +79,7 @@ from modules.llm.transcription.internal_router import (
 from modules.llm.transcription.server import unload_speech_model
 from modules.llm.transcription.sessions import DictationSessions
 from modules.migration.router import router as migration_router
+from modules.personal_intelligence.routes import router as intelligence_router
 from modules.plugins.license_verdict.routes import router as plugin_license_router
 from modules.plugins.lists.registry.routes import router as plugin_registry_router
 from modules.plugins.remote.sign_in.oauth.routes import router as plugin_oauth_router
@@ -272,6 +273,7 @@ def create_app() -> FastAPI:
     # Written into opencode's configuration; this process's turns only.
     app.state.agent_launch_key = mint_launch_key()
     app.include_router(health_router)
+    app.include_router(intelligence_router)
     app.include_router(trackers_router)
     app.include_router(workspaces_router)
     app.include_router(documents_router)

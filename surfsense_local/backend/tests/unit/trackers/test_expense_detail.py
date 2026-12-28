@@ -5,6 +5,8 @@ import pytest
 
 from modules.trackers.sync import read
 
+pytestmark = pytest.mark.unit
+
 
 def details(docs):
     """Exercise the source adapter with a synthetic PostgREST page."""

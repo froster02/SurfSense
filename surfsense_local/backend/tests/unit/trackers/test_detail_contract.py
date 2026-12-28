@@ -19,16 +19,18 @@ from sqlalchemy.orm import sessionmaker
 
 from modules.egress import service
 from modules.egress.models import EgressDestination
-from modules.trackers import routes
+from modules.trackers import reading, routes
 from modules.trackers.sync import IST, origin
 from tests.unit.trackers.synthetic_sources import ACCOUNTS, client
+
+pytestmark = pytest.mark.unit
 
 CONTRACT = Path(__file__).with_name("detail_contract.json")
 NOW = datetime(2026, 12, 26, 14, 30, tzinfo=IST)
 
 
 class FrozenClock(datetime):
-    """The route's clock, stopped so days and totals never move."""
+    """The reader's clock, stopped so days and totals never move."""
 
     @classmethod
     def now(cls, tz=None):
@@ -43,7 +45,7 @@ def api(tmp_path, monkeypatch):
 
     monkeypatch.setattr(get_storage_settings(), "data_dir", tmp_path)
     monkeypatch.setenv("SURFSENSE_LOCAL_SECRET", "synthetic-only")
-    monkeypatch.setattr(routes, "datetime", FrozenClock)
+    monkeypatch.setattr(reading, "datetime", FrozenClock)
     app = FastAPI()
     app.include_router(routes.router)
     engine = create_engine("sqlite:///" + str(tmp_path / "test.db"))

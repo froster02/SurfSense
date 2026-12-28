@@ -5,6 +5,8 @@ import pytest
 
 from modules.trackers.sync import read
 
+pytestmark = pytest.mark.unit
+
 
 def review(slug, due, **extra):
     """One stored review, the owner's unless told otherwise."""

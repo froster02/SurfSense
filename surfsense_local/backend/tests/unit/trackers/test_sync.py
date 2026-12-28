@@ -5,6 +5,8 @@ import pytest
 
 from modules.trackers.sync import read
 
+pytestmark = pytest.mark.unit
+
 TODAY = date(2026, 12, 26)
 
 

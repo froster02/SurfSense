@@ -1,0 +1,479 @@
+{
+  "study": {
+    "status": "live",
+    "provenance": {
+      "source": "study",
+      "connection": "synthetic",
+      "policy_revision": "one",
+      "fetched_at": "2026-12-26T14:30:00+05:30",
+      "imported_at": null,
+      "expires_at": "2026-12-27T00:00:00+05:30"
+    },
+    "facts": [
+      {
+        "ref": "fact-0",
+        "metric": "study_completed",
+        "value": 8,
+        "unit": "questions",
+        "quality": "calculated",
+        "start": "2026-12-26",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-1",
+        "metric": "study_total",
+        "value": 50,
+        "unit": "questions",
+        "quality": "calculated",
+        "start": "2026-12-26",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-2",
+        "metric": "study_remaining",
+        "value": 42,
+        "unit": "questions",
+        "quality": "calculated",
+        "start": "2026-12-26",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-3",
+        "metric": "study_percent",
+        "value": 16.0,
+        "unit": "percent",
+        "quality": "calculated",
+        "start": "2026-12-26",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-4",
+        "metric": "study_must_do_left",
+        "value": 15,
+        "unit": "questions",
+        "quality": "calculated",
+        "start": "2026-12-26",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-5",
+        "metric": "study_topics",
+        "value": [
+          {
+            "name": "Arrays, Strings & Hashing",
+            "completed": 5,
+            "total": 9
+          },
+          {
+            "name": "Sliding Window",
+            "completed": 2,
+            "total": 4
+          },
+          {
+            "name": "Binary Search",
+            "completed": 1,
+            "total": 4
+          },
+          {
+            "name": "Graphs — BFS / DFS / Topological Sort",
+            "completed": 0,
+            "total": 7
+          },
+          {
+            "name": "Trees",
+            "completed": 0,
+            "total": 5
+          },
+          {
+            "name": "Heaps, Intervals & Top-K",
+            "completed": 0,
+            "total": 5
+          },
+          {
+            "name": "Dynamic Programming",
+            "completed": 0,
+            "total": 6
+          },
+          {
+            "name": "Linked Lists & Design",
+            "completed": 0,
+            "total": 4
+          },
+          {
+            "name": "Strings & Stack-Based",
+            "completed": 0,
+            "total": 6
+          }
+        ],
+        "unit": "questions",
+        "quality": "calculated",
+        "start": "2026-12-26",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-6",
+        "metric": "study_next",
+        "value": {
+          "title": "Number of Islands",
+          "topic": "Graphs — BFS / DFS / Topological Sort",
+          "difficulty": "Medium",
+          "must_do": true
+        },
+        "unit": "questions",
+        "quality": "calculated",
+        "start": "2026-12-26",
+        "end": "2026-12-26"
+      }
+    ]
+  },
+  "leetcode": {
+    "status": "live",
+    "provenance": {
+      "source": "leetcode",
+      "connection": "synthetic",
+      "policy_revision": "one",
+      "fetched_at": "2026-12-26T14:30:00+05:30",
+      "imported_at": null,
+      "expires_at": "2026-12-27T00:00:00+05:30"
+    },
+    "facts": [
+      {
+        "ref": "fact-0",
+        "metric": "reviews_total",
+        "value": 40,
+        "unit": "problems",
+        "quality": "calculated",
+        "start": "2026-12-26",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-1",
+        "metric": "reviews_mastered",
+        "value": 12,
+        "unit": "problems",
+        "quality": "calculated",
+        "start": "2026-12-26",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-2",
+        "metric": "reviews_due",
+        "value": 5,
+        "unit": "problems",
+        "quality": "calculated",
+        "start": "2026-12-26",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-3",
+        "metric": "reviews_overdue",
+        "value": 2,
+        "unit": "problems",
+        "quality": "calculated",
+        "start": "2026-12-26",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-4",
+        "metric": "reviews_oldest_due",
+        "value": "2026-12-23",
+        "unit": "date",
+        "quality": "recorded",
+        "start": "2026-12-26",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-5",
+        "metric": "reviews_queue",
+        "value": [
+          {
+            "slug": "two-sum",
+            "title": "Two Sum",
+            "due": "2026-12-23"
+          },
+          {
+            "slug": "merge-intervals",
+            "title": "Merge Intervals",
+            "due": "2026-12-25"
+          },
+          {
+            "slug": "course-schedule",
+            "title": "Course Schedule",
+            "due": "2026-12-26"
+          },
+          {
+            "slug": "koko-eating-bananas",
+            "title": "Koko Eating Bananas",
+            "due": "2026-12-26"
+          },
+          {
+            "slug": "word-search-ii",
+            "title": "Word Search II",
+            "due": "2026-12-26"
+          }
+        ],
+        "unit": "problems",
+        "quality": "calculated",
+        "start": "2026-12-26",
+        "end": "2026-12-26"
+      }
+    ]
+  },
+  "health": {
+    "status": "live",
+    "provenance": {
+      "source": "health",
+      "connection": "synthetic",
+      "policy_revision": "one",
+      "fetched_at": "2026-12-26T14:30:00+05:30",
+      "imported_at": "2026-12-26T07:42:00+05:30",
+      "expires_at": "2026-12-27T00:00:00+05:30"
+    },
+    "facts": [
+      {
+        "ref": "fact-0",
+        "metric": "sleep_last_night",
+        "value": null,
+        "unit": "minutes",
+        "quality": "pending",
+        "start": "2026-12-26",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-1",
+        "metric": "sleep_latest",
+        "value": 415,
+        "unit": "minutes",
+        "quality": "recorded",
+        "start": "2026-12-25",
+        "end": "2026-12-25"
+      },
+      {
+        "ref": "fact-2",
+        "metric": "sleep_average",
+        "value": 415.3,
+        "unit": "minutes",
+        "quality": "calculated",
+        "start": "2026-12-20",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-3",
+        "metric": "sleep_nights",
+        "value": 5,
+        "unit": "days",
+        "quality": "calculated",
+        "start": "2026-12-20",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-4",
+        "metric": "steps_today",
+        "value": 3410,
+        "unit": "steps",
+        "quality": "recorded",
+        "start": "2026-12-26",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-5",
+        "metric": "steps_average",
+        "value": 6941.2,
+        "unit": "steps",
+        "quality": "calculated",
+        "start": "2026-12-20",
+        "end": "2026-12-25"
+      },
+      {
+        "ref": "fact-6",
+        "metric": "steps_days",
+        "value": 5,
+        "unit": "days",
+        "quality": "calculated",
+        "start": "2026-12-20",
+        "end": "2026-12-25"
+      },
+      {
+        "ref": "fact-7",
+        "metric": "gym_sessions",
+        "value": 3,
+        "unit": "sessions",
+        "quality": "calculated",
+        "start": "2026-12-21",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-8",
+        "metric": "gym_minutes",
+        "value": 100,
+        "unit": "minutes",
+        "quality": "calculated",
+        "start": "2026-12-21",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-9",
+        "metric": "gym_days",
+        "value": 2,
+        "unit": "days",
+        "quality": "calculated",
+        "start": "2026-12-21",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-10",
+        "metric": "gym_last_day",
+        "value": "2026-12-23",
+        "unit": "date",
+        "quality": "recorded",
+        "start": "2026-12-21",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-11",
+        "metric": "gym_types",
+        "value": [
+          {
+            "type": "Strength",
+            "sessions": 1,
+            "minutes": 50
+          },
+          {
+            "type": "Cardio",
+            "sessions": 1,
+            "minutes": 30
+          },
+          {
+            "type": "Other",
+            "sessions": 1,
+            "minutes": 20
+          }
+        ],
+        "unit": "minutes",
+        "quality": "calculated",
+        "start": "2026-12-21",
+        "end": "2026-12-26"
+      }
+    ]
+  },
+  "expenses": {
+    "status": "live",
+    "provenance": {
+      "source": "expenses",
+      "connection": "synthetic",
+      "policy_revision": "one",
+      "fetched_at": "2026-12-26T14:30:00+05:30",
+      "imported_at": null,
+      "expires_at": "2026-12-27T00:00:00+05:30"
+    },
+    "facts": [
+      {
+        "ref": "fact-0",
+        "metric": "spent_month",
+        "value": 1054450,
+        "unit": "paise",
+        "quality": "calculated",
+        "start": "2026-12-01",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-1",
+        "metric": "purchases_month",
+        "value": 10,
+        "unit": "purchases",
+        "quality": "calculated",
+        "start": "2026-12-01",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-2",
+        "metric": "spent_categories",
+        "value": [
+          {
+            "label": "Shopping",
+            "paise": 329900
+          },
+          {
+            "label": "Groceries",
+            "paise": 196250
+          },
+          {
+            "label": "Eating out",
+            "paise": 159500
+          },
+          {
+            "label": "Bills & utilities",
+            "paise": 149900
+          },
+          {
+            "label": "Fuel",
+            "paise": 125000
+          },
+          {
+            "label": "Health & fitness",
+            "paise": 64000
+          },
+          {
+            "label": "Subscriptions",
+            "paise": 29900
+          }
+        ],
+        "unit": "paise",
+        "quality": "calculated",
+        "start": "2026-12-01",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-3",
+        "metric": "spent_top_category",
+        "value": {
+          "label": "Shopping",
+          "paise": 329900
+        },
+        "unit": "paise",
+        "quality": "calculated",
+        "start": "2026-12-01",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-4",
+        "metric": "spent_history",
+        "value": [
+          {
+            "first": "2026-07-01",
+            "paise": 1248000
+          },
+          {
+            "first": "2026-08-01",
+            "paise": 2190000
+          },
+          {
+            "first": "2026-10-01",
+            "paise": 1560000
+          },
+          {
+            "first": "2026-11-01",
+            "paise": 1825000
+          },
+          {
+            "first": "2026-12-01",
+            "paise": 1054450
+          }
+        ],
+        "unit": "paise",
+        "quality": "calculated",
+        "start": "2026-07-01",
+        "end": "2026-12-26"
+      },
+      {
+        "ref": "fact-5",
+        "metric": "spent_change",
+        "value": 265000,
+        "unit": "paise",
+        "quality": "calculated",
+        "start": "2026-10-01",
+        "end": "2026-11-30"
+      }
+    ]
+  }
+}

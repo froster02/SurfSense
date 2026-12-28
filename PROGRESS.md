@@ -6,21 +6,76 @@ What is happening now, then the work log. Read "Now" first.
 
 ## Now
 
-As of 2026-12-26. PR states are on [GitHub](https://github.com/froster02/SurfSense/pulls).
+As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSense/pulls).
 
 | Work | State |
 |---|---|
 | Trackers panel with four live sources and links to the rest | Merged in PRs #2 to #4 |
 | Gym logging from the panel | Switched on; waits for the first real session as its live test |
 | A tab for every tracker | PR #5, approved by the owner; running on the owner's Mac |
-| Detail endpoints for Study, LeetCode, Expenses and Health | Merged in PRs #8 to #11. Live comparison pending |
+| Detail endpoints for Study, LeetCode, Expenses and Health | Merged in PRs #8 to #11 |
 | Guide for other LLMs and this log | PR #6, approved by the owner |
 | Native tracker pages in the sidebar, Gym page, fixes from review of PR #7 | Merged in PR #7 |
-| Action-first Overview and native Study, LeetCode, Health, Gym and Expenses pages | Draft PR #12. Both second-review fixes are ready for verification |
+| Action-first Overview and native Study, LeetCode, Health, Gym and Expenses pages | Merged in PR #12 at `727292e`. Read-only live validation passed on its final head |
+| Personal intelligence, increment A: permission and local facts, off by default | Draft PR #13, review fixes tested and awaiting re-review |
+| Today briefing, routine editor and planner, calendar, optional AI | Not started. Each is its own approved piece of work |
 
-**Waits for the owner:** compare the panel's totals with the source apps, and log one real gym session.
+**Waits for the owner:** log one real gym session, and review draft PR #13.
 
-**Not tested yet:** the full Python suite, the packaged Electron app, a running container, real mobile devices, and the new pages with real accounts.
+**Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-26 · Personal intelligence, increment A: permission and local facts (PR #13)
+
+The first step towards a Today briefing: a private way to work out facts from the four trackers, and nothing that uses them yet. Off by default. Behaviour is in `docs/architecture/personal-intelligence.md` and the reasons are in [ADR 0096](docs/adr/0096-tracker-facts-are-worked-out-locally-under-a-permission-per-account.md).
+
+**What changed**
+
+- One authorized read. The code behind the tracker pages moved out of `trackers/routes.py` into `accounts.py` and `reading.py`, and the facts use the same function. Its rules did not change.
+- Permission for each tracker, bound to the connected account. Switches are encrypted beside the accounts. No database change and no new dependency.
+- 31 typed facts with unit, dates, quality and provenance, over four private routes. Nothing is stored.
+- Settings > Personal intelligence, in ten languages: the switches, what each tracker's facts use, and Show facts.
+- Settings on a phone: the list of pages sits above the page. It took 200 of 343 pixels beside it.
+
+**Decisions**
+
+- Facts are read when asked, one tracker at a time, and never come back by themselves after a permission, an account or a look ends. A store would need its own encryption, retention and purge, and nothing needs it yet.
+- "Clear facts" is on each tracker rather than one button for all, because nothing outlives the page.
+- Cloud summaries, background work and writes are refused in code, without a setting. ADR 0096 does not authorize sending tracker information anywhere.
+
+**Found and fixed while building**
+
+- A read that crossed midnight in India was labelled with the new day, on the tracker pages too. It is now dated by the moment it was asked for.
+- The reviewer's early run on unfinished code found that facts could pass to a later permission: an account replaced and allowed during a read, or a permission withdrawn and given again. Each permission now has a revision of its own, and facts are published only if the very same one still stands.
+- Neither the tracker tests nor the new ones had the `unit` marker that CI selects by, so CI would have skipped them. They have it now.
+
+**Failed before.** Midnight: 1 of 1. Later permission: 3 of 3 here and 2 of 5 boundary cases in the independent suite. With each safeguard removed in turn, tests failed for the policy check after a read (4), the consent check after a read (1), the pinned connection (4), the date of a read (1), the refused purposes (3) and an unreadable policy (6).
+
+**Checks on the final code.**
+
+| Suite | Passed | Skipped | Failed |
+|---|---|---|---|
+| Backend unit, with the public Study page | 6038 | 21 | 0 |
+| Of those, trackers and personal intelligence | 136 | 0 | 0 |
+| Backend integration, in seven parts | 2128 | 258 | 0 |
+| Desktop frontend | 1949 | 57 | 0 |
+| Docker-tagged frontend | 57 | 0 | 0 |
+| Independent foundation suite | 31 | 0 | 0 |
+
+The independent tracker acceptance suite passed too. Both independent suites ran unchanged. Skipped backend tests need a staged opencode, the embedding, document or speech models, or Windows. The backend parts were first run in an environment without the repository's own manifest package and with the backend not on the path of fresh processes; the tests this stopped were run again with both and passed. Type check, ESLint, Prettier on `src` and `translations`, translation verify (2,499 keys, ten languages), Ruff, `scripts/check_docs.py`, and the desktop and Docker-mode builds passed. The Electron, headless and website suites did not run, as nothing in them changed.
+
+**Browser check.** Chromium with the real API over invented sources in a separate data directory, at 375, 390, 768, 1024, 1280 and 1440 px in light and dark, and in all ten languages. Nothing is asked at the start or when Settings opens; one request per question; nothing in browser storage. Facts went when they were cleared, when Settings closed, and when a permission was withdrawn, given anew elsewhere, or lost with its account or the session. Keyboard order, focus rings and contrast (4.58:1 at the lowest) were measured. No requests went to other hosts.
+
+**Not done.** No real account was read. No screen reader, phone, packaged app or container. No briefing, planner, calendar or model.
+
+**27 December · Independent review follow-up.** A queued facts request could contact a tracker after withdrawal, and a withdrawal during calculation could still return facts. Recheck the original grant under the account lock and after token refresh. Revalidate the account, host, grant and India day after building the result. Ordinary tracker reads and Gym writes retain their existing behavior.
+
+All nine new regressions failed before the fix and passed afterward. Tracker and intelligence backend suites passed 145 tests including the optional Study comparison. The unchanged 31-case independent suite, two additional withdrawal probes, synthetic tracker browser and Gym checks, and Ruff passed. No live writes or deployment. Full application suites were not rerun for this backend follow-up.
+
+## 2026-12-26 · PR #12 merged after live validation
+
+- Merged into `main` at `727292e`. The merged files are the same as the reviewed head `f5dffc1`.
+- The independent reviewer ran that head on the owner's Mac with the existing connections, read-only. All four reads were live, passed the interface's reply checks and agreed with their summaries and with the sources: study progress, the LeetCode queue, steps and sleep, this week's workouts, and spending by day, week, category and month. Signed-out requests were refused for all four, and all six pages opened. Only pass or fail was recorded.
+- Not covered: a real workout submission, and a night with a saved correction, as none fell in that week.
 
 ## 2026-12-26 · Second review fixes (PR #12)
 

@@ -10,6 +10,8 @@ from modules.egress import service
 from modules.egress.models import EgressDestination
 from modules.trackers.routes import network, router
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.fixture
 def app(tmp_path, monkeypatch):
