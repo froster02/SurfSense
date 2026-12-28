@@ -13,6 +13,13 @@ services:
       SURFSENSE_AUTH: github
       SURFSENSE_GITHUB_USER_ID: "41764421"
       SURFSENSE_PASSWORD: ""
+      # For the Study import, which is run in the container by hand.
+      SURFSENSE_LOCAL_OWNER_GITHUB_ID: "41764421"
+      PGHOST: postgres
+      PGUSER: frostos
+      PGDATABASE: trackers
+      SURFSENSE_LOCAL_TRACKERS_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
     networks: [default, trackers]
 
   postgres:

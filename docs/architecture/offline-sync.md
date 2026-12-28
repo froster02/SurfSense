@@ -83,7 +83,7 @@ The last one needs the [Docker-mode build](offline-copy.md#check-it-in-chromium)
 
 ## Known gaps
 
-- Only the rehearsal exists. The PostgreSQL store of a tracker comes with that tracker's roadmap item.
+- Only the rehearsal syncs. The [Study store](study-store.md) follows the same rules in PostgreSQL, without a route yet.
 - After a recovery every device reports `other-history` and keeps its waiting edits. It cannot join the recovered store yet. A tracker needs that before it uses this.
 - An edit of more than 48 KB is refused before it is kept. A tracker with long notes needs a larger limit on both sides.
 - The check page still asks about a whole edit and cannot remove a refused one. Settings can do both.

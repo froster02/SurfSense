@@ -12,7 +12,7 @@ GitHub keeps the fork link for history only. Every branch and PR belongs to `fro
 
 Updated 2026-12-28. Check GitHub before relying on any state here.
 
-- **Restart here.** Codex handed implementation and verification to Claude on 2026-12-28 until the owner hands review back. PRs #13 to #27 are merged; the last verified `main` is `595ad6d7`. Two drafts wait for Codex's review: #28, branch `claude/project-thread-avtz4b` on `main`, repairs checks that drafts never ran and the offline proof page; #29, branch `claude/project-thread-avtz4b-study-preview` on #28, is item 07. `main` stays red in CI until #28 lands: see the top entry of `PROGRESS.md`.
+- **Restart here.** Codex handed implementation and verification to Claude on 2026-12-28 until the owner hands review back. PRs #13 to #27 are merged; the last verified `main` is `595ad6d7`. Four drafts wait for Codex's review, each stacked on the one before: #28, branch `claude/project-thread-avtz4b` on `main`, repairs checks that drafts never ran and the offline proof page; #29, `claude/project-thread-avtz4b-study-preview`, item 07; #30, `claude/project-thread-avtz4b-small-fixes`; and `claude/project-thread-avtz4b-study-store`, item 08 part 1. `main` stays red in CI until #28 lands: see the top entry of `PROGRESS.md`.
 - **Landing.** Merge only what the owner approved, pinned to the reviewed head, and compare the trees after it. Never force-push and never delete a branch an open PR needs.
 - **Check these again.** Exercises: `python -m pytest tests/unit/exercises`. Offline copy and sync: `pnpm exec vitest run --project desktop src/features/offline`, then the Docker-mode build and `node --test sync.test.ts` in `surfsense_local/acceptance`. Study preview: `node --test scripts/study_migration/preview.test.mjs`. Use Node 24: seven voice tests fail on Node 22. The full commands are under Verify.
 
@@ -24,7 +24,7 @@ Updated 2026-12-28. Check GitHub before relying on any state here.
 - **Item 05, merged (#23).** The sync engine, rehearsed with invented notes on the same page (ADR 0101). It writes only its own file, `sync/rehearsal.db`. No tracker uses it.
 - **Exercises, merged (#24).** Suggestions for what the owner types, with a 3D view, on the Gym page (ADR 0102). It is not a roadmap item and touches no tracker record. #25 holds the review fixes for items 04, 05 and the exercises.
 - **Item 06, merged (#26).** One search and filter bar for tracker lists, and Settings › Access › Offline copy on this device, with readiness, Sync now, conflict review per field and refused edits. Invented notes only.
-- **Next.** Item 08, Study goals in PostgreSQL. It first needs a way for a device to join a recovered store, and room for notes over 48 KB. Real records may be kept in a browser only after the iPhone check in `docs/architecture/offline-copy.md`. Real Study captures wait for the owner.
+- **Next.** Item 08, part 2: make the export file of `docs/architecture/study-store.md` from the source pages and the owner's decisions, in `scripts/study_migration/`. `content.mjs` there reads the pages. Then the routes for the Study store, a way for a device to join a recovered store, and room for notes over 48 KB in sync. Real records may be kept in a browser only after the iPhone check in `docs/architecture/offline-copy.md`. Real Study captures wait for the owner.
 - **Do not.** Merge, deploy, migrate, retire a source app or touch the owner's instance on port 4929 without explicit approval.
 
 ## Where things are
@@ -48,6 +48,7 @@ Updated 2026-12-28. Check GitHub before relying on any state here.
 | Encrypted offline copy, device key, the check page | `surfsense_local/frontend/src/features/offline/`, `surfsense_local/headless/access/device-key.ts`, `docs/architecture/offline-copy.md` |
 | Offline sync: operations, merging, conflicts, the rehearsal store | `surfsense_local/backend/modules/sync/`, `surfsense_local/frontend/src/features/offline/sync/`, `docs/architecture/offline-sync.md`. What the app shows of it: `features/offline/device/` |
 | Exercise suggestions and the 3D view on the Gym page | `surfsense_local/backend/modules/exercises/`, `surfsense_local/frontend/src/features/exercises/`, `scripts/refresh_exercises.py`, `docs/architecture/exercises.md` |
+| Study goals and progress in PostgreSQL, import and undo | `surfsense_local/backend/modules/study/`, `docs/architecture/study-store.md` |
 | PostgreSQL, encrypted backups, recovery, Tailscale | `docker/frostos/`, `docs/architecture/frostos-stack.md` |
 | Replacing the four source apps: inventory, pins, retirement check | `docs/proposals/frostos/README.md`, `scripts/check_parity.py` |
 | Why past choices were made | `docs/adr/` |

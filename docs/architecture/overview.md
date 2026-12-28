@@ -151,6 +151,7 @@ The rules that keep the processes out of each other's way:
 - [Legacy stack](legacy.md): the self-hosted stack from before 2.0, on the `legacy` branch only, and what moved out of it.
 - [Docker access](docker-access.md): who can open the Docker image, its password and setup, and sign-in turned off behind a proxy.
 - [FrostOS stack](frostos-stack.md): PostgreSQL for migrated trackers, encrypted backups and recovery, and private access from an iPhone.
+- [Study store](study-store.md): Study goals and progress in PostgreSQL, and their import.
 - Local models: [runtime](local-models/runtime.md), [fit](local-models/fit.md), [admission and parallel slots](local-models/admission.md), [catalog](local-models/catalog.md), [selection and onboarding](local-models/selection.md).
 - [Trackers](trackers.md): the owner's study, coding, health and spending apps, read on native pages.
 - [Personal intelligence](personal-intelligence.md): typed facts from the trackers, worked out on this install and off by default.

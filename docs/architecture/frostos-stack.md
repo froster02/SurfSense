@@ -11,7 +11,7 @@ The app's Docker container with two services beside it: PostgreSQL for the track
 | Service | Holds | Reached by |
 |---|---|---|
 | `surfsense` | The app as [Docker](docker.md) describes it: chats, documents and settings in SQLite on `/data` | The Mac's loopback, then Tailscale |
-| `postgres` | Migrated tracker records, on the volume `postgres_data` with page checksums | The `trackers` network only. No published port, and the network has no route out |
+| `postgres` | Migrated tracker records, on the volume `postgres_data` with page checksums | The app and the backup service, on the `trackers` network only. No published port, and the network has no route out |
 | `backup` | Nothing of its own. Reads both volumes and writes encrypted archives | Nothing. It calls PostgreSQL and Google Drive |
 
 [`compose.yml`](../../docker/frostos/compose.yml) adds to the app's compose file and changes nothing for other installs. [`frostos.sh`](../../docker/frostos/frostos.sh) runs both files. It keeps everything private in `~/.frostos`, outside the checkout: `.env`, `secrets/`, `keys/`, `rclone/` and `backups/`.
@@ -91,7 +91,7 @@ The last runs throwaway projects with invented records, publishes no port and us
 
 ## Known gaps
 
-- Nothing in the app reads PostgreSQL yet. The first tracker store arrives with Study.
+- No page reads PostgreSQL yet. The [Study store](study-store.md) is filled by hand only.
 - The app image exists for amd64 only, so Docker Desktop emulates it on Apple silicon. That is accepted for now and still needs a smoke test on the Mac. Local models may be too slow.
 - The app does not show backup status. Only the command and `docker ps` do.
 - Google Drive, GitHub, Tailscale, a sleeping Mac and a physical iPhone have not been tested.

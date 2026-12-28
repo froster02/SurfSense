@@ -33,12 +33,23 @@ As of 2026-12-28. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Repairs the draft checks missed | Draft PR #28 on `main`, waiting for Codex's review |
 | FrostOS item 07: Study migration preview | Draft stacked on #28, waiting for Codex's review. Real captures wait for the owner. Nothing is imported |
 | Small faults the review bot found | Draft stacked on item 07, waiting for Codex's review |
+| FrostOS item 08, part 1: Study records in PostgreSQL | Draft stacked on the small fixes, waiting for Codex's review. Invented records only |
 | FrostOS item 02: PostgreSQL and encrypted backups | Merged in PR #20. Tested with throwaway containers; the Mac, Drive, Tailscale and iPhone checks wait for the owner |
 | Optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-28 · FrostOS item 08, part 1: Study records in PostgreSQL
+
+- **Where.** Branch `claude/project-thread-avtz4b-study-store`, on the small fixes. `docs/architecture/study-store.md` and ADR 0103.
+- **What it does.** Goals, topics, materials, questions, progress, notes and revisions as versioned records in a schema of their own. An export file can be previewed, imported again and again, and the last import taken back. An edit made in FrostOS is never overwritten, and an import never deletes. Another account's file or store is refused.
+- **Shared rules.** What decides an edit moved from `sync/ledger.py` to `sync/decisions.py`, so SQLite and PostgreSQL use the same code. The rehearsal behaves as before: its 31 tests pass unchanged.
+- **Recovery.** A restore now also gives the stores in PostgreSQL a new identity, so a device that synced after the backup notices.
+- **Checks.** 22 tests against a real PostgreSQL 16: archived goals, a note over 48 KB, reordering, repeats, four imports at once, a failure halfway, undo after later edits. The container test of backup and recovery passed, 8 tests. By hand with a password against `postgres:16.16`: 3,519 invented records in 5.4 seconds, unchanged in 1.4.
+- **The driver** is `psycopg` 3.3.11, in the image only. `uv lock` could not run here, because its PyTorch index is blocked, so the lock entries were taken from a lock made for this one package. `uv sync --frozen` accepts them.
+- **Not done.** The export file from the owner's captures, the routes, joining a recovered store, and long notes through sync. The command was not run inside the app's container.
 
 ## 2026-12-28 · Small faults the review bot found
 

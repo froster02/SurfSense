@@ -9,13 +9,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, JsonValue, ValidationError
 
 from api.config import get_settings
+from modules.sync.decisions import Kept, OtherHistoryError, ReusedOperationError
 from modules.sync.device_proof import NotThisDeviceError, opened
-from modules.sync.ledger import (
-    Kept,
-    Ledger,
-    OtherHistoryError,
-    ReusedOperationError,
-)
+from modules.sync.ledger import Ledger
 from modules.sync.operation import Operation
 from shared.config import get_storage_settings
 from shared.secrets import install_digest

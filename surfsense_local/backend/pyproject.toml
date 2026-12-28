@@ -86,6 +86,11 @@ dependencies = [
     "pyobjc-framework-Vision>=12.2.2; sys_platform == 'darwin'",
 ]
 
+[project.optional-dependencies]
+# PostgreSQL, which only the FrostOS stack has (ADR 0098). The desktop builds
+# leave it out.
+trackers = ["psycopg[binary]>=3.2"]
+
 [dependency-groups]
 dev = [
     # Claude's client in the job eval (scripts/job_eval/models.py).

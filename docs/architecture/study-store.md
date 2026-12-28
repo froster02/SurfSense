@@ -1,0 +1,55 @@
+# Study store
+
+Where the owner's Study goals, content and progress go when they move from Study Sprint into FrostOS. Today it can be filled and emptied by hand, with invented records only. No page shows it and no device syncs with it. Study Sprint stays the source.
+
+**Code:** [`backend/modules/study/`](../../surfsense_local/backend/modules/study/), on the rules in [`backend/modules/sync/decisions.py`](../../surfsense_local/backend/modules/sync/decisions.py)
+**Decisions:** [ADR 0103](../adr/0103-study-records-keep-what-the-source-last-said.md), [ADR 0098](../adr/0098-postgresql-holds-migrated-trackers-and-backups-leave-encrypted.md)
+**Also:** [FrostOS stack](frostos-stack.md), [Offline sync](offline-sync.md), [the migration preview](../../scripts/study_migration/README.md)
+
+## Records
+
+| Type | Says |
+|---|---|
+| `goal` | Title, order, archived or not |
+| `topic` | Its goal, title and order |
+| `material`, `question` | Their goal and topic, title, order, and a text or a link |
+| `progress` | The item it is about, a kind such as `done` or `status`, and the value |
+| `note` | The item and the text |
+| `revision` | The item, the stage and the next day |
+
+Each has a version and a place in the order of changes, as in [offline sync](offline-sync.md).
+
+## Import
+
+The file is JSON: `format` (`frostos-study-1`), `owner` (the GitHub account number) and `records`. [`export_file.py`](../../surfsense_local/backend/modules/study/export_file.py) has every field. A file with an unknown field, a record twice or a name that leads nowhere is refused whole, and the reason never quotes it.
+
+```bash
+study() { docker/frostos/frostos.sh exec -T --workdir /app/surfsense_local/backend surfsense .venv/bin/python -m modules.study "$@"; }
+study preview < export.json   # the counts an import would give; writes nothing
+study import < export.json
+study undo                    # takes back the last import that changed something
+```
+
+| Count | Meaning |
+|---|---|
+| `added`, `changed` | Taken over |
+| `unchanged` | The source says what it said last time. An edit made in FrostOS stays |
+| `conflict` | Changed in the source and in FrostOS. FrostOS keeps its own, and the next import says it again |
+| `undone`, `left` | Taken back, or edited since the import and therefore kept |
+
+Only counts and record names are printed.
+
+## Check it
+
+```bash
+cd surfsense_local/backend && uv run --extra trackers pytest tests/unit/study
+```
+
+It starts a PostgreSQL of its own when one is installed, and is skipped otherwise. FrostOS Offline runs it on every pull request that touches it.
+
+## Known gaps
+
+- Nothing makes the export file from a real capture yet.
+- No route serves these records, so no device can sync with them.
+- A conflict can be seen but not settled.
+- Not tried inside the app's container, nor on the Mac.
