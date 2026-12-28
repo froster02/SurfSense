@@ -23,7 +23,8 @@ from modules.sync.operation import Operation
 from shared.config import get_storage_settings
 from shared.secrets import install_digest
 
-_MAX_DATA = 64 * 1024
+# A phone on a slow line sends this much in the ten seconds the browser waits.
+_MAX_DATA = 512 * 1024
 
 
 def the_owner(response: Response) -> int:

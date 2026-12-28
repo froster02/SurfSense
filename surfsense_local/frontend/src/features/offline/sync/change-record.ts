@@ -14,8 +14,8 @@ export type Seen = Pick<ShownRecord, "id" | "version" | "fields">
 /** The server would never take it, and it would hold up the record for good. */
 export class EditTooLongError extends Error {}
 
-// What fits the 64 KiB of base64 in modules/sync/routes.py, less the seal's 16 bytes.
-const MOST_BYTES = 48 * 1024 - 16
+// What fits the 512 KiB of base64 in modules/sync/routes.py, less the seal's 16 bytes.
+const MOST_BYTES = 384 * 1024 - 16
 
 function fitting(operation: Operation): Operation {
   const { length } = new TextEncoder().encode(JSON.stringify(operation))

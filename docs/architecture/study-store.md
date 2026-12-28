@@ -64,6 +64,6 @@ It starts a PostgreSQL of its own when one is installed, and is skipped otherwis
 
 - The export carries titles only. The pages' written answers, links, days and week names stay in Study Sprint until its pages are rebuilt here.
 - No real capture has been exported or imported.
-- No device uses the routes: the browser side still knows the rehearsal only. Before it does, an edit over 48 KB must fit ([Offline sync](offline-sync.md#known-gaps)).
+- No device uses the routes: the browser side still knows the rehearsal only.
 - A conflict of an import can be seen but not settled.
 - Not tried inside the app's container, nor on the Mac.

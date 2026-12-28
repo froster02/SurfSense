@@ -7,6 +7,7 @@ receipt, so an operation takes effect once however often it arrives.
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import accumulate
 from typing import Any, Literal, Protocol
 from uuid import uuid4
 
@@ -36,6 +37,8 @@ CREATE TABLE receipts (
 );
 """
 _PAGE = 500
+# Long notes: a part must reach a phone before it gives up.
+_PAGE_BYTES = 1024 * 1024
 
 
 class Connection(Protocol):
@@ -165,11 +168,18 @@ class Decisions:
             "WHERE position > ? ORDER BY position LIMIT ?",
             (after, _PAGE),
         ).fetchall()
+        sizes = accumulate(len(row[4]) for row in rows)
+        # The first always goes, however long it is.
+        part = [
+            row
+            for at, (row, size) in enumerate(zip(rows, sizes, strict=True))
+            if at == 0 or size <= _PAGE_BYTES
+        ]
         return Changes(
             history=here,
-            records=[Kept(row[1], _opened(*row[2:])) for row in rows],
-            after=rows[-1][0] if rows else after,
-            more=len(rows) == _PAGE,
+            records=[Kept(row[1], _opened(*row[2:])) for row in part],
+            after=part[-1][0] if part else after,
+            more=len(part) < len(rows) or len(rows) == _PAGE,
         )
 
 
