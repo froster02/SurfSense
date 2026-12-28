@@ -46,6 +46,7 @@ export function serve(changes: Partial<Record<Id, Partial<Source>>> = {}) {
     // Docker's build puts /api before every path.
     const path = String(input).replace(/^\/api/, "")
     const id = path.split("/")[4] as Id | undefined
+    if (path.endsWith("/intelligence/routine")) return Response.json(null)
     if (now.down) throw new TypeError("offline")
     if (path.startsWith("/trackers/intelligence/facts/") && id) {
       if (now.facts) return now.facts(init)

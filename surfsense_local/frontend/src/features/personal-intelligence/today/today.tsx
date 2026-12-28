@@ -1,3 +1,5 @@
+import { RoutineEditor } from "../planner/routine-editor"
+import { useRoutine } from "../planner/routine"
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
@@ -83,7 +85,9 @@ function Briefing({
     health: true,
     expenses: false,
   })
-  const [target, setTarget] = useState("")
+  const routine = useRoutine()
+  const [override, setTarget] = useState<string>()
+  const target = override ?? String(routine.saved?.sleep ?? "")
   const sources = settings.sources
   const chosen = (id: Id) => choice[id] && (id !== "expenses" || !hidden)
   const reads = {
@@ -187,6 +191,7 @@ function Briefing({
       <p className="text-sm text-muted-foreground">
         {formatLongDay(day)} · IST
       </p>
+      <RoutineEditor state={routine} />
       <div className="flex flex-wrap gap-2">
         {trackerSources.map(({ id, title }) => {
           const s = sources[id],

@@ -19,11 +19,16 @@ As of 2026-12-27. PR states are on [GitHub](https://github.com/froster02/SurfSen
 | Action-first Overview and native Study, LeetCode, Health, Gym and Expenses pages | Merged in PR #12 at `727292e`. Read-only live validation passed on its final head |
 | Personal intelligence, increment A: permission and local facts, off by default | Draft PR #13, review fixes tested and awaiting re-review |
 | Today briefing | Draft stacked on PR #13. Retarget to main after the foundation merges. |
-| Routine editor and planner, calendar, optional AI | Not started. Each is its own approved piece of work |
+| Weekly routine | Stacked on #14, explicit save and encrypted local storage |
+| Daily planner, calendar, optional AI | Not started. Each is its own approved piece of work |
 
 **Waits for the owner:** log one real gym session, and review draft PR #13.
 
 **Not tested yet:** the packaged Electron app, a running container, real mobile devices, a real gym submission, a night with a saved correction from a real account, and personal intelligence with real accounts.
+
+## 2026-12-27 · Routine editor
+
+Added encrypted owner preferences and a revision-checked editor in Today. Suggested weekdays and hours require explicit save. Seven new API cases failed before implementation and passed after. Tracker and intelligence backend tests passed 151 with one optional source check skipped. Desktop intelligence tests passed 35 with two skipped. Type checking, translation verification, Ruff and build passed. No live writes or deployment.
 
 ## 2026-12-27 · Today briefing, increment B
 

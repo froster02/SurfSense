@@ -85,3 +85,9 @@ Today retains the target and selections only for the current view. Closing it, h
 - One installation has one owner. Everyone with access to it shares the connections and these switches, whatever workspace they use.
 - A change made in another window reaches facts on screen within ten seconds, not at once.
 - Restoring a backup of the data directory restores the switches in it.
+
+## Weekly routine
+
+Today shows the routine editor while personal intelligence is enabled. It starts with editable examples only. Save to use them. All times are in India. Days are ISO weekdays (Monday 1). Windows are half-open minute intervals. An end of 00:00 means the end of that day. Split overnight windows across two days. Protected time blocks availability. Focus expresses a preference and Gym defines training availability. A saved sleep target supplies the default for the temporary Today override.
+
+GET and PUT /trackers/intelligence/routine use the existing private router. The owner stores one encrypted routine per installation. PUT requires the last revision (null on creation). A conflict leaves local edits visible until explicitly discarded. Disabling intelligence blocks access and retains the encrypted routine. No source reads, external services or schedule writes are required to edit a routine.
